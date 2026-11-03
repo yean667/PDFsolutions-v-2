@@ -48,6 +48,10 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const pointerDownOnBackdropRef = useRef(false);
+  const previousActiveElementRef = useRef<HTMLElement | null>(null);
 
   const filteredTools = TOOLS.filter(
     (tool) =>
@@ -56,18 +60,39 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
       tool.categoryLabel.toLowerCase().includes(query.toLowerCase())
   );
 
+  // Focus management and keyboard focus restoration
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      previousActiveElementRef.current = (document.activeElement as HTMLElement) || null;
+      const timer = setTimeout(() => inputRef.current?.focus(), 50);
       setSelectedIndex(0);
+      return () => clearTimeout(timer);
     } else {
       setQuery('');
+      const targetElem = previousActiveElementRef.current || document.getElementById('search-tools-trigger');
+      if (targetElem && typeof targetElem.focus === 'function') {
+        setTimeout(() => targetElem.focus(), 0);
+      }
     }
   }, [isOpen]);
 
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
+
+  // Global escape key listener to reliably close modal from anywhere
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown, true);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown, true);
+  }, [isOpen, onClose]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -81,8 +106,26 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
       onSelectTool(filteredTools[selectedIndex].slug);
       onClose();
     } else if (e.key === 'Escape') {
+      e.preventDefault();
       onClose();
     }
+  };
+
+  const handleBackdropPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Track pointer down: only mark true if initiated directly on the backdrop element
+    if (e.target === backdropRef.current) {
+      pointerDownOnBackdropRef.current = true;
+    } else {
+      pointerDownOnBackdropRef.current = false;
+    }
+  };
+
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only close if both pointer down AND click occurred on backdrop (avoids text selection drag dismissal)
+    if (e.target === backdropRef.current && pointerDownOnBackdropRef.current) {
+      onClose();
+    }
+    pointerDownOnBackdropRef.current = false;
   };
 
   if (!isOpen) return null;
@@ -126,26 +169,44 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#202938]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-16 sm:pt-24 animate-in fade-in duration-100">
+    <div 
+      ref={backdropRef}
+      onClick={handleBackdropClick}
+      onPointerDown={handleBackdropPointerDown}
+      className="fixed inset-0 z-50 bg-[#202938]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-16 sm:pt-24 animate-in fade-in duration-100"
+    >
       <div 
+        ref={modalRef}
+        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
         className="w-full max-w-lg bg-white border border-[#DFE2DF] rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
         onKeyDown={handleKeyDown}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search tools"
       >
         {/* Input Bar */}
         <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#DFE2DF]">
-          <Search className="w-4 h-4 text-[#98A2B3]" strokeWidth={2} />
+          <Search className="w-4 h-4 text-[#98A2B3] shrink-0" strokeWidth={2} />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search all 29 tools..."
-            className="flex-1 bg-transparent text-sm text-[#202938] placeholder-[#98A2B3] outline-none font-medium"
+            className="flex-1 bg-transparent text-sm text-[#202938] placeholder-[#98A2B3] outline-none font-medium min-w-0"
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
-              className="text-[#98A2B3] hover:text-[#202938] cursor-pointer"
+              type="button"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+              className="text-[#98A2B3] hover:text-[#202938] p-1 rounded hover:bg-[#F0F1ED] transition-colors cursor-pointer"
+              aria-label="Clear search input"
+              title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -153,6 +214,15 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
           <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-[#667085] bg-[#F0F1ED] border border-[#DFE2DF] rounded">
             ESC
           </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 text-[#98A2B3] hover:text-[#202938] hover:bg-[#E8EDF5] rounded-md transition-colors cursor-pointer ml-0.5"
+            aria-label="Close search"
+            title="Close search modal"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Results List */}

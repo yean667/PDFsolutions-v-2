@@ -41,12 +41,14 @@ interface NavbarProps {
   currentView: string;
   onNavigate: (view: string) => void;
   onOpenSearch: () => void;
+  isSearchOpen?: boolean;
 }
 
 export function Navbar({ 
   currentView, 
   onNavigate, 
-  onOpenSearch
+  onOpenSearch,
+  isSearchOpen = false
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -164,9 +166,16 @@ export function Navbar({
         <div className="flex items-center gap-2">
           {/* Quick Search Button */}
           <button
+            id="search-tools-trigger"
             onClick={onOpenSearch}
-            className="flex items-center gap-2.5 px-3 py-1.5 bg-white hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/40 rounded-lg text-xs text-[#667085] hover:text-[#202938] transition-all duration-150 cursor-pointer shadow-2xs"
+            className={`flex items-center gap-2.5 px-3 py-1.5 border rounded-lg text-xs transition-all duration-150 cursor-pointer shadow-2xs ${
+              isSearchOpen
+                ? 'bg-[#EDF3FF] border-[#3867C8]/40 text-[#3867C8]'
+                : 'bg-white hover:bg-[#E8EDF5] border-[#DFE2DF] hover:border-[#3867C8]/40 text-[#667085] hover:text-[#202938]'
+            }`}
             aria-label="Search tools"
+            aria-expanded={isSearchOpen}
+            aria-haspopup="dialog"
           >
             <Search className="w-3.5 h-3.5 text-[#667085]" strokeWidth={1.75} />
             <span className="font-medium">Search tools</span>

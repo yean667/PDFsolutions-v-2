@@ -448,7 +448,8 @@ export default function App() {
       <Navbar
         currentView={currentView}
         onNavigate={(view) => setCurrentView(view)}
-        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenSearch={() => setIsSearchOpen((prev) => !prev)}
+        isSearchOpen={isSearchOpen}
       />
 
       {/* Main Content Area */}
