@@ -1,10 +1,11 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense, Component, ErrorInfo } from 'react';
 import { 
   Zap, 
   ShieldCheck, 
   Layers, 
   ArrowRight, 
-  Clock
+  Clock,
+  AlertCircle
 } from 'lucide-react';
 import { TOOLS } from './data/toolsData';
 import { PDFTool, ToolCategory } from './types';
@@ -24,39 +25,135 @@ import { updateSeoTags, getCanonicalUrl } from './lib/seoConfig';
 // Universal Workspace Container
 import { UniversalToolWorkspace } from './components/workspace/UniversalToolWorkspace';
 
+// Resilient dynamic module import with automated retry for transient network interruptions
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T } | any>,
+  retries = 2,
+  interval = 350
+): React.LazyExoticComponent<T> {
+  return lazy(async () => {
+    let lastError: any;
+    for (let i = 0; i <= retries; i++) {
+      try {
+        const mod = await factory();
+        if (mod && mod.default) {
+          return { default: mod.default };
+        }
+        return { default: mod };
+      } catch (err) {
+        lastError = err;
+        console.warn(`Dynamic import retry attempt ${i + 1}/${retries}:`, err);
+        if (i < retries) {
+          await new Promise((resolve) => setTimeout(resolve, interval * (i + 1)));
+        }
+      }
+    }
+    throw lastError;
+  });
+}
+
+// Error boundary to catch any chunk loading failures gracefully
+interface ToolErrorBoundaryProps {
+  children: React.ReactNode;
+  toolName?: string;
+  onReset?: () => void;
+}
+
+interface ToolErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class ToolErrorBoundary extends Component<ToolErrorBoundaryProps, ToolErrorBoundaryState> {
+  constructor(props: ToolErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error): ToolErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('ToolErrorBoundary caught dynamic import error:', error, errorInfo);
+  }
+
+  handleRetry = () => {
+    this.setState({ hasError: false, error: null });
+    if (this.props.onReset) {
+      this.props.onReset();
+    }
+  };
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[420px] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#DFE2DF] rounded-2xl p-6 sm:p-8 text-center shadow-2xs">
+            <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-3.5">
+              <AlertCircle className="w-5 h-5" strokeWidth={2} />
+            </div>
+            <h3 className="text-base sm:text-lg font-semibold text-[#202938]">
+              Unable to load {this.props.toolName || 'tool workspace'}
+            </h3>
+            <p className="text-xs sm:text-[13px] text-[#667085] mt-1.5 leading-relaxed">
+              The tool module could not be loaded due to a temporary network interruption or updated server asset.
+            </p>
+            <div className="mt-5 flex items-center justify-center gap-2.5">
+              <button
+                onClick={this.handleRetry}
+                className="px-4 py-2 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-2xs"
+              >
+                Retry Loading
+              </button>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-3.5 py-2 bg-[#F0F1ED] hover:bg-[#E8EDF5] text-[#202938] text-xs font-medium rounded-lg transition-colors cursor-pointer border border-[#DFE2DF]"
+              >
+                Refresh Page
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 // Lazily load full views for superior Core Web Vitals (LCP, INP, CLS)
-const BlogView = lazy(() => import('./components/BlogView').then((m) => ({ default: m.BlogView })));
-const AboutView = lazy(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
-const ContactView = lazy(() => import('./components/ContactView').then((m) => ({ default: m.ContactView })));
-const PrivacyPolicyView = lazy(() => import('./components/PrivacyPolicyView').then((m) => ({ default: m.PrivacyPolicyView })));
-const TermsView = lazy(() => import('./components/TermsView').then((m) => ({ default: m.TermsView })));
+const BlogView = lazyWithRetry(() => import('./components/BlogView').then((m) => ({ default: m.BlogView })));
+const AboutView = lazyWithRetry(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
+const ContactView = lazyWithRetry(() => import('./components/ContactView').then((m) => ({ default: m.ContactView })));
+const PrivacyPolicyView = lazyWithRetry(() => import('./components/PrivacyPolicyView').then((m) => ({ default: m.PrivacyPolicyView })));
+const TermsView = lazyWithRetry(() => import('./components/TermsView').then((m) => ({ default: m.TermsView })));
 
 // Lazily load heavy tools so homepage never bundles Tesseract, docx, mammoth, xlsx
-const CompressTool = lazy(() => import('./components/tools/CompressTool').then((m) => ({ default: m.CompressTool })));
-const MergeTool = lazy(() => import('./components/tools/MergeTool').then((m) => ({ default: m.MergeTool })));
-const SplitTool = lazy(() => import('./components/tools/SplitTool').then((m) => ({ default: m.SplitTool })));
-const PdfToJpgTool = lazy(() => import('./components/tools/PdfToJpgTool').then((m) => ({ default: m.PdfToJpgTool })));
-const JpgToPdfTool = lazy(() => import('./components/tools/JpgToPdfTool').then((m) => ({ default: m.JpgToPdfTool })));
-const RotateTool = lazy(() => import('./components/tools/RotateTool').then((m) => ({ default: m.RotateTool })));
-const WatermarkTool = lazy(() => import('./components/tools/WatermarkTool').then((m) => ({ default: m.WatermarkTool })));
-const PageNumbersTool = lazy(() => import('./components/tools/PageNumbersTool').then((m) => ({ default: m.PageNumbersTool })));
+const CompressTool = lazyWithRetry(() => import('./components/tools/CompressTool').then((m) => ({ default: m.CompressTool })));
+const MergeTool = lazyWithRetry(() => import('./components/tools/MergeTool').then((m) => ({ default: (m as any).MergeTool || (m as any).default })));
+const SplitTool = lazyWithRetry(() => import('./components/tools/SplitTool').then((m) => ({ default: m.SplitTool })));
+const PdfToJpgTool = lazyWithRetry(() => import('./components/tools/PdfToJpgTool').then((m) => ({ default: m.PdfToJpgTool })));
+const JpgToPdfTool = lazyWithRetry(() => import('./components/tools/JpgToPdfTool').then((m) => ({ default: m.JpgToPdfTool })));
+const RotateTool = lazyWithRetry(() => import('./components/tools/RotateTool').then((m) => ({ default: m.RotateTool })));
+const WatermarkTool = lazyWithRetry(() => import('./components/tools/WatermarkTool').then((m) => ({ default: m.WatermarkTool })));
+const PageNumbersTool = lazyWithRetry(() => import('./components/tools/PageNumbersTool').then((m) => ({ default: m.PageNumbersTool })));
 
-const OrganizeTool = lazy(() => import('./components/tools/OrganizeTool').then((m) => ({ default: m.OrganizeTool })));
-const CropTool = lazy(() => import('./components/tools/CropTool').then((m) => ({ default: m.CropTool })));
-const RepairTool = lazy(() => import('./components/tools/RepairTool').then((m) => ({ default: m.RepairTool })));
-const PdfToPdfaTool = lazy(() => import('./components/tools/PdfToPdfaTool').then((m) => ({ default: m.PdfToPdfaTool })));
-const ConvertOfficeTool = lazy(() => import('./components/tools/ConvertOfficeTool').then((m) => ({ default: m.ConvertOfficeTool })));
-const OfficeToPdfTool = lazy(() => import('./components/tools/OfficeToPdfTool').then((m) => ({ default: m.OfficeToPdfTool })));
-const HtmlToPdfTool = lazy(() => import('./components/tools/HtmlToPdfTool').then((m) => ({ default: m.HtmlToPdfTool })));
-const EditPdfTool = lazy(() => import('./components/tools/EditPdfTool').then((m) => ({ default: m.EditPdfTool })));
-const SignPdfTool = lazy(() => import('./components/tools/SignPdfTool').then((m) => ({ default: m.SignPdfTool })));
-const UnlockTool = lazy(() => import('./components/tools/UnlockTool').then((m) => ({ default: m.UnlockTool })));
-const ProtectTool = lazy(() => import('./components/tools/ProtectTool').then((m) => ({ default: m.ProtectTool })));
-const RedactTool = lazy(() => import('./components/tools/RedactTool').then((m) => ({ default: m.RedactTool })));
-const PdfFormsTool = lazy(() => import('./components/tools/PdfFormsTool').then((m) => ({ default: m.PdfFormsTool })));
-const ScanToPdfTool = lazy(() => import('./components/tools/ScanToPdfTool').then((m) => ({ default: m.ScanToPdfTool })));
-const OcrTool = lazy(() => import('./components/tools/OcrTool').then((m) => ({ default: m.OcrTool })));
-const CompareTool = lazy(() => import('./components/tools/CompareTool').then((m) => ({ default: m.CompareTool })));
+const OrganizeTool = lazyWithRetry(() => import('./components/tools/OrganizeTool').then((m) => ({ default: m.OrganizeTool })));
+const CropTool = lazyWithRetry(() => import('./components/tools/CropTool').then((m) => ({ default: m.CropTool })));
+const RepairTool = lazyWithRetry(() => import('./components/tools/RepairTool').then((m) => ({ default: m.RepairTool })));
+const PdfToPdfaTool = lazyWithRetry(() => import('./components/tools/PdfToPdfaTool').then((m) => ({ default: m.PdfToPdfaTool })));
+const ConvertOfficeTool = lazyWithRetry(() => import('./components/tools/ConvertOfficeTool').then((m) => ({ default: m.ConvertOfficeTool })));
+const OfficeToPdfTool = lazyWithRetry(() => import('./components/tools/OfficeToPdfTool').then((m) => ({ default: m.OfficeToPdfTool })));
+const HtmlToPdfTool = lazyWithRetry(() => import('./components/tools/HtmlToPdfTool').then((m) => ({ default: m.HtmlToPdfTool })));
+const EditPdfTool = lazyWithRetry(() => import('./components/tools/EditPdfTool').then((m) => ({ default: m.EditPdfTool })));
+const SignPdfTool = lazyWithRetry(() => import('./components/tools/SignPdfTool').then((m) => ({ default: m.SignPdfTool })));
+const UnlockTool = lazyWithRetry(() => import('./components/tools/UnlockTool').then((m) => ({ default: m.UnlockTool })));
+const ProtectTool = lazyWithRetry(() => import('./components/tools/ProtectTool').then((m) => ({ default: m.ProtectTool })));
+const RedactTool = lazyWithRetry(() => import('./components/tools/RedactTool').then((m) => ({ default: m.RedactTool })));
+const PdfFormsTool = lazyWithRetry(() => import('./components/tools/PdfFormsTool').then((m) => ({ default: m.PdfFormsTool })));
+const ScanToPdfTool = lazyWithRetry(() => import('./components/tools/ScanToPdfTool').then((m) => ({ default: m.ScanToPdfTool })));
+const OcrTool = lazyWithRetry(() => import('./components/tools/OcrTool').then((m) => ({ default: m.OcrTool })));
+const CompareTool = lazyWithRetry(() => import('./components/tools/CompareTool').then((m) => ({ default: m.CompareTool })));
 
 function parseCurrentPath(path: string): string {
   const clean = path.replace(/^\//, '').replace(/\/+$/, '');
@@ -518,7 +615,7 @@ export default function App() {
           <Suspense fallback={<ToolLoadingFallback />}>
             <BlogView 
               currentSlug={currentView.startsWith('blog-') ? currentView.replace('blog-', '') : undefined}
-              onNavigateBlog={(slug) => {
+              onNavigateBlog={(slug?: string) => {
                 if (slug) setCurrentView(`blog-${slug}`);
                 else setCurrentView('blog');
               }}
@@ -571,6 +668,7 @@ export default function App() {
         {/* ========================================== */}
         {/* 29 INDIVIDUAL TOOL WORKSPACES               */}
         {/* ========================================== */}
+        <ToolErrorBoundary toolName={currentToolData?.name} onReset={() => setCurrentView('tools')}>
 
         {/* 1. Merge PDF */}
         {currentView === 'tool-merge-pdf' && (
@@ -961,6 +1059,7 @@ export default function App() {
             </UniversalToolWorkspace>
           </Suspense>
         )}
+        </ToolErrorBoundary>
       </main>
 
       {/* Global Footer */}

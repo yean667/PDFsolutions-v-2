@@ -16,7 +16,6 @@ import {
   Copy,
   Check,
   GripVertical,
-  ArrowUpDown,
   Info
 } from 'lucide-react';
 import { mergePdfDocuments, formatBytes, triggerDownload, getPdfPageCount } from '../../lib/pdfUtils';
@@ -510,3 +509,5 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
     </div>
   );
 }
+
+export default MergeTool;
