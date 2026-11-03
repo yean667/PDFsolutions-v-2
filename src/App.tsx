@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { 
   Zap, 
   ShieldCheck, 
@@ -987,6 +988,7 @@ export default function App() {
         type={legalModalType}
         onClose={() => setLegalModalType(null)}
       />
+      <Analytics />
     </div>
   );
 }
