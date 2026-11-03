@@ -48,6 +48,7 @@ export interface SeoMetadataOptions {
   articleModifiedTime?: string;
   articleAuthor?: string;
   articleSection?: string;
+  noIndex?: boolean;
 }
 
 /**
@@ -112,6 +113,13 @@ export function updateSeoTags(options: SeoMetadataOptions): void {
   setMetaTag('name', 'twitter:title', title);
   setMetaTag('name', 'twitter:description', description);
   setMetaTag('name', 'twitter:image', imageUrl);
+
+  // 6. Robots directive for 404 or non-indexable pages
+  if (options.noIndex) {
+    setMetaTag('name', 'robots', 'noindex, follow');
+  } else {
+    removeMetaTag('name', 'robots');
+  }
 }
 
 function setMetaTag(attrName: 'name' | 'property', attrValue: string, content: string): void {

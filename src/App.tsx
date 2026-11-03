@@ -7,12 +7,13 @@ import {
   Clock,
   AlertCircle
 } from 'lucide-react';
-import { TOOLS } from './data/toolsData';
+import { TOOLS, BLOG_POSTS } from './data/toolsData';
 import { PDFTool, ToolCategory } from './types';
 import { Navbar } from './components/Navbar';
 import { HeroIllustration } from './components/HeroIllustration';
 import { ToolCard } from './components/ToolCard';
 import { AllToolsView } from './components/AllToolsView';
+import { NotFoundView } from './components/NotFoundView';
 import { WhyUsSection } from './components/WhyUsSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { FaqSection } from './components/FaqSection';
@@ -166,7 +167,9 @@ function parseCurrentPath(path: string): string {
   if (clean === 'blog') return 'blog';
   if (clean.startsWith('blog/')) {
     const slug = clean.replace('blog/', '');
-    return `blog-${slug}`;
+    const foundBlog = BLOG_POSTS.find((b) => b.slug === slug);
+    if (foundBlog) return `blog-${slug}`;
+    return 'not-found';
   }
   if (clean === 'about') return 'about';
   if (clean === 'contact') return 'contact';
@@ -179,7 +182,7 @@ function parseCurrentPath(path: string): string {
   if (clean === 'add-watermark') return 'tool-watermark-pdf';
   if (clean === 'add-page-numbers') return 'tool-page-numbers';
 
-  return 'home';
+  return 'not-found';
 }
 
 function ToolLoadingFallback() {
@@ -291,7 +294,13 @@ export default function App() {
       targetPath = '/terms';
       title = 'Terms of Service — Legal & Usage Agreement | PDFSolutions';
       description = 'Review the terms and conditions governing the use of the PDFSolutions website and browser utilities.';
+    } else if (currentView === 'not-found') {
+      targetPath = window.location.pathname;
+      title = 'Page Not Found (404) | PDFSolutions';
+      description = 'The page or tool you are looking for does not exist on PDFSolutions. Explore our complete suite of 29 free, browser-based PDF tools.';
     }
+
+    const isNotFound = currentView === 'not-found';
 
     // Sync HTML Title, Meta Description, Canonical Link, Open Graph & Twitter Cards
     if (!currentView.startsWith('blog-')) {
@@ -300,11 +309,12 @@ export default function App() {
         description,
         path: targetPath,
         ogType: 'website',
+        noIndex: isNotFound,
       });
     }
 
-    // Update URL history state without full page reload
-    if (window.location.pathname !== targetPath) {
+    // Update URL history state without full page reload (keep requested path on 404)
+    if (!isNotFound && window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
     }
 
@@ -667,6 +677,15 @@ export default function App() {
               onExploreTools={() => setCurrentView('tools')}
             />
           </Suspense>
+        )}
+
+        {/* 404 NOT FOUND VIEW */}
+        {currentView === 'not-found' && (
+          <NotFoundView
+            onNavigateHome={() => setCurrentView('home')}
+            onNavigateTools={() => setCurrentView('tools')}
+            onSelectTool={handleSelectTool}
+          />
         )}
 
         {/* ========================================== */}
