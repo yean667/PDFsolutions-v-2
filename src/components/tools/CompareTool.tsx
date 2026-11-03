@@ -1,0 +1,212 @@
+import { useState } from 'react';
+import { SplitSquareVertical, Upload, FileText, CheckCircle2, RotateCcw, ArrowRight, ShieldCheck } from 'lucide-react';
+import { comparePdfDocuments, CompareResult } from '../../services/advancedServices';
+import { PdfViewer } from '../PdfViewer';
+import { ProcessingStatus } from '../workspace/ProcessingStatus';
+
+export function CompareTool() {
+  const [fileA, setFileA] = useState<File | null>(null);
+  const [fileB, setFileB] = useState<File | null>(null);
+  const [bufferA, setBufferA] = useState<ArrayBuffer | null>(null);
+  const [bufferB, setBufferB] = useState<ArrayBuffer | null>(null);
+
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [compareResult, setCompareResult] = useState<CompareResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSelectA = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const f = e.target.files[0];
+      setFileA(f);
+      const b = await f.arrayBuffer();
+      setBufferA(b);
+    }
+  };
+
+  const handleSelectB = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const f = e.target.files[0];
+      setFileB(f);
+      const b = await f.arrayBuffer();
+      setBufferB(b);
+    }
+  };
+
+  const handleRunCompare = async () => {
+    if (!bufferA || !bufferB || !fileA || !fileB) {
+      setError('Please upload both Document A and Document B to compare.');
+      return;
+    }
+
+    setIsProcessing(true);
+    setError(null);
+
+    try {
+      await new Promise((r) => setTimeout(r, 450));
+      const res = await comparePdfDocuments(bufferA, bufferB, fileA.name, fileB.name);
+      setCompareResult(res);
+      setIsProcessing(false);
+    } catch (err: any) {
+      console.error(err);
+      setError(err?.message || 'Failed to compare documents.');
+      setIsProcessing(false);
+    }
+  };
+
+  const handleReset = () => {
+    setFileA(null);
+    setFileB(null);
+    setBufferA(null);
+    setBufferB(null);
+    setCompareResult(null);
+    setError(null);
+  };
+
+  if (isProcessing) {
+    return <ProcessingStatus statusMessage="Analyzing and calculating word-level differences between documents..." />;
+  }
+
+  return (
+    <div className="space-y-6 font-sans">
+      {/* Upload Zone for Two Documents */}
+      {!compareResult ? (
+        <div className="max-w-4xl mx-auto space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Document A (Original) */}
+            <div className="bg-white border-2 border-dashed border-[#DFE2DF] rounded-xl p-8 text-center shadow-2xs hover:border-[#3867C8]/50 transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-[#EDF3FF] text-[#3867C8] flex items-center justify-center mx-auto mb-4 border border-[#3867C8]/20">
+                <FileText className="w-6 h-6" />
+              </div>
+              <h3 className="font-semibold text-sm text-[#202938] mb-1">
+                Document A (Original)
+              </h3>
+              <p className="text-xs text-[#667085] mb-4 truncate px-2">
+                {fileA ? fileA.name : 'Select the base document'}
+              </p>
+              <label className="inline-block px-4 py-2 bg-[#EDF3FF] hover:bg-[#3867C8] text-[#3867C8] hover:text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-2xs">
+                <span>{fileA ? 'Change Document A' : 'Choose Document A'}</span>
+                <input type="file" accept=".pdf" onChange={handleSelectA} className="hidden" />
+              </label>
+            </div>
+
+            {/* Document B (Modified) */}
+            <div className="bg-white border-2 border-dashed border-[#DFE2DF] rounded-xl p-8 text-center shadow-2xs hover:border-[#3867C8]/50 transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#16845B] flex items-center justify-center mx-auto mb-4 border border-emerald-200">
+                <FileText className="w-6 h-6" />
+              </div>
+              <h3 className="font-semibold text-sm text-[#202938] mb-1">
+                Document B (Modified)
+              </h3>
+              <p className="text-xs text-[#667085] mb-4 truncate px-2">
+                {fileB ? fileB.name : 'Select the modified revision'}
+              </p>
+              <label className="inline-block px-4 py-2 bg-emerald-50 hover:bg-[#16845B] text-[#16845B] hover:text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-2xs">
+                <span>{fileB ? 'Change Document B' : 'Choose Document B'}</span>
+                <input type="file" accept=".pdf" onChange={handleSelectB} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          {error && (
+            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs text-center">
+              {error}
+            </div>
+          )}
+
+          <div className="text-center">
+            <button
+              onClick={handleRunCompare}
+              disabled={!bufferA || !bufferB}
+              className="px-8 h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-40"
+            >
+              <SplitSquareVertical className="w-4 h-4" />
+              <span>Compare Documents Side by Side</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Difference Summary Header */}
+          <div className="p-4 sm:p-6 bg-white border border-[#DFE2DF] rounded-xl flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <div>
+                <span className="text-xs text-[#667085]">Document A</span>
+                <p className="font-semibold text-xs sm:text-sm text-[#202938] truncate max-w-xs">
+                  {compareResult.docAName}
+                </p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[#98A2B3]" />
+              <div>
+                <span className="text-xs text-[#667085]">Document B</span>
+                <p className="font-semibold text-xs sm:text-sm text-[#202938] truncate max-w-xs">
+                  {compareResult.docBName}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[#16845B] font-semibold text-xs">
+                +{compareResult.totalAdditions} Added
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-semibold text-xs">
+                -{compareResult.totalDeletions} Removed
+              </span>
+              <button
+                onClick={handleReset}
+                className="px-3 py-1.5 border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] hover:bg-[#E8EDF5] cursor-pointer transition-colors"
+              >
+                New Comparison
+              </button>
+            </div>
+          </div>
+
+          {/* Highlighted Differences View */}
+          <div className="bg-white border border-[#DFE2DF] rounded-xl p-5 shadow-2xs">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#667085] mb-3">
+              Word-by-Word Difference Flow (Green = Inserted, Red = Deleted)
+            </h4>
+            <div className="p-4 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] text-xs leading-relaxed max-h-96 overflow-y-auto">
+              {compareResult.diffParts.map((part, idx) => {
+                if (part.type === 'added') {
+                  return (
+                    <span key={idx} className="bg-emerald-100 text-[#16845B] px-1 py-0.5 rounded font-semibold mx-0.5">
+                      {part.text}{' '}
+                    </span>
+                  );
+                }
+                if (part.type === 'removed') {
+                  return (
+                    <span key={idx} className="bg-red-100 text-red-700 line-through px-1 py-0.5 rounded font-semibold mx-0.5">
+                      {part.text}{' '}
+                    </span>
+                  );
+                }
+                return <span key={idx} className="text-[#202938]">{part.text} </span>;
+              })}
+            </div>
+          </div>
+
+          {/* Side-by-side Viewers */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {bufferA && (
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-[#202938]">Original: {fileA?.name}</h4>
+                <div className="bg-white border border-[#DFE2DF] rounded-xl p-2.5 shadow-2xs">
+                  <PdfViewer data={bufferA} title={fileA?.name} />
+                </div>
+              </div>
+            )}
+            {bufferB && (
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-[#202938]">Modified: {fileB?.name}</h4>
+                <div className="bg-white border border-[#DFE2DF] rounded-xl p-2.5 shadow-2xs">
+                  <PdfViewer data={bufferB} title={fileB?.name} />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

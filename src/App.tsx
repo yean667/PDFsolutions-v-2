@@ -1,0 +1,992 @@
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { 
+  Zap, 
+  ShieldCheck, 
+  Layers, 
+  ArrowRight, 
+  Clock
+} from 'lucide-react';
+import { TOOLS } from './data/toolsData';
+import { PDFTool, ToolCategory } from './types';
+import { Navbar } from './components/Navbar';
+import { HeroIllustration } from './components/HeroIllustration';
+import { ToolCard } from './components/ToolCard';
+import { AllToolsView } from './components/AllToolsView';
+import { WhyUsSection } from './components/WhyUsSection';
+import { HowItWorksSection } from './components/HowItWorksSection';
+import { FaqSection } from './components/FaqSection';
+import { SearchModal } from './components/SearchModal';
+import { ContactModal } from './components/ContactModal';
+import { LegalModal } from './components/LegalModal';
+import { Footer } from './components/Footer';
+import { updateSeoTags, getCanonicalUrl } from './lib/seoConfig';
+
+// Universal Workspace Container
+import { UniversalToolWorkspace } from './components/workspace/UniversalToolWorkspace';
+
+// Lazily load full views for superior Core Web Vitals (LCP, INP, CLS)
+const BlogView = lazy(() => import('./components/BlogView').then((m) => ({ default: m.BlogView })));
+const AboutView = lazy(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
+const ContactView = lazy(() => import('./components/ContactView').then((m) => ({ default: m.ContactView })));
+const PrivacyPolicyView = lazy(() => import('./components/PrivacyPolicyView').then((m) => ({ default: m.PrivacyPolicyView })));
+const TermsView = lazy(() => import('./components/TermsView').then((m) => ({ default: m.TermsView })));
+
+// Lazily load heavy tools so homepage never bundles Tesseract, docx, mammoth, xlsx
+const CompressTool = lazy(() => import('./components/tools/CompressTool').then((m) => ({ default: m.CompressTool })));
+const MergeTool = lazy(() => import('./components/tools/MergeTool').then((m) => ({ default: m.MergeTool })));
+const SplitTool = lazy(() => import('./components/tools/SplitTool').then((m) => ({ default: m.SplitTool })));
+const PdfToJpgTool = lazy(() => import('./components/tools/PdfToJpgTool').then((m) => ({ default: m.PdfToJpgTool })));
+const JpgToPdfTool = lazy(() => import('./components/tools/JpgToPdfTool').then((m) => ({ default: m.JpgToPdfTool })));
+const RotateTool = lazy(() => import('./components/tools/RotateTool').then((m) => ({ default: m.RotateTool })));
+const WatermarkTool = lazy(() => import('./components/tools/WatermarkTool').then((m) => ({ default: m.WatermarkTool })));
+const PageNumbersTool = lazy(() => import('./components/tools/PageNumbersTool').then((m) => ({ default: m.PageNumbersTool })));
+
+const OrganizeTool = lazy(() => import('./components/tools/OrganizeTool').then((m) => ({ default: m.OrganizeTool })));
+const CropTool = lazy(() => import('./components/tools/CropTool').then((m) => ({ default: m.CropTool })));
+const RepairTool = lazy(() => import('./components/tools/RepairTool').then((m) => ({ default: m.RepairTool })));
+const PdfToPdfaTool = lazy(() => import('./components/tools/PdfToPdfaTool').then((m) => ({ default: m.PdfToPdfaTool })));
+const ConvertOfficeTool = lazy(() => import('./components/tools/ConvertOfficeTool').then((m) => ({ default: m.ConvertOfficeTool })));
+const OfficeToPdfTool = lazy(() => import('./components/tools/OfficeToPdfTool').then((m) => ({ default: m.OfficeToPdfTool })));
+const HtmlToPdfTool = lazy(() => import('./components/tools/HtmlToPdfTool').then((m) => ({ default: m.HtmlToPdfTool })));
+const EditPdfTool = lazy(() => import('./components/tools/EditPdfTool').then((m) => ({ default: m.EditPdfTool })));
+const SignPdfTool = lazy(() => import('./components/tools/SignPdfTool').then((m) => ({ default: m.SignPdfTool })));
+const UnlockTool = lazy(() => import('./components/tools/UnlockTool').then((m) => ({ default: m.UnlockTool })));
+const ProtectTool = lazy(() => import('./components/tools/ProtectTool').then((m) => ({ default: m.ProtectTool })));
+const RedactTool = lazy(() => import('./components/tools/RedactTool').then((m) => ({ default: m.RedactTool })));
+const PdfFormsTool = lazy(() => import('./components/tools/PdfFormsTool').then((m) => ({ default: m.PdfFormsTool })));
+const ScanToPdfTool = lazy(() => import('./components/tools/ScanToPdfTool').then((m) => ({ default: m.ScanToPdfTool })));
+const OcrTool = lazy(() => import('./components/tools/OcrTool').then((m) => ({ default: m.OcrTool })));
+const CompareTool = lazy(() => import('./components/tools/CompareTool').then((m) => ({ default: m.CompareTool })));
+
+function parseCurrentPath(path: string): string {
+  const clean = path.replace(/^\//, '').replace(/\/+$/, '');
+  if (!clean) return 'home';
+  if (clean === 'tools') return 'tools';
+  if (clean === 'tools/organize-pdf') return 'tools-organize';
+  if (clean === 'tools/convert-pdf') return 'tools-convert';
+  if (clean === 'tools/compress-pdf') return 'tools-compress';
+  if (clean === 'tools/edit-pdf') return 'tools-edit';
+  if (clean === 'blog') return 'blog';
+  if (clean.startsWith('blog/')) {
+    const slug = clean.replace('blog/', '');
+    return `blog-${slug}`;
+  }
+  if (clean === 'about') return 'about';
+  if (clean === 'contact') return 'contact';
+  if (clean === 'privacy-policy') return 'privacy-policy';
+  if (clean === 'terms') return 'terms';
+
+  // Check 29 PDF Tools
+  const found = TOOLS.find((t) => t.slug === clean);
+  if (found) return `tool-${found.slug}`;
+  if (clean === 'add-watermark') return 'tool-watermark-pdf';
+  if (clean === 'add-page-numbers') return 'tool-page-numbers';
+
+  return 'home';
+}
+
+function ToolLoadingFallback() {
+  return (
+    <div className="min-h-[400px] flex items-center justify-center p-8">
+      <div className="flex items-center gap-2.5 px-4 py-2 bg-white border border-[#DFE2DF] rounded-xl text-xs font-medium text-[#667085] shadow-2xs">
+        <div className="w-4 h-4 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin" />
+        <span>Loading workspace...</span>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [currentView, setCurrentView] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return parseCurrentPath(window.location.pathname);
+    }
+    return 'home';
+  });
+
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
+
+  // Global Ctrl + K / Cmd + K keyboard shortcut
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Browser history popstate handler
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentView(parseCurrentPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Centralized SEO Update Effect (Titles, Descriptions, Canonical, OG, Twitter, Schema.org)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    let targetPath = '/';
+    let title = 'PDFSolutions — Premium Online PDF Toolkit';
+    let description = 'Every PDF problem. One simple solution. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
+    let currentTool: PDFTool | undefined;
+
+    if (currentView.startsWith('tool-')) {
+      const slug = currentView.replace('tool-', '');
+      currentTool = TOOLS.find((t) => t.slug === slug || (slug === 'add-watermark' && t.slug === 'watermark-pdf') || (slug === 'add-page-numbers' && t.slug === 'page-numbers'));
+      if (currentTool) {
+        targetPath = `/${currentTool.slug}`;
+        title = currentTool.metaTitle;
+        description = currentTool.metaDesc;
+      }
+    } else if (currentView === 'tools') {
+      targetPath = '/tools';
+      title = 'All 29 PDF Tools - Free, Private & In-Browser | PDFSolutions';
+      description = 'Explore our complete suite of 29 online PDF tools. 100% private, free, and secure client-side document processing.';
+    } else if (currentView === 'tools-organize') {
+      targetPath = '/tools/organize-pdf';
+      title = 'Organize PDF Tools - Merge, Split, Reorder & Rotate | PDFSolutions';
+      description = 'Rearrange, combine, extract, rotate, and crop PDF document pages with zero file uploads. 100% client-side privacy.';
+    } else if (currentView === 'tools-compress') {
+      targetPath = '/tools/compress-pdf';
+      title = 'Compress & Optimize PDF Tools - Reduce File Size | PDFSolutions';
+      description = 'Compress, repair corrupted documents, and convert PDFs to ISO standard PDF/A archives in your web browser.';
+    } else if (currentView === 'tools-convert') {
+      targetPath = '/tools/convert-pdf';
+      title = 'Convert PDF Tools - Office, Images & Web Pages | PDFSolutions';
+      description = 'Convert PDFs to Word, Excel, PowerPoint, JPG, and Markdown. Transform DOCX, PPTX, XLSX, and images back into PDFs.';
+    } else if (currentView === 'tools-edit') {
+      targetPath = '/tools/edit-pdf';
+      title = 'Edit & Protect PDF Tools - Sign, Watermark & Encrypt | PDFSolutions';
+      description = 'Add text, shapes, digital signatures, watermark stamps, passwords, redaction, and form field inputs directly in your browser.';
+    } else if (currentView === 'blog') {
+      targetPath = '/blog';
+      title = 'PDF Guides & Document Insights Blog | PDFSolutions';
+      description = 'Expert guides on document security, WebAssembly in-browser processing, and PDF productivity.';
+    } else if (currentView.startsWith('blog-')) {
+      const blogSlug = currentView.replace('blog-', '');
+      targetPath = `/blog/${blogSlug}`;
+      // BlogView updates its own article-specific SEO tags and schema
+    } else if (currentView === 'about') {
+      targetPath = '/about';
+      title = 'About PDFSolutions — 100% Client-Side PDF Tools';
+      description = 'Learn why PDFSolutions was created: fast, secure, free PDF utilities running entirely inside your web browser.';
+    } else if (currentView === 'contact') {
+      targetPath = '/contact';
+      title = 'Contact PDFSolutions — Inquiries & Technical Support';
+      description = 'Get in touch with the PDFSolutions team for technical inquiries, bug reports, feature requests, or security feedback.';
+    } else if (currentView === 'privacy-policy') {
+      targetPath = '/privacy-policy';
+      title = 'Privacy Policy — 100% Client-Side Security | PDFSolutions';
+      description = 'Read our privacy guarantee: all PDF documents are processed strictly within your web browser via WebAssembly with zero server uploads.';
+    } else if (currentView === 'terms') {
+      targetPath = '/terms';
+      title = 'Terms of Service — Legal & Usage Agreement | PDFSolutions';
+      description = 'Review the terms and conditions governing the use of the PDFSolutions website and browser utilities.';
+    }
+
+    // Sync HTML Title, Meta Description, Canonical Link, Open Graph & Twitter Cards
+    if (!currentView.startsWith('blog-')) {
+      updateSeoTags({
+        title,
+        description,
+        path: targetPath,
+        ogType: 'website',
+      });
+    }
+
+    // Update URL history state without full page reload
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+
+    // Inject tool JSON-LD structured data if on a tool page
+    const existingJsonLd = document.getElementById('tool-schema-jsonld');
+    if (existingJsonLd) existingJsonLd.remove();
+
+    if (currentTool) {
+      const script = document.createElement('script');
+      script.id = 'tool-schema-jsonld';
+      script.type = 'application/ld+json';
+      
+      const structuredData: any = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebApplication',
+            name: currentTool.name,
+            url: getCanonicalUrl(`/${currentTool.slug}`),
+            description: currentTool.metaDesc,
+            applicationCategory: 'UtilitiesApplication',
+            operatingSystem: 'All',
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: getCanonicalUrl('/'),
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'All Tools',
+                item: getCanonicalUrl('/tools'),
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: currentTool.name,
+                item: getCanonicalUrl(`/${currentTool.slug}`),
+              },
+            ],
+          },
+        ],
+      };
+
+      if (currentTool.faqs && currentTool.faqs.length > 0) {
+        structuredData['@graph'].push({
+          '@type': 'FAQPage',
+          mainEntity: currentTool.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: f.answer,
+            },
+          })),
+        });
+      }
+
+      script.text = JSON.stringify(structuredData);
+      document.head.appendChild(script);
+    }
+  }, [currentView]);
+
+  // Recently used tools tracking
+  const [recentSlugs, setRecentSlugs] = useState<string[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('pdfsolutions_recent_tools');
+        return stored ? JSON.parse(stored) : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  });
+
+  const handleSelectTool = (slug: string) => {
+    const canonicalSlug = slug === 'add-watermark' ? 'watermark-pdf' : slug === 'add-page-numbers' ? 'page-numbers' : slug;
+    setCurrentView(`tool-${canonicalSlug}`);
+    setRecentSlugs((prev) => {
+      const next = [canonicalSlug, ...prev.filter((s) => s !== canonicalSlug)].slice(0, 4);
+      try {
+        localStorage.setItem('pdfsolutions_recent_tools', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const scrollToPopular = () => {
+    const el = document.getElementById('popular-tools-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      setCurrentView('home');
+      setTimeout(() => {
+        document.getElementById('popular-tools-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+  };
+
+  // Get current active tool model
+  const activeToolSlug = currentView.startsWith('tool-') ? currentView.replace('tool-', '') : '';
+  const currentToolData = TOOLS.find((t) => t.slug === activeToolSlug);
+
+  // 8 Popular tools shown on homepage
+  const popularTools = [
+    TOOLS.find((t) => t.slug === 'compress-pdf')!,
+    TOOLS.find((t) => t.slug === 'merge-pdf')!,
+    TOOLS.find((t) => t.slug === 'split-pdf')!,
+    TOOLS.find((t) => t.slug === 'pdf-to-jpg')!,
+    TOOLS.find((t) => t.slug === 'jpg-to-pdf')!,
+    TOOLS.find((t) => t.slug === 'edit-pdf')!,
+    TOOLS.find((t) => t.slug === 'watermark-pdf')!,
+    TOOLS.find((t) => t.slug === 'protect-pdf')!,
+  ].filter(Boolean);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F0F1ED] text-[#202938] selection:bg-[#EDF3FF] selection:text-[#3867C8]">
+      
+      {/* Top Navigation Bar */}
+      <Navbar
+        currentView={currentView}
+        onNavigate={(view) => setCurrentView(view)}
+        onOpenSearch={() => setIsSearchOpen(true)}
+      />
+
+      {/* Main Content Area */}
+      <main className="flex-1">
+        {currentView === 'home' && (
+          <div>
+            {/* HERO SECTION */}
+            <section className="relative overflow-hidden pt-10 pb-14 sm:pt-16 sm:pb-20">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                  
+                  {/* Hero Left: Copy & CTAs */}
+                  <div className="lg:col-span-7 space-y-5">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
+                      <span className="text-[#3867C8] font-semibold">PDFSolutions</span>
+                      <span aria-hidden="true">·</span>
+                      <span>29 Client-Side PDF Utilities</span>
+                      <span aria-hidden="true">·</span>
+                      <span>100% Private</span>
+                    </div>
+
+                    <h1 className="text-3xl sm:text-4xl lg:text-[50px] font-semibold tracking-tight leading-[1.12] text-[#202938]">
+                      Every PDF problem.<br />
+                      One <span className="text-[#3867C8]">simple solution.</span>
+                    </h1>
+
+                    <p className="text-[15px] sm:text-base text-[#667085] max-w-xl font-normal leading-relaxed">
+                      A complete set of 29 PDF tools to convert, edit, compress, merge, sign, and manage your documents — private, fast, and running entirely inside your browser.
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] text-[#202938] font-normal">
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-md bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8]">
+                          <Zap className="w-3 h-3 text-[#3867C8]" strokeWidth={2} />
+                        </div>
+                        <span>Fast & Local</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-md bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B]">
+                          <ShieldCheck className="w-3 h-3 text-[#16845B]" strokeWidth={2} />
+                        </div>
+                        <span>Private & In-Browser</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-md bg-white border border-[#DFE2DF] flex items-center justify-center text-[#667085]">
+                          <Layers className="w-3 h-3 text-[#667085]" strokeWidth={2} />
+                        </div>
+                        <span>No Account Required</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <a
+                        href="/tools"
+                        onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
+                        className="h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center gap-2 transition-colors duration-150 shadow-xs cursor-pointer inline-flex"
+                      >
+                        <span>Explore All 29 Tools</span>
+                        <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                      </a>
+
+                      <button
+                        onClick={scrollToPopular}
+                        className="h-10 px-5 bg-white hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/40 text-[#202938] font-medium text-sm rounded-lg transition-colors duration-150 shadow-2xs cursor-pointer"
+                      >
+                        Popular Tools
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Hero Right: Interactive Visual Illustration */}
+                  <div className="lg:col-span-5 flex justify-center">
+                    <HeroIllustration onSelectTool={handleSelectTool} />
+                  </div>
+
+                </div>
+              </div>
+            </section>
+
+            {/* POPULAR TOOLS SECTION */}
+            <section id="popular-tools-section" className="py-12 sm:py-16 bg-[#F0F1ED] border-y border-[#DFE2DF]">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                {/* Recently Used Bar */}
+                {recentSlugs.length > 0 && (
+                  <div className="mb-6 p-2.5 sm:p-3 bg-white border border-[#DFE2DF] rounded-lg flex items-center justify-between gap-3 shadow-2xs">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
+                      <Clock className="w-3.5 h-3.5 text-[#3867C8]" strokeWidth={2} />
+                      <span>Recently Used:</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                      {recentSlugs.map((slug) => {
+                        const tool = TOOLS.find((t) => t.slug === slug);
+                        if (!tool) return null;
+                        return (
+                          <a
+                            key={slug}
+                            href={`/${slug}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleSelectTool(slug);
+                            }}
+                            className="px-2.5 py-1 bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/50 text-xs font-medium text-[#202938] hover:text-[#3867C8] rounded-md transition-colors duration-150 whitespace-nowrap shadow-2xs block"
+                          >
+                            {tool.name}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Section Header */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                  <div>
+                    <h2 className="text-[23px] sm:text-2xl font-semibold text-[#202938] tracking-tight">
+                      Popular PDF Tools
+                    </h2>
+                    <p className="mt-1 text-sm text-[#667085] font-normal">
+                      The most frequently used document utilities, ready in your browser.
+                    </p>
+                  </div>
+
+                  <a
+                    href="/tools"
+                    onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-[#3867C8] hover:text-[#2E57AD] hover:underline self-start sm:self-auto cursor-pointer"
+                  >
+                    <span>View all 29 tools</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  </a>
+                </div>
+
+                {/* Popular Tool Cards Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-8">
+                  {popularTools.map((tool) => (
+                    <ToolCard
+                      key={tool.id}
+                      tool={tool}
+                      variant="popular"
+                      onClick={() => handleSelectTool(tool.slug)}
+                    />
+                  ))}
+                </div>
+
+              </div>
+            </section>
+
+            <WhyUsSection />
+            <HowItWorksSection />
+            <FaqSection />
+          </div>
+        )}
+
+        {/* ALL TOOLS & CATEGORY DIRECTORY */}
+        {(currentView === 'tools' || currentView.startsWith('tools-')) && (
+          <AllToolsView
+            initialCategory={
+              currentView === 'tools-organize' ? 'organize' :
+              currentView === 'tools-compress' ? 'optimize' :
+              currentView === 'tools-convert' ? 'convert' :
+              currentView === 'tools-edit' ? 'edit' : 'all'
+            }
+            onSelectTool={handleSelectTool}
+            onNavigateHome={() => setCurrentView('home')}
+            onNavigateCategory={(cat: ToolCategory | 'all') => {
+              if (cat === 'all') setCurrentView('tools');
+              else if (cat === 'organize') setCurrentView('tools-organize');
+              else if (cat === 'optimize') setCurrentView('tools-compress');
+              else if (cat === 'convert') setCurrentView('tools-convert');
+              else if (cat === 'edit') setCurrentView('tools-edit');
+            }}
+          />
+        )}
+
+        {/* BLOG VIEW (Articles & Listing) */}
+        {currentView.startsWith('blog') && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <BlogView 
+              currentSlug={currentView.startsWith('blog-') ? currentView.replace('blog-', '') : undefined}
+              onNavigateBlog={(slug) => {
+                if (slug) setCurrentView(`blog-${slug}`);
+                else setCurrentView('blog');
+              }}
+              onBackToHome={() => setCurrentView('home')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* ABOUT VIEW */}
+        {currentView === 'about' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <AboutView 
+              onBackToHome={() => setCurrentView('home')} 
+              onExploreTools={() => setCurrentView('tools')}
+            />
+          </Suspense>
+        )}
+
+        {/* CONTACT VIEW */}
+        {currentView === 'contact' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <ContactView 
+              onBackToHome={() => setCurrentView('home')} 
+              onExploreTools={() => setCurrentView('tools')}
+            />
+          </Suspense>
+        )}
+
+        {/* PRIVACY POLICY VIEW */}
+        {currentView === 'privacy-policy' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <PrivacyPolicyView 
+              onBackToHome={() => setCurrentView('home')} 
+              onExploreTools={() => setCurrentView('tools')}
+            />
+          </Suspense>
+        )}
+
+        {/* TERMS OF SERVICE VIEW */}
+        {currentView === 'terms' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <TermsView 
+              onBackToHome={() => setCurrentView('home')} 
+              onExploreTools={() => setCurrentView('tools')}
+            />
+          </Suspense>
+        )}
+
+        {/* ========================================== */}
+        {/* 29 INDIVIDUAL TOOL WORKSPACES               */}
+        {/* ========================================== */}
+
+        {/* 1. Merge PDF */}
+        {currentView === 'tool-merge-pdf' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <MergeTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 2. Split PDF */}
+        {currentView === 'tool-split-pdf' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <SplitTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 3. Organize PDF */}
+        {currentView === 'tool-organize-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <OrganizeTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 4. Rotate PDF */}
+        {currentView === 'tool-rotate-pdf' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <RotateTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 5. Crop PDF */}
+        {currentView === 'tool-crop-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <CropTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 6. Compress PDF */}
+        {currentView === 'tool-compress-pdf' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <CompressTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 7. Repair PDF */}
+        {currentView === 'tool-repair-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <RepairTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 8. PDF to PDF/A */}
+        {currentView === 'tool-pdf-to-pdfa' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <PdfToPdfaTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 9. PDF to Word */}
+        {currentView === 'tool-pdf-to-word' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <ConvertOfficeTool targetFormat="word" />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 10. PDF to PowerPoint */}
+        {currentView === 'tool-pdf-to-powerpoint' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <ConvertOfficeTool targetFormat="powerpoint" />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 11. PDF to Excel */}
+        {currentView === 'tool-pdf-to-excel' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <ConvertOfficeTool targetFormat="excel" />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 12. Word to PDF */}
+        {currentView === 'tool-word-to-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <OfficeToPdfTool sourceType="word" />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 13. PowerPoint to PDF */}
+        {currentView === 'tool-powerpoint-to-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <OfficeToPdfTool sourceType="powerpoint" />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 14. Excel to PDF */}
+        {currentView === 'tool-excel-to-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <OfficeToPdfTool sourceType="excel" />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 15. PDF to JPG */}
+        {currentView === 'tool-pdf-to-jpg' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <PdfToJpgTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 16. JPG to PDF */}
+        {currentView === 'tool-jpg-to-pdf' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <JpgToPdfTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 17. HTML to PDF */}
+        {currentView === 'tool-html-to-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <HtmlToPdfTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 18. PDF to Markdown */}
+        {currentView === 'tool-pdf-to-markdown' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <ConvertOfficeTool targetFormat="markdown" />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 19. Edit PDF */}
+        {currentView === 'tool-edit-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <EditPdfTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 20. Sign PDF */}
+        {currentView === 'tool-sign-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <SignPdfTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 21. Watermark PDF */}
+        {(currentView === 'tool-watermark-pdf' || currentView === 'tool-add-watermark') && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <WatermarkTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 22. Unlock PDF */}
+        {currentView === 'tool-unlock-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <UnlockTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 23. Protect PDF */}
+        {currentView === 'tool-protect-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <ProtectTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 24. Add Page Numbers */}
+        {(currentView === 'tool-page-numbers' || currentView === 'tool-add-page-numbers') && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <PageNumbersTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
+        )}
+
+        {/* 25. Redact PDF */}
+        {currentView === 'tool-redact-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <RedactTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 26. PDF Forms */}
+        {currentView === 'tool-pdf-forms' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <PdfFormsTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 27. Scan to PDF */}
+        {currentView === 'tool-scan-to-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <ScanToPdfTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 28. OCR PDF */}
+        {currentView === 'tool-ocr-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <OcrTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 29. Compare PDF */}
+        {currentView === 'tool-compare-pdf' && currentToolData && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <UniversalToolWorkspace
+              tool={currentToolData}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            >
+              <CompareTool />
+            </UniversalToolWorkspace>
+          </Suspense>
+        )}
+      </main>
+
+      {/* Global Footer */}
+      <Footer
+        onNavigate={(view) => setCurrentView(view)}
+        onOpenContact={() => setCurrentView('contact')}
+        onOpenPrivacy={() => setCurrentView('privacy-policy')}
+        onOpenTerms={() => setCurrentView('terms')}
+      />
+
+      {/* Modals & Overlays */}
+      <SearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onSelectTool={handleSelectTool}
+      />
+
+      <ContactModal
+        isOpen={isContactOpen}
+        onClose={() => setIsContactOpen(false)}
+      />
+
+      <LegalModal
+        type={legalModalType}
+        onClose={() => setLegalModalType(null)}
+      />
+    </div>
+  );
+}

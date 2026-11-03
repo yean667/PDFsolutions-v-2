@@ -1,0 +1,217 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Search, 
+  X, 
+  ArrowRight, 
+  Minimize2, 
+  Files, 
+  Scissors, 
+  Image, 
+  FileImage, 
+  RotateCw, 
+  Droplet, 
+  Binary, 
+  LayoutGrid, 
+  Crop, 
+  Wrench, 
+  Archive, 
+  FileText, 
+  Presentation, 
+  Table, 
+  FileInput, 
+  Tv, 
+  FileSpreadsheet, 
+  Code, 
+  FileCode, 
+  PenTool, 
+  FileSignature, 
+  Unlock, 
+  Lock, 
+  Square, 
+  CheckSquare, 
+  Camera, 
+  ScanText, 
+  SplitSquareVertical, 
+  Sparkles, 
+  Languages 
+} from 'lucide-react';
+import { TOOLS } from '../data/toolsData';
+import { PDFTool } from '../types';
+
+interface SearchModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectTool: (toolSlug: string) => void;
+}
+
+export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps) {
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const filteredTools = TOOLS.filter(
+    (tool) =>
+      tool.name.toLowerCase().includes(query.toLowerCase()) ||
+      tool.shortDesc.toLowerCase().includes(query.toLowerCase()) ||
+      tool.categoryLabel.toLowerCase().includes(query.toLowerCase())
+  );
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 50);
+      setSelectedIndex(0);
+    } else {
+      setQuery('');
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [query]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev + 1) % (filteredTools.length || 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev - 1 + filteredTools.length) % (filteredTools.length || 1));
+    } else if (e.key === 'Enter' && filteredTools[selectedIndex]) {
+      e.preventDefault();
+      onSelectTool(filteredTools[selectedIndex].slug);
+      onClose();
+    } else if (e.key === 'Escape') {
+      onClose();
+    }
+  };
+
+  if (!isOpen) return null;
+
+  const renderIcon = (tool: PDFTool) => {
+    const props = { className: "w-3.5 h-3.5 text-[#3867C8]", strokeWidth: 1.85 };
+    switch (tool.iconName) {
+      case 'Minimize2': return <Minimize2 {...props} />;
+      case 'Files': return <Files {...props} />;
+      case 'Scissors': return <Scissors {...props} />;
+      case 'Image': return <Image {...props} />;
+      case 'FileImage': return <FileImage {...props} />;
+      case 'RotateCw': return <RotateCw {...props} />;
+      case 'Droplet': return <Droplet {...props} />;
+      case 'Binary': return <Binary {...props} />;
+      case 'LayoutGrid': return <LayoutGrid {...props} />;
+      case 'Crop': return <Crop {...props} />;
+      case 'Wrench': return <Wrench {...props} />;
+      case 'Archive': return <Archive {...props} />;
+      case 'FileText': return <FileText {...props} />;
+      case 'Presentation': return <Presentation {...props} />;
+      case 'Table': return <Table {...props} />;
+      case 'FileInput': return <FileInput {...props} />;
+      case 'Tv': return <Tv {...props} />;
+      case 'FileSpreadsheet': return <FileSpreadsheet {...props} />;
+      case 'Code': return <Code {...props} />;
+      case 'FileCode': return <FileCode {...props} />;
+      case 'PenTool': return <PenTool {...props} />;
+      case 'FileSignature': return <FileSignature {...props} />;
+      case 'Unlock': return <Unlock {...props} />;
+      case 'Lock': return <Lock {...props} />;
+      case 'Square': return <Square {...props} />;
+      case 'CheckSquare': return <CheckSquare {...props} />;
+      case 'Camera': return <Camera {...props} />;
+      case 'ScanText': return <ScanText {...props} />;
+      case 'SplitSquareVertical': return <SplitSquareVertical {...props} />;
+      case 'Sparkles': return <Sparkles {...props} />;
+      case 'Languages': return <Languages {...props} />;
+      default: return <FileText {...props} />;
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-[#202938]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-16 sm:pt-24 animate-in fade-in duration-100">
+      <div 
+        className="w-full max-w-lg bg-white border border-[#DFE2DF] rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+        onKeyDown={handleKeyDown}
+      >
+        {/* Input Bar */}
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#DFE2DF]">
+          <Search className="w-4 h-4 text-[#98A2B3]" strokeWidth={2} />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search all 29 tools..."
+            className="flex-1 bg-transparent text-sm text-[#202938] placeholder-[#98A2B3] outline-none font-medium"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery('')}
+              className="text-[#98A2B3] hover:text-[#202938] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-[#667085] bg-[#F0F1ED] border border-[#DFE2DF] rounded">
+            ESC
+          </span>
+        </div>
+
+        {/* Results List */}
+        <div className="max-h-[360px] overflow-y-auto p-1.5 space-y-0.5">
+          {filteredTools.length === 0 ? (
+            <div className="py-8 text-center text-xs text-[#667085]">
+              No tools found matching &ldquo;<span className="font-semibold text-[#202938]">{query}</span>&rdquo;
+            </div>
+          ) : (
+            filteredTools.map((tool, index) => {
+              const isSelected = index === selectedIndex;
+              return (
+                <div
+                  key={tool.id}
+                  onClick={() => {
+                    onSelectTool(tool.slug);
+                    onClose();
+                  }}
+                  onMouseEnter={() => setSelectedIndex(index)}
+                  className={`flex items-center justify-between p-2.5 rounded-lg cursor-pointer transition-colors duration-150 ${
+                    isSelected
+                      ? 'bg-[#EDF3FF] text-[#202938]'
+                      : 'text-[#202938] hover:bg-[#E8EDF5]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/15 flex items-center justify-center shrink-0">
+                      {renderIcon(tool)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold flex items-center gap-1.5">
+                        <span className="truncate">{tool.name}</span>
+                        {tool.isNew && (
+                          <span className="text-[10px] font-semibold text-[#3867C8] bg-white px-1.5 py-0.2 rounded border border-[#3867C8]/20">
+                            New
+                          </span>
+                        )}
+                        <span className="text-[11px] text-[#98A2B3] hidden sm:inline font-normal">
+                          · {tool.categoryLabel}
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-[#667085] truncate font-normal">
+                        {tool.shortDesc}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className={`w-3.5 h-3.5 shrink-0 transition-transform ${isSelected ? 'translate-x-0.5 text-[#3867C8]' : 'text-[#98A2B3] opacity-40'}`} strokeWidth={1.75} />
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Modal Footer */}
+        <div className="flex items-center justify-between px-4 py-2.5 bg-[#F0F1ED] border-t border-[#DFE2DF] text-[11px] text-[#667085]">
+          <span>Use ↑ ↓ to navigate, Enter to open</span>
+          <span className="font-mono">{filteredTools.length} tools</span>
+        </div>
+      </div>
+    </div>
+  );
+}

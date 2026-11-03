@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #F0F1ED;
+    --bg-card: #FFFFFF;
+    --bg-workspace: #E7E9E7;
+    --text-primary: #202938;
+    --text-secondary: #667085;
+    --text-muted: #98A2B3;
+    --border-color: #DFE2DF;
+    --accent: #3867C8;
+    --accent-hover: #2E57AD;
+    --accent-bg: #EDF3FF;
+    --hover-bg: #E8EDF5;
+    --success: #16845B;
+    --warning: #D68A22;
+    --error: #D64545;
+  }
+
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #F0F1ED;
+    color: #202938;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+}
+
+/* Custom restrained scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #DFE2DF;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C8CCC8;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Floating 3D Hero Animations (Subtle, Natural Light Theme Shadows) */
+@keyframes heroFloatDoc {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-0.5deg);
+  }
+}
+
+@keyframes heroFloatShadow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.16;
+  }
+  50% {
+    transform: scale(0.90);
+    opacity: 0.09;
+  }
+}
+
+@keyframes heroFloatCard1 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes heroFloatCard2 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes heroFloatCard3 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes heroFloatCard4 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes heroFloatCard5 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes heroFloatCard6 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.animate-hero-doc {
+  animation: heroFloatDoc 5.2s ease-in-out infinite;
+}
+
+.animate-hero-shadow {
+  animation: heroFloatShadow 5.2s ease-in-out infinite;
+}
+
+.animate-float-1 {
+  animation: heroFloatCard1 4.2s ease-in-out infinite;
+}
+
+.animate-float-2 {
+  animation: heroFloatCard2 4.8s ease-in-out 0.4s infinite;
+}
+
+.animate-float-3 {
+  animation: heroFloatCard3 4.4s ease-in-out 0.9s infinite;
+}
+
+.animate-float-4 {
+  animation: heroFloatCard4 4.6s ease-in-out 0.3s infinite;
+}
+
+.animate-float-5 {
+  animation: heroFloatCard5 4.0s ease-in-out 0.7s infinite;
+}
+
+.animate-float-6 {
+  animation: heroFloatCard6 4.9s ease-in-out 1.1s infinite;
+}

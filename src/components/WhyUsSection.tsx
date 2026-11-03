@@ -1,0 +1,81 @@
+import { ShieldCheck, Zap, Lock, Smartphone, HeartHandshake, EyeOff } from 'lucide-react';
+
+export function WhyUsSection() {
+  const benefits = [
+    {
+      icon: EyeOff,
+      title: '100% Client-Side Privacy',
+      desc: 'Your files are processed directly inside your browser window. Zero bytes ever leave your device or reach remote servers.'
+    },
+    {
+      icon: Zap,
+      title: 'Instant Execution',
+      desc: 'No uploading or downloading delays. WebAssembly and high-performance JavaScript deliver instant results without network lag.'
+    },
+    {
+      icon: HeartHandshake,
+      title: 'Completely Free Forever',
+      desc: 'No credit card, no daily quotas, and no unwanted watermark stamps forced onto your exported documents.'
+    },
+    {
+      icon: Lock,
+      title: 'No Account or Signup',
+      desc: 'Jump straight into your task without filling out registration forms, verifying emails, or dealing with newsletters.'
+    },
+    {
+      icon: Smartphone,
+      title: 'Works on Any Device',
+      desc: 'Seamlessly works across Mac, Windows, Linux, iOS, and Android mobile browsers with touch-friendly responsive layouts.'
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Enterprise Standards',
+      desc: 'Outputs 100% compliant PDF 1.7 and 2.0 files that open perfectly in Adobe Acrobat, Apple Preview, and modern browser readers.'
+    }
+  ];
+
+  return (
+    <section className="py-14 sm:py-18 border-t border-[#DFE2DF] bg-[#F0F1ED]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Section Heading */}
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="flex items-center justify-center gap-2 text-xs font-medium text-[#667085] mb-2">
+            <span>Security & Architecture</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-[#3867C8] font-semibold">Why PDFSolutions</span>
+          </div>
+          <h2 className="text-[24px] sm:text-[28px] font-semibold text-[#202938] tracking-tight">
+            Designed for privacy, speed, and simplicity
+          </h2>
+          <p className="mt-2 text-sm text-[#667085] font-normal leading-relaxed">
+            Traditional PDF web tools make you upload sensitive files to remote servers. PDFSolutions executes entirely inside your browser sandbox.
+          </p>
+        </div>
+
+        {/* Benefits Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+          {benefits.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={index}
+                className="p-5 rounded-xl bg-white border border-[#DFE2DF] hover:border-[#3867C8]/40 hover:shadow-sm transition-all duration-150"
+              >
+                <div className="w-9 h-9 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/15 flex items-center justify-center mb-3.5 text-[#3867C8]">
+                  <Icon className="w-4.5 h-4.5 text-[#3867C8]" strokeWidth={2} />
+                </div>
+                <h3 className="text-[15px] font-semibold text-[#202938]">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-[13px] text-[#667085] font-normal leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
