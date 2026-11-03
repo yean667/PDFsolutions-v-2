@@ -22,6 +22,7 @@ import { ContactModal } from './components/ContactModal';
 import { LegalModal } from './components/LegalModal';
 import { Footer } from './components/Footer';
 import { updateSeoTags, getCanonicalUrl } from './lib/seoConfig';
+import { Analytics } from '@vercel/analytics/react';
 
 // Universal Workspace Container
 import { UniversalToolWorkspace } from './components/workspace/UniversalToolWorkspace';
@@ -1110,6 +1111,7 @@ export default function App() {
         type={legalModalType}
         onClose={() => setLegalModalType(null)}
       />
+      <Analytics />
     </div>
   );
 }
