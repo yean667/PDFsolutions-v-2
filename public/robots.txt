@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
 
-# The sitemap location is dynamically served by the application.
-# Set VITE_SITE_URL in your environment when connecting your custom domain.
-Sitemap: /sitemap.xml
+Sitemap: https://www.pdfsolution.space/sitemap.xml

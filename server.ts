@@ -62,13 +62,16 @@ const BLOG_SLUGS = [
 ];
 
 function resolveBaseUrl(req: express.Request): string {
-  const envUrl = process.env.VITE_SITE_URL || (process.env.APP_URL && !process.env.APP_URL.includes('MY_APP_URL') ? process.env.APP_URL : null);
+  const envUrl = process.env.VITE_SITE_URL || (process.env.APP_URL && !process.env.APP_URL.includes('MY_APP_URL') && !process.env.APP_URL.includes('run.app') ? process.env.APP_URL : null);
   if (envUrl && envUrl.trim().length > 0) {
     return envUrl.replace(/\/+$/, '');
   }
-  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-  const host = req.headers['x-forwarded-host'] || req.get('host') || 'localhost:3000';
-  return `${protocol}://${host}`.replace(/\/+$/, '');
+  const host = req.headers['x-forwarded-host'] || req.get('host');
+  if (host && typeof host === 'string' && host.includes('pdfsolution.space')) {
+    const protocol = req.headers['x-forwarded-proto'] || 'https';
+    return `${protocol}://${host}`.replace(/\/+$/, '');
+  }
+  return 'https://www.pdfsolution.space';
 }
 
 async function startServer() {

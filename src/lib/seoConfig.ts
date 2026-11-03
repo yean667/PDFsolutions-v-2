@@ -19,16 +19,16 @@ export function getSiteUrl(): string {
   }
 
   // 2. Server-side environment variable (e.g. Cloud Run / Express APP_URL)
-  if (typeof process !== 'undefined' && process.env?.APP_URL && !process.env.APP_URL.includes('MY_APP_URL')) {
+  if (typeof process !== 'undefined' && process.env?.APP_URL && !process.env.APP_URL.includes('MY_APP_URL') && !process.env.APP_URL.includes('run.app')) {
     return process.env.APP_URL.replace(/\/+$/, '');
   }
 
   // 3. Client runtime browser origin
-  if (typeof window !== 'undefined' && window.location?.origin) {
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin.includes('pdfsolution.space')) {
     return window.location.origin.replace(/\/+$/, '');
   }
 
-  return '';
+  return 'https://www.pdfsolution.space';
 }
 
 export function getCanonicalUrl(path: string): string {
