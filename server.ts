@@ -2,6 +2,7 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 dotenv.config();
@@ -82,6 +83,14 @@ async function startServer() {
   // Health check
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  // Google Search Console verification file
+  app.get('/google63867837d7919cb3.html', (_req, res) => {
+    const publicFile = path.resolve(__dirname, 'public', 'google63867837d7919cb3.html');
+    const distFile = path.resolve(__dirname, 'dist', 'google63867837d7919cb3.html');
+    const targetFile = fs.existsSync(publicFile) ? publicFile : distFile;
+    res.type('text/html').sendFile(targetFile);
   });
 
   // Dynamic robots.txt
