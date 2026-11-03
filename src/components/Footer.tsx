@@ -118,8 +118,8 @@ export function Footer({
               ))}
               <li className="pt-1">
                 <a
-                  href="/tools"
-                  onClick={(e) => { e.preventDefault(); onNavigate('tools'); }}
+                  href="/"
+                  onClick={(e) => { e.preventDefault(); onNavigate('home'); }}
                   className="font-medium text-[#3867C8] hover:text-[#2E57AD] hover:underline block"
                 >
                   View All 29 Tools →
@@ -134,7 +134,7 @@ export function Footer({
         <div className="mt-10 pt-6 border-t border-[#DFE2DF] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#667085]">
           <p>© {currentYear} PDFSolutions. All rights reserved.</p>
           <div className="flex items-center gap-5 flex-wrap justify-center sm:justify-end">
-            <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigate('tools'); }} className="hover:text-[#3867C8] transition-colors">All Tools</a>
+            <a href="/" onClick={(e) => { e.preventDefault(); onNavigate('home'); }} className="hover:text-[#3867C8] transition-colors">All Tools</a>
             <a href="/blog" onClick={(e) => { e.preventDefault(); onNavigate('blog'); }} className="hover:text-[#3867C8] transition-colors">Blog</a>
             <a href="/about" onClick={(e) => { e.preventDefault(); onNavigate('about'); }} className="hover:text-[#3867C8] transition-colors">About</a>
             <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); onNavigate('privacy-policy'); }} className="hover:text-[#3867C8] transition-colors">Privacy</a>

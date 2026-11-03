@@ -1,12 +1,61 @@
-import { useState, useEffect } from 'react';
-import { Search, ChevronRight, Filter, X } from 'lucide-react';
-import { TOOLS, CATEGORIES } from '../data/toolsData';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { Search, Filter, X } from 'lucide-react';
+import { TOOLS } from '../data/toolsData';
 import { ToolCard } from './ToolCard';
-import { ToolCategory } from '../types';
+import { PDFTool, ToolCategory } from '../types';
 import { updateSeoTags } from '../lib/seoConfig';
 
+export interface FilterCategory {
+  id: string;
+  label: string;
+  toolSlugs: string[];
+}
+
+export const FILTER_CATEGORIES: FilterCategory[] = [
+  {
+    id: 'all',
+    label: 'All Tools',
+    toolSlugs: TOOLS.map((t) => t.slug),
+  },
+  {
+    id: 'organize',
+    label: 'Organize',
+    toolSlugs: ['merge-pdf', 'split-pdf', 'organize-pdf', 'rotate-pdf', 'crop-pdf'],
+  },
+  {
+    id: 'optimize',
+    label: 'Optimize',
+    toolSlugs: ['compress-pdf', 'repair-pdf', 'pdf-to-pdfa'],
+  },
+  {
+    id: 'convert-to',
+    label: 'Convert to PDF',
+    toolSlugs: ['jpg-to-pdf', 'word-to-pdf', 'powerpoint-to-pdf', 'excel-to-pdf', 'html-to-pdf'],
+  },
+  {
+    id: 'convert-from',
+    label: 'Convert from PDF',
+    toolSlugs: ['pdf-to-jpg', 'pdf-to-word', 'pdf-to-powerpoint', 'pdf-to-excel', 'pdf-to-markdown'],
+  },
+  {
+    id: 'edit',
+    label: 'Edit',
+    toolSlugs: ['edit-pdf', 'page-numbers', 'watermark-pdf', 'pdf-forms'],
+  },
+  {
+    id: 'security',
+    label: 'Security',
+    toolSlugs: ['sign-pdf', 'unlock-pdf', 'protect-pdf', 'redact-pdf'],
+  },
+  {
+    id: 'other',
+    label: 'Other',
+    toolSlugs: ['scan-to-pdf', 'ocr-pdf', 'compare-pdf'],
+  },
+];
+
 interface AllToolsViewProps {
-  initialCategory?: ToolCategory | 'all';
+  initialCategory?: ToolCategory | 'all' | string;
   onSelectTool: (slug: string) => void;
   onNavigateHome: () => void;
   onNavigateCategory?: (category: ToolCategory | 'all') => void;
@@ -15,18 +64,28 @@ interface AllToolsViewProps {
 export function AllToolsView({ 
   initialCategory = 'all', 
   onSelectTool, 
-  onNavigateHome,
+  onNavigateHome: _onNavigateHome,
   onNavigateCategory 
 }: AllToolsViewProps) {
-  const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all'>(initialCategory);
-  const [searchQuery, setSearchQuery] = useState('');
+  const normalizeCategory = (cat: string): string => {
+    if (cat === 'organize') return 'organize';
+    if (cat === 'optimize') return 'optimize';
+    if (cat === 'convert' || cat === 'convert-to') return 'convert-to';
+    if (cat === 'convert-from') return 'convert-from';
+    if (cat === 'edit') return 'edit';
+    if (cat === 'security') return 'security';
+    if (cat === 'advanced' || cat === 'other') return 'other';
+    return 'all';
+  };
 
-  // Sync category state when initialCategory prop changes
+  const [activeCategory, setActiveCategory] = useState<string>(() => normalizeCategory(initialCategory));
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    setActiveCategory(initialCategory);
+    setActiveCategory(normalizeCategory(initialCategory));
   }, [initialCategory]);
 
-  // Sync SEO metadata based on active category
   useEffect(() => {
     if (activeCategory === 'organize') {
       updateSeoTags({
@@ -40,7 +99,7 @@ export function AllToolsView({
         description: 'Compress, repair corrupted documents, and convert PDFs to ISO standard PDF/A archives in your web browser.',
         path: '/tools/compress-pdf',
       });
-    } else if (activeCategory === 'convert') {
+    } else if (activeCategory === 'convert-to' || activeCategory === 'convert-from') {
       updateSeoTags({
         title: 'Convert PDF Tools - Office, Images & Web Pages | PDFSolutions',
         description: 'Convert PDFs to Word, Excel, PowerPoint, JPG, and Markdown. Transform DOCX, PPTX, XLSX, and images back into PDFs.',
@@ -48,224 +107,167 @@ export function AllToolsView({
       });
     } else if (activeCategory === 'edit') {
       updateSeoTags({
-        title: 'Edit & Protect PDF Tools - Sign, Watermark & Encrypt | PDFSolutions',
+        title: 'Edit PDF Tools - Annotate, Sign & Number Pages | PDFSolutions',
         description: 'Add text, shapes, digital signatures, watermark stamps, passwords, redaction, and form field inputs directly in your browser.',
         path: '/tools/edit-pdf',
+      });
+    } else if (activeCategory === 'security') {
+      updateSeoTags({
+        title: 'PDF Security Tools - Password, Encrypt, Unlock & Redact | PDFSolutions',
+        description: 'Electronically sign, unlock, protect, and permanently redact confidential PDF documents with 100% privacy.',
+        path: '/tools/edit-pdf',
+      });
+    } else if (activeCategory === 'other') {
+      updateSeoTags({
+        title: 'Advanced PDF Tools - OCR, Scanner & Comparison | PDFSolutions',
+        description: 'Perform OCR text extraction, camera document scanning, and word-by-word document comparison.',
+        path: '/tools',
       });
     } else {
       updateSeoTags({
         title: 'All 29 PDF Tools - Free, Private & In-Browser | PDFSolutions',
         description: 'Explore the complete collection of 29 browser-based PDF utilities: compress, merge, split, convert, rotate, sign, edit, and organize documents.',
-        path: '/tools',
+        path: '/',
       });
     }
   }, [activeCategory]);
 
-  const handleCategoryClick = (catId: ToolCategory | 'all') => {
+  const handleCategoryClick = (catId: string) => {
     setActiveCategory(catId);
     if (onNavigateCategory) {
-      onNavigateCategory(catId);
+      if (catId === 'organize') onNavigateCategory('organize');
+      else if (catId === 'optimize') onNavigateCategory('optimize');
+      else if (catId === 'convert-to' || catId === 'convert-from') onNavigateCategory('convert');
+      else if (catId === 'edit' || catId === 'security') onNavigateCategory('edit');
+      else if (catId === 'other') onNavigateCategory('advanced');
+      else onNavigateCategory('all');
     }
   };
 
-  const filteredTools = TOOLS.filter((tool) => {
-    const matchesCategory = activeCategory === 'all' || tool.category === activeCategory;
-    const matchesQuery = 
-      tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tool.shortDesc.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tool.categoryLabel.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesQuery;
-  });
+  const displayedTools = useMemo(() => {
+    const activeFilterDef = FILTER_CATEGORIES.find((c) => c.id === activeCategory);
+    const eligibleSlugs = activeFilterDef ? activeFilterDef.toolSlugs : FILTER_CATEGORIES[0].toolSlugs;
+    
+    let list = eligibleSlugs
+      .map((slug) => TOOLS.find((t) => t.slug === slug))
+      .filter(Boolean) as PDFTool[];
 
-  const categoryGroups: { category: ToolCategory; label: string; slug: string }[] = [
-    { category: 'organize', label: 'Organize PDF', slug: '/tools/organize-pdf' },
-    { category: 'optimize', label: 'Compress & Optimize', slug: '/tools/compress-pdf' },
-    { category: 'convert', label: 'Convert PDF', slug: '/tools/convert-pdf' },
-    { category: 'edit', label: 'Edit & Protect', slug: '/tools/edit-pdf' },
-    { category: 'advanced', label: 'Advanced Tools', slug: '/tools' },
-  ];
-
-  const getCategoryH1 = () => {
-    switch (activeCategory) {
-      case 'organize': return 'Organize PDF Tools';
-      case 'optimize': return 'Compress & Optimize PDF Tools';
-      case 'convert': return 'Convert PDF Tools';
-      case 'edit': return 'Edit & Protect PDF Tools';
-      case 'advanced': return 'Advanced PDF Tools';
-      default: return 'All PDF Tools';
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      list = list.filter((tool) => {
+        return (
+          tool.name.toLowerCase().includes(q) ||
+          tool.shortDesc.toLowerCase().includes(q) ||
+          tool.categoryLabel.toLowerCase().includes(q) ||
+          tool.features.some((f) => f.toLowerCase().includes(q))
+        );
+      });
     }
-  };
 
-  const getCategoryDescription = () => {
-    switch (activeCategory) {
-      case 'organize':
-        return 'Reorder, combine, extract, rotate, and trim PDF document pages in exact sequence.';
-      case 'optimize':
-        return 'Reduce PDF file sizes for email limits, rebuild damaged files, and convert to ISO PDF/A archives.';
-      case 'convert':
-        return 'Seamlessly transform PDFs to editable Word, Excel, PowerPoint, JPG, and Markdown files with zero server exposure.';
-      case 'edit':
-        return 'Annotate, sign, watermark, encrypt, redact sensitive data, and fill out interactive PDF forms.';
-      case 'advanced':
-        return 'Perform OCR text extraction, camera document scanning, and word-by-word document comparison.';
-      default:
-        return 'Comprehensive suite of 29 browser-based utilities. Convert, edit, compress, sign, and organize documents with 100% privacy and zero file uploads.';
-    }
-  };
+    return list;
+  }, [activeCategory, searchQuery]);
+
+  const activeCategoryObj = FILTER_CATEGORIES.find((c) => c.id === activeCategory);
+  const activeCategoryLabel = activeCategoryObj?.label || 'All Tools';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-in font-sans">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-5">
-        <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">
-          Home
-        </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        {activeCategory === 'all' ? (
-          <span className="text-[#202938] font-medium" aria-current="page">All Tools</span>
-        ) : (
-          <>
-            <a 
-              href="/tools" 
-              onClick={(e) => { e.preventDefault(); handleCategoryClick('all'); }} 
-              className="hover:text-[#202938] transition-colors"
-            >
-              All Tools
-            </a>
-            <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-            <span className="text-[#202938] font-medium" aria-current="page">{getCategoryH1()}</span>
-          </>
-        )}
-      </nav>
-
-      {/* Header Banner with Single Clear H1 */}
-      <div className="max-w-3xl mb-8">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#667085] mb-2">
-          <span className="text-[#3867C8] font-semibold">Directory</span>
-          <span aria-hidden="true">·</span>
-          <span>{activeCategory === 'all' ? 'Complete 29-Tool Suite' : 'Category Directory'}</span>
-          <span aria-hidden="true">·</span>
-          <span>In-Browser Processing</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 font-sans">
+      
+      {/* Compact Top Bar: Clean heading, category filters, and search aligned right */}
+      <div className="mb-4 sm:mb-5 space-y-3">
+        
+        {/* Row 1: Small Clean Heading */}
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl sm:text-2xl font-semibold text-[#202938] tracking-tight">
+            All PDF Tools
+          </h1>
+          <span className="text-xs text-[#667085] font-medium hidden sm:inline">
+            {displayedTools.length} {displayedTools.length === 1 ? 'tool' : 'tools'}
+          </span>
         </div>
-        <h1 className="text-[28px] sm:text-[34px] font-semibold text-[#202938] tracking-tight leading-tight">
-          {getCategoryH1()}
-        </h1>
-        <p className="mt-1.5 text-[15px] text-[#667085] font-normal leading-relaxed">
-          {getCategoryDescription()}
-        </p>
-      </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-8">
-        {/* Category Controls with Crawlable URLs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          {CATEGORIES.map((cat) => {
-            const href = cat.id === 'all' ? '/tools' : `/${cat.slug}`;
-            const isActive = activeCategory === cat.id;
-            return (
-              <a
-                key={cat.id}
-                href={href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleCategoryClick(cat.id);
+        {/* Row 2: Category Filter Bar on Left + Search Input on Right */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+          
+          {/* Category Filter Buttons */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+            {FILTER_CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat.id;
+
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => handleCategoryClick(cat.id)}
+                  className={`h-8 px-3 rounded-lg text-xs whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#3867C8] text-white shadow-2xs font-semibold'
+                      : 'bg-white border border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5] hover:text-[#202938] font-medium'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Search Input Aligned to Right on Desktop */}
+          <div className="relative min-w-[200px] md:w-64 shrink-0">
+            <Search 
+              className="w-3.5 h-3.5 text-[#98A2B3] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" 
+              strokeWidth={1.75} 
+            />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={activeCategory === 'all' ? "Search all tools..." : `Search in ${activeCategoryLabel}...`}
+              aria-label="Search PDF tools"
+              className="w-full h-8 pl-8 pr-7 bg-white border border-[#DFE2DF] rounded-lg text-xs text-[#202938] placeholder-[#98A2B3] focus:border-[#3867C8] focus:ring-1 focus:ring-[#3867C8] outline-none transition-colors shadow-2xs"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInputRef.current?.focus();
                 }}
-                className={`h-9 px-3.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 flex items-center gap-1.5 ${
-                  isActive
-                    ? 'bg-[#3867C8] text-white shadow-xs'
-                    : 'bg-white border border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5] hover:text-[#202938]'
-                }`}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#98A2B3] hover:text-[#202938] cursor-pointer"
+                aria-label="Clear search"
               >
-                <span>{cat.label}</span>
-                <span className={`text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded ${
-                  isActive 
-                    ? 'bg-white/20 text-white' 
-                    : 'bg-[#F0F1ED] text-[#667085]'
-                }`}>
-                  {cat.count}
-                </span>
-              </a>
-            );
-          })}
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
         </div>
 
-        {/* Search Input Bar */}
-        <div className="relative min-w-[220px] md:w-64">
-          <Search className="w-3.5 h-3.5 text-[#98A2B3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tools..."
-            aria-label="Search PDF tools"
-            className="w-full h-9 pl-8 pr-7 bg-white border border-[#DFE2DF] rounded-lg text-xs text-[#202938] placeholder-[#98A2B3] focus:border-[#3867C8] focus:ring-1 focus:ring-[#3867C8] outline-none transition-colors shadow-2xs"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#98A2B3] hover:text-[#202938] cursor-pointer"
-              aria-label="Clear search"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
       </div>
 
-      {/* Grid Content */}
-      {filteredTools.length === 0 ? (
-        <div className="py-14 text-center bg-white rounded-xl border border-[#DFE2DF] p-8 shadow-2xs">
-          <Filter className="w-6 h-6 text-[#98A2B3] mx-auto mb-2 opacity-50" strokeWidth={1.75} />
-          <h3 className="text-sm font-semibold text-[#202938]">No tools matched your search</h3>
-          <p className="text-xs text-[#667085] mt-1 max-w-sm mx-auto">
-            Try adjusting your search query or reset the filter to view all 29 tools.
+      {/* Single Continuous Responsive Grid for All Tools (No category headings) */}
+      {displayedTools.length === 0 ? (
+        <div className="py-12 text-center bg-white rounded-xl border border-[#DFE2DF] p-6 shadow-2xs max-w-sm mx-auto my-6">
+          <div className="w-9 h-9 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] mx-auto mb-2.5">
+            <Filter className="w-4 h-4 text-[#3867C8]" strokeWidth={1.75} />
+          </div>
+          <h3 className="text-sm font-semibold text-[#202938]">No tools found</h3>
+          <p className="text-xs text-[#667085] mt-1 leading-relaxed">
+            {searchQuery 
+              ? `No tools matched "${searchQuery}". Try different keywords or clear your search.`
+              : 'No tools in this category.'}
           </p>
           <button
-            onClick={() => { handleCategoryClick('all'); setSearchQuery(''); }}
-            className="mt-3.5 h-8 px-3.5 bg-white hover:bg-[#E8EDF5] border border-[#DFE2DF] text-[#202938] text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-2xs"
+            onClick={() => {
+              setActiveCategory('all');
+              setSearchQuery('');
+            }}
+            className="mt-3.5 h-7.5 px-3.5 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-2xs"
           >
-            Reset Filters
+            Show All 29 Tools
           </button>
         </div>
-      ) : activeCategory === 'all' && !searchQuery ? (
-        <div className="space-y-8">
-          {categoryGroups.map((group) => {
-            const groupTools = TOOLS.filter((t) => t.category === group.category);
-            return (
-              <div key={group.category} className="space-y-3">
-                <div className="flex items-center justify-between border-b border-[#DFE2DF] pb-2">
-                  <a
-                    href={group.slug}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleCategoryClick(group.category);
-                    }}
-                    className="text-[12px] font-semibold uppercase tracking-wider text-[#98A2B3] hover:text-[#3867C8] flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>{group.label}</span>
-                    <span className="text-[11px] font-normal font-mono normal-case">
-                      ({groupTools.length})
-                    </span>
-                  </a>
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-                  {groupTools.map((tool) => (
-                    <ToolCard
-                      key={tool.id}
-                      tool={tool}
-                      variant="compact"
-                      onClick={() => onSelectTool(tool.slug)}
-                    />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-          {filteredTools.map((tool) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3.5">
+          {displayedTools.map((tool) => (
             <ToolCard
               key={tool.id}
               tool={tool}
@@ -275,6 +277,7 @@ export function AllToolsView({
           ))}
         </div>
       )}
+
     </div>
   );
 }
