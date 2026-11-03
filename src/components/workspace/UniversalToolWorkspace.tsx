@@ -99,7 +99,7 @@ export function UniversalToolWorkspace({
           </a>
           <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
           <a 
-            href="/"
+            href="/tools"
             onClick={(e) => { e.preventDefault(); onNavigateTools(); }} 
             className="hover:text-[#202938] transition-colors"
           >

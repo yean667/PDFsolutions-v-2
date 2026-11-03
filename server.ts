@@ -44,6 +44,7 @@ const TOOL_SLUGS = [
 ];
 
 const CATEGORY_PATHS = [
+  '/tools',
   '/tools/organize-pdf',
   '/tools/convert-pdf',
   '/tools/compress-pdf',
@@ -77,16 +78,11 @@ async function startServer() {
   // Increase payload limit for PDF documents
   app.use(express.json({ limit: '25mb' }));
 
-  // --- API Routes & Redirects ---
+  // --- API Routes ---
 
   // Health check
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
-  });
-
-  // 301 Permanent Redirect: /tools -> / (homepage is the primary tool directory)
-  app.get(['/tools', '/tools/'], (_req, res) => {
-    res.redirect(301, '/');
   });
 
   // Google Search Console verification file

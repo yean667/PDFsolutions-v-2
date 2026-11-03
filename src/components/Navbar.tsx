@@ -115,7 +115,19 @@ export function Navbar({
             href="/"
             onClick={(e) => { e.preventDefault(); onNavigate('home'); }}
             className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 ${
-              isHomeOrTools
+              currentView === 'home'
+                ? 'bg-[#EDF3FF] text-[#3867C8] font-semibold'
+                : 'text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5]'
+            }`}
+          >
+            Home
+          </a>
+
+          <a
+            href="/tools"
+            onClick={(e) => { e.preventDefault(); onNavigate('tools'); }}
+            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 ${
+              currentView === 'tools' || currentView.startsWith('tools-')
                 ? 'bg-[#EDF3FF] text-[#3867C8] font-semibold'
                 : 'text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5]'
             }`}
@@ -177,12 +189,21 @@ export function Navbar({
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-[#DFE2DF] bg-[#F0F1ED] px-4 py-3 space-y-2 max-h-[80vh] overflow-y-auto animate-in fade-in duration-150">
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
             <a
               href="/"
               onClick={(e) => { e.preventDefault(); onNavigate('home'); setMobileMenuOpen(false); }}
               className={`p-2 rounded-lg text-center text-xs sm:text-sm font-medium block transition-colors ${
-                isHomeOrTools ? 'bg-[#EDF3FF] text-[#3867C8] font-semibold' : 'text-[#202938] bg-white border border-[#DFE2DF] hover:bg-[#E8EDF5]'
+                currentView === 'home' ? 'bg-[#EDF3FF] text-[#3867C8] font-semibold' : 'text-[#202938] bg-white border border-[#DFE2DF] hover:bg-[#E8EDF5]'
+              }`}
+            >
+              Home
+            </a>
+            <a
+              href="/tools"
+              onClick={(e) => { e.preventDefault(); onNavigate('tools'); setMobileMenuOpen(false); }}
+              className={`p-2 rounded-lg text-center text-xs sm:text-sm font-medium block transition-colors ${
+                currentView === 'tools' || currentView.startsWith('tools-') ? 'bg-[#EDF3FF] text-[#3867C8] font-semibold' : 'text-[#202938] bg-white border border-[#DFE2DF] hover:bg-[#E8EDF5]'
               }`}
             >
               All Tools

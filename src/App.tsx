@@ -1,10 +1,21 @@
 import React, { useState, useEffect, lazy, Suspense, Component, ErrorInfo } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { 
+  Zap, 
+  ShieldCheck, 
+  Layers, 
+  ArrowRight, 
+  Clock,
+  AlertCircle
+} from 'lucide-react';
 import { TOOLS } from './data/toolsData';
 import { PDFTool, ToolCategory } from './types';
 import { Navbar } from './components/Navbar';
-import { HomeToolDirectory } from './components/HomeToolDirectory';
+import { HeroIllustration } from './components/HeroIllustration';
+import { ToolCard } from './components/ToolCard';
 import { AllToolsView } from './components/AllToolsView';
+import { WhyUsSection } from './components/WhyUsSection';
+import { HowItWorksSection } from './components/HowItWorksSection';
+import { FaqSection } from './components/FaqSection';
 import { SearchModal } from './components/SearchModal';
 import { ContactModal } from './components/ContactModal';
 import { LegalModal } from './components/LegalModal';
@@ -146,7 +157,8 @@ const CompareTool = lazyWithRetry(() => import('./components/tools/CompareTool')
 
 function parseCurrentPath(path: string): string {
   const clean = path.replace(/^\//, '').replace(/\/+$/, '');
-  if (!clean || clean === 'tools') return 'home';
+  if (!clean) return 'home';
+  if (clean === 'tools') return 'tools';
   if (clean === 'tools/organize-pdf') return 'tools-organize';
   if (clean === 'tools/convert-pdf') return 'tools-convert';
   if (clean === 'tools/compress-pdf') return 'tools-compress';
@@ -219,8 +231,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     let targetPath = '/';
-    let title = 'PDFSolutions — All 29 Online PDF Tools | Free, Private & In-Browser';
-    let description = 'Every PDF problem. One simple solution. A complete suite of 29 free, browser-based PDF tools to convert, edit, compress, merge, split, sign, and organize documents.';
+    let title = 'PDFSolutions — Premium Online PDF Toolkit';
+    let description = 'Every PDF problem. One simple solution. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
     let currentTool: PDFTool | undefined;
 
     if (currentView.startsWith('tool-')) {
@@ -231,10 +243,14 @@ export default function App() {
         title = currentTool.metaTitle;
         description = currentTool.metaDesc;
       }
-    } else if (currentView === 'tools' || currentView === 'home') {
+    } else if (currentView === 'home') {
       targetPath = '/';
-      title = 'PDFSolutions — All 29 Online PDF Tools | Free, Private & In-Browser';
-      description = 'Every PDF problem. One simple solution. A complete suite of 29 free, browser-based PDF tools to convert, edit, compress, merge, split, sign, and organize documents.';
+      title = 'PDFSolutions — Premium Online PDF Toolkit';
+      description = 'Every PDF problem. One simple solution. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
+    } else if (currentView === 'tools') {
+      targetPath = '/tools';
+      title = 'All 29 PDF Tools - Free, Private & In-Browser | PDFSolutions';
+      description = 'Explore our complete suite of 29 online PDF tools. 100% private, free, and secure client-side document processing.';
     } else if (currentView === 'tools-organize') {
       targetPath = '/tools/organize-pdf';
       title = 'Organize PDF Tools - Merge, Split, Reorder & Rotate | PDFSolutions';
@@ -330,7 +346,7 @@ export default function App() {
                 '@type': 'ListItem',
                 position: 2,
                 name: 'All Tools',
-                item: getCanonicalUrl('/'),
+                item: getCanonicalUrl('/tools'),
               },
               {
                 '@type': 'ListItem',
@@ -358,41 +374,6 @@ export default function App() {
       }
 
       script.text = JSON.stringify(structuredData);
-      document.head.appendChild(script);
-    } else if (currentView === 'home' || currentView === 'tools') {
-      const script = document.createElement('script');
-      script.id = 'tool-schema-jsonld';
-      script.type = 'application/ld+json';
-      const homeSchema = {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'WebApplication',
-            name: 'PDFSolutions',
-            url: getCanonicalUrl('/'),
-            description: 'A complete suite of 29 online tools to merge, split, compress, convert, edit, sign, and organize documents directly in your web browser with 100% privacy.',
-            applicationCategory: 'UtilitiesApplication',
-            operatingSystem: 'All',
-            offers: {
-              '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'USD',
-            },
-          },
-          {
-            '@type': 'ItemList',
-            name: 'All 29 PDF Tools',
-            description: 'Complete directory of free client-side PDF utilities.',
-            itemListElement: TOOLS.map((t, idx) => ({
-              '@type': 'ListItem',
-              position: idx + 1,
-              name: t.name,
-              url: getCanonicalUrl(`/${t.slug}`),
-            })),
-          },
-        ],
-      };
-      script.text = JSON.stringify(homeSchema);
       document.head.appendChild(script);
     }
   }, [currentView]);
@@ -422,6 +403,30 @@ export default function App() {
     });
   };
 
+  const scrollToPopular = () => {
+    const el = document.getElementById('popular-tools-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      setCurrentView('home');
+      setTimeout(() => {
+        document.getElementById('popular-tools-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+  };
+
+  // 8 Popular tools shown on homepage
+  const popularTools = [
+    TOOLS.find((t) => t.slug === 'compress-pdf')!,
+    TOOLS.find((t) => t.slug === 'merge-pdf')!,
+    TOOLS.find((t) => t.slug === 'split-pdf')!,
+    TOOLS.find((t) => t.slug === 'pdf-to-jpg')!,
+    TOOLS.find((t) => t.slug === 'jpg-to-pdf')!,
+    TOOLS.find((t) => t.slug === 'edit-pdf')!,
+    TOOLS.find((t) => t.slug === 'watermark-pdf')!,
+    TOOLS.find((t) => t.slug === 'protect-pdf')!,
+  ].filter(Boolean);
+
   // Get current active tool model
   const activeToolSlug = currentView.startsWith('tool-') ? currentView.replace('tool-', '') : '';
   const currentToolData = TOOLS.find((t) => t.slug === activeToolSlug);
@@ -439,14 +444,157 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1">
         {currentView === 'home' && (
-          <HomeToolDirectory
-            onSelectTool={handleSelectTool}
-            recentSlugs={recentSlugs}
-          />
+          <div>
+            {/* HERO SECTION */}
+            <section className="relative overflow-hidden pt-10 pb-14 sm:pt-16 sm:pb-20">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                  
+                  {/* Hero Left: Copy & CTAs */}
+                  <div className="lg:col-span-7 space-y-5">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
+                      <span className="text-[#3867C8] font-semibold">PDFSolutions</span>
+                      <span aria-hidden="true">·</span>
+                      <span>29 Client-Side PDF Utilities</span>
+                      <span aria-hidden="true">·</span>
+                      <span>100% Private</span>
+                    </div>
+
+                    <h1 className="text-3xl sm:text-4xl lg:text-[50px] font-semibold tracking-tight leading-[1.12] text-[#202938]">
+                      Every PDF problem.<br />
+                      One <span className="text-[#3867C8]">simple solution.</span>
+                    </h1>
+
+                    <p className="text-[15px] sm:text-base text-[#667085] max-w-xl font-normal leading-relaxed">
+                      A complete set of 29 PDF tools to convert, edit, compress, merge, sign, and manage your documents — private, fast, and running entirely inside your browser.
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] text-[#202938] font-normal">
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-md bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8]">
+                          <Zap className="w-3 h-3 text-[#3867C8]" strokeWidth={2} />
+                        </div>
+                        <span>Fast &amp; Local</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-md bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B]">
+                          <ShieldCheck className="w-3 h-3 text-[#16845B]" strokeWidth={2} />
+                        </div>
+                        <span>Private &amp; In-Browser</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-md bg-white border border-[#DFE2DF] flex items-center justify-center text-[#667085]">
+                          <Layers className="w-3 h-3 text-[#667085]" strokeWidth={2} />
+                        </div>
+                        <span>No Account Required</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <a
+                        href="/tools"
+                        onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
+                        className="h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center gap-2 transition-colors duration-150 shadow-xs cursor-pointer inline-flex"
+                      >
+                        <span>Explore All 29 Tools</span>
+                        <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                      </a>
+
+                      <button
+                        onClick={scrollToPopular}
+                        className="h-10 px-5 bg-white hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/40 text-[#202938] font-medium text-sm rounded-lg transition-colors duration-150 shadow-2xs cursor-pointer"
+                      >
+                        Popular Tools
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Hero Right: Interactive Visual Illustration */}
+                  <div className="lg:col-span-5 flex justify-center">
+                    <HeroIllustration onSelectTool={handleSelectTool} />
+                  </div>
+
+                </div>
+              </div>
+            </section>
+
+            {/* POPULAR TOOLS SECTION */}
+            <section id="popular-tools-section" className="py-12 sm:py-16 bg-[#F0F1ED] border-y border-[#DFE2DF]">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                {/* Recently Used Bar */}
+                {recentSlugs.length > 0 && (
+                  <div className="mb-6 p-2.5 sm:p-3 bg-white border border-[#DFE2DF] rounded-lg flex items-center justify-between gap-3 shadow-2xs">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
+                      <Clock className="w-3.5 h-3.5 text-[#3867C8]" strokeWidth={2} />
+                      <span>Recently Used:</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                      {recentSlugs.map((slug) => {
+                        const tool = TOOLS.find((t) => t.slug === slug);
+                        if (!tool) return null;
+                        return (
+                          <a
+                            key={slug}
+                            href={`/${slug}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleSelectTool(slug);
+                            }}
+                            className="px-2.5 py-1 bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/50 text-xs font-medium text-[#202938] hover:text-[#3867C8] rounded-md transition-colors duration-150 whitespace-nowrap shadow-2xs block"
+                          >
+                            {tool.name}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Section Header */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                  <div>
+                    <h2 className="text-[23px] sm:text-2xl font-semibold text-[#202938] tracking-tight">
+                      Popular PDF Tools
+                    </h2>
+                    <p className="mt-1 text-sm text-[#667085] font-normal">
+                      The most frequently used document utilities, ready in your browser.
+                    </p>
+                  </div>
+
+                  <a
+                    href="/tools"
+                    onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-[#3867C8] hover:text-[#2E57AD] hover:underline self-start sm:self-auto cursor-pointer"
+                  >
+                    <span>View all 29 tools</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  </a>
+                </div>
+
+                {/* Popular Tool Cards Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-8">
+                  {popularTools.map((tool) => (
+                    <ToolCard
+                      key={tool.id}
+                      tool={tool}
+                      variant="popular"
+                      onClick={() => handleSelectTool(tool.slug)}
+                    />
+                  ))}
+                </div>
+
+              </div>
+            </section>
+
+            <WhyUsSection />
+            <HowItWorksSection />
+            <FaqSection />
+          </div>
         )}
 
-        {/* CATEGORY DIRECTORY */}
-        {currentView.startsWith('tools-') && (
+        {/* ALL TOOLS & CATEGORY DIRECTORY */}
+        {(currentView === 'tools' || currentView.startsWith('tools-')) && (
           <AllToolsView
             initialCategory={
               currentView === 'tools-organize' ? 'organize' :
@@ -457,7 +605,7 @@ export default function App() {
             onSelectTool={handleSelectTool}
             onNavigateHome={() => setCurrentView('home')}
             onNavigateCategory={(cat: ToolCategory | 'all') => {
-              if (cat === 'all') setCurrentView('home');
+              if (cat === 'all') setCurrentView('tools');
               else if (cat === 'organize') setCurrentView('tools-organize');
               else if (cat === 'optimize') setCurrentView('tools-compress');
               else if (cat === 'convert') setCurrentView('tools-convert');
@@ -486,7 +634,7 @@ export default function App() {
           <Suspense fallback={<ToolLoadingFallback />}>
             <AboutView 
               onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('home')}
+              onExploreTools={() => setCurrentView('tools')}
             />
           </Suspense>
         )}
@@ -496,7 +644,7 @@ export default function App() {
           <Suspense fallback={<ToolLoadingFallback />}>
             <ContactView 
               onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('home')}
+              onExploreTools={() => setCurrentView('tools')}
             />
           </Suspense>
         )}
@@ -506,7 +654,7 @@ export default function App() {
           <Suspense fallback={<ToolLoadingFallback />}>
             <PrivacyPolicyView 
               onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('home')}
+              onExploreTools={() => setCurrentView('tools')}
             />
           </Suspense>
         )}
@@ -516,7 +664,7 @@ export default function App() {
           <Suspense fallback={<ToolLoadingFallback />}>
             <TermsView 
               onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('home')}
+              onExploreTools={() => setCurrentView('tools')}
             />
           </Suspense>
         )}
@@ -524,7 +672,7 @@ export default function App() {
         {/* ========================================== */}
         {/* 29 INDIVIDUAL TOOL WORKSPACES               */}
         {/* ========================================== */}
-        <ToolErrorBoundary toolName={currentToolData?.name} onReset={() => setCurrentView('home')}>
+        <ToolErrorBoundary toolName={currentToolData?.name} onReset={() => setCurrentView('tools')}>
 
         {/* 1. Merge PDF */}
         {currentView === 'tool-merge-pdf' && (
@@ -532,7 +680,7 @@ export default function App() {
             <MergeTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -544,7 +692,7 @@ export default function App() {
             <SplitTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -556,7 +704,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <OrganizeTool />
@@ -570,7 +718,7 @@ export default function App() {
             <RotateTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -582,7 +730,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <CropTool />
@@ -596,7 +744,7 @@ export default function App() {
             <CompressTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -608,7 +756,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <RepairTool />
@@ -622,7 +770,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <PdfToPdfaTool />
@@ -636,7 +784,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <ConvertOfficeTool targetFormat="word" />
@@ -650,7 +798,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <ConvertOfficeTool targetFormat="powerpoint" />
@@ -664,7 +812,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <ConvertOfficeTool targetFormat="excel" />
@@ -678,7 +826,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <OfficeToPdfTool sourceType="word" />
@@ -692,7 +840,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <OfficeToPdfTool sourceType="powerpoint" />
@@ -706,7 +854,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <OfficeToPdfTool sourceType="excel" />
@@ -720,7 +868,7 @@ export default function App() {
             <PdfToJpgTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -732,7 +880,7 @@ export default function App() {
             <JpgToPdfTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -744,7 +892,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <HtmlToPdfTool />
@@ -758,7 +906,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <ConvertOfficeTool targetFormat="markdown" />
@@ -772,7 +920,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <EditPdfTool />
@@ -786,7 +934,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <SignPdfTool />
@@ -800,7 +948,7 @@ export default function App() {
             <WatermarkTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -812,7 +960,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <UnlockTool />
@@ -826,7 +974,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <ProtectTool />
@@ -840,7 +988,7 @@ export default function App() {
             <PageNumbersTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             />
           </Suspense>
@@ -852,7 +1000,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <RedactTool />
@@ -866,7 +1014,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <PdfFormsTool />
@@ -880,7 +1028,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <ScanToPdfTool />
@@ -894,7 +1042,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <OcrTool />
@@ -908,7 +1056,7 @@ export default function App() {
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
               onSelectTool={handleSelectTool}
             >
               <CompareTool />
