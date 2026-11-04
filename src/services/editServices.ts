@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, rgb, StandardFonts, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFPage, PDFImage, rgb, degrees, StandardFonts, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup } from 'pdf-lib';
 import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { 
   pdfjsLib, 
@@ -36,6 +36,54 @@ export interface ShapeAnnotation {
 }
 
 export type EditAnnotation = TextAnnotation | ShapeAnnotation;
+
+export type SignatureElementType = 'draw' | 'type' | 'upload';
+export type SignaturePageScope = 'current' | 'all' | 'custom';
+export type SignatureTextAlign = 'left' | 'center' | 'right';
+
+export interface DrawStrokePoint {
+  x: number; // normalized 0..1 relative to drawing pad width
+  y: number; // normalized 0..1 relative to drawing pad height
+}
+
+export interface DrawStrokePath {
+  points: DrawStrokePoint[];
+}
+
+export interface SignaturePlacementElement {
+  id: string;
+  type: SignatureElementType;
+  // Normalized coordinates (0..1) relative to visual top-left of the PDF page
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number; // degrees (-180..180 or 0..360), clockwise around element center
+  opacity: number; // 0..1
+  aspectRatio: number; // widthPt / heightPt
+  lockAspectRatio: boolean;
+  // Page assignment
+  pageScope: SignaturePageScope;
+  pageNumber: number; // 1-indexed page where element was added/edited
+  customPages: number[]; // 1-indexed pages when pageScope === 'custom'
+  // Pre-rendered or uploaded data URL (PNG or JPEG)
+  dataUrl: string;
+  // Type-specific properties
+  text?: string;
+  fontFamily?: string;
+  fontSize?: number; // font size in PDF points (pt)
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+  textAlign?: SignatureTextAlign;
+  // Draw-specific properties
+  strokeColor?: string;
+  strokeWidth?: number;
+  strokes?: DrawStrokePath[];
+  // Upload-specific properties
+  fileName?: string;
+  mimeType?: 'image/png' | 'image/jpeg';
+}
 
 function hexToRgb(hex: string) {
   const clean = hex.replace('#', '');
@@ -101,22 +149,304 @@ export async function applyEditsToPdf(
 }
 
 /**
- * Sign PDF with user-applied electronic signature image
+ * Decode a base64 data URL or raw base64 string into bytes and detect PNG vs JPEG
+ */
+function decodeDataUrlToBytes(dataUrl: string): { bytes: Uint8Array; isJpeg: boolean } {
+  const trimmed = dataUrl.trim();
+  const isJpegHeader = /^data:image\/jpe?g/i.test(trimmed);
+  const base64Data = trimmed.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
+
+  let bytes: Uint8Array;
+  if (typeof atob === 'function') {
+    const binaryStr = atob(base64Data);
+    bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
+    }
+  } else {
+    bytes = new Uint8Array(Buffer.from(base64Data, 'base64'));
+  }
+
+  // Check magic bytes: JPEG starts with FF D8 FF; PNG starts with 89 50 4E 47
+  const isJpegMagic = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPngMagic =
+    bytes.length >= 4 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47;
+
+  return {
+    bytes,
+    isJpeg: isPngMagic ? false : isJpegMagic || isJpegHeader,
+  };
+}
+
+/**
+ * Render a typed signature / text element onto a high-DPI transparent PNG canvas
+ * so custom cursive/handwritten fonts, bold, italic, color, and alignment match the preview 1:1.
+ */
+export async function renderTypedElementToPngBytes(
+  element: SignaturePlacementElement,
+  widthPt: number,
+  heightPt: number
+): Promise<Uint8Array | null> {
+  try {
+    if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
+      await (document as any).fonts.ready.catch(() => {});
+    }
+
+    const dpr = 4; // 4x super-sampled resolution (288 DPI) for razor-sharp PDF text
+    const safeW = Math.max(16, Math.round(widthPt * dpr));
+    const safeH = Math.max(12, Math.round(heightPt * dpr));
+
+    const canvas = await createUniversalCanvas(safeW, safeH);
+    const ctx = canvas.getContext('2d') as any;
+    if (!ctx) return null;
+
+    ctx.clearRect(0, 0, safeW, safeH);
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const fontSizePt = Math.max(8, element.fontSize || 32);
+    const fontStyle = element.italic ? 'italic' : 'normal';
+    const fontWeight = element.bold ? '700' : '400';
+    const fontFamily = element.fontFamily || '"Great Vibes", "Dancing Script", cursive';
+
+    ctx.font = `${fontStyle} ${fontWeight} ${fontSizePt}px ${fontFamily}`;
+    ctx.fillStyle = element.color || '#1E293B';
+    ctx.textBaseline = 'middle';
+
+    const align: SignatureTextAlign = element.textAlign || 'center';
+    ctx.textAlign = align;
+
+    const padX = 6;
+    const textX =
+      align === 'left'
+        ? padX
+        : align === 'right'
+        ? Math.max(padX, widthPt - padX)
+        : widthPt / 2;
+
+    const rawText = (element.text ?? '').trim() || 'Signature';
+    const lines = rawText.split(/\r?\n/);
+    const lineHeight = fontSizePt * 1.2;
+    const totalTextHeight = lines.length * lineHeight;
+    const startY = (heightPt - totalTextHeight) / 2 + lineHeight / 2;
+
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], textX, startY + i * lineHeight);
+    }
+
+    ctx.restore();
+
+    if (typeof (canvas as any).toBuffer === 'function') {
+      return new Uint8Array((canvas as any).toBuffer('image/png'));
+    }
+    if (typeof (canvas as any).toDataURL === 'function') {
+      const dataUrl = (canvas as HTMLCanvasElement).toDataURL('image/png');
+      return decodeDataUrlToBytes(dataUrl).bytes;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Compute visual page dimensions in PDF points (accounting for page /Rotate)
+ */
+function getVisualPageDimensions(page: PDFPage): {
+  boxX: number;
+  boxY: number;
+  boxW: number;
+  boxH: number;
+  visualW: number;
+  visualH: number;
+  pageRotation: number;
+} {
+  const baseBox = page.getCropBox() ?? page.getMediaBox();
+  const boxX = baseBox.x;
+  const boxY = baseBox.y;
+  const boxW = baseBox.width;
+  const boxH = baseBox.height;
+  const pageRotation = ((page.getRotation().angle % 360) + 360) % 360;
+  const isSideways = pageRotation === 90 || pageRotation === 270;
+
+  return {
+    boxX,
+    boxY,
+    boxW,
+    boxH,
+    visualW: isSideways ? boxH : boxW,
+    visualH: isSideways ? boxW : boxH,
+    pageRotation,
+  };
+}
+
+/**
+ * Draw an embedded PDFImage onto a PDFPage using normalized top-left coordinates (0..1),
+ * clockwise rotation around the element's center, and opacity (0..1).
+ */
+function drawNormalizedElementOnPage(
+  page: PDFPage,
+  embeddedImage: PDFImage,
+  element: Pick<SignaturePlacementElement, 'x' | 'y' | 'width' | 'height' | 'rotation' | 'opacity'>
+): void {
+  const { boxX, boxY, boxW, boxH, visualW, visualH, pageRotation } = getVisualPageDimensions(page);
+
+  const wPt = Math.max(4, element.width * visualW);
+  const hPt = Math.max(4, element.height * visualH);
+
+  // Center of element in visual top-left space (in points)
+  const cxVis = (element.x + element.width / 2) * visualW;
+  const cyVis = (element.y + element.height / 2) * visualH;
+
+  // Map visual center to unrotated PDF page coordinate system (bottom-left origin)
+  let cxPdf: number;
+  let cyPdf: number;
+
+  if (pageRotation === 90) {
+    cxPdf = boxX + cyVis;
+    cyPdf = boxY + cxVis;
+  } else if (pageRotation === 180) {
+    cxPdf = boxX + (boxW - cxVis);
+    cyPdf = boxY + cyVis;
+  } else if (pageRotation === 270) {
+    cxPdf = boxX + (boxW - cyVis);
+    cyPdf = boxY + (boxH - cxVis);
+  } else {
+    cxPdf = boxX + cxVis;
+    cyPdf = boxY + (boxH - cyVis);
+  }
+
+  // In CSS, element.rotation is clockwise around center.
+  // In pdf-lib, rotate is counter-clockwise around the image's bottom-left corner (x, y).
+  const totalClockwiseDeg = (element.rotation || 0) + pageRotation;
+  const ccwDeg = -totalClockwiseDeg;
+  const rad = (ccwDeg * Math.PI) / 180;
+
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+
+  // Solve for bottom-left (drawX, drawY) so that rotated center (wPt/2, hPt/2) lands at (cxPdf, cyPdf)
+  const drawX = cxPdf - ((wPt / 2) * cos - (hPt / 2) * sin);
+  const drawY = cyPdf - ((wPt / 2) * sin + (hPt / 2) * cos);
+
+  const clampedOpacity = Math.max(0.02, Math.min(1, element.opacity ?? 1));
+
+  page.drawImage(embeddedImage, {
+    x: drawX,
+    y: drawY,
+    width: wPt,
+    height: hPt,
+    rotate: degrees(ccwDeg),
+    opacity: clampedOpacity,
+  });
+}
+
+/**
+ * Stamp multiple visual signature, text, and image/logo elements onto a PDF document.
+ * Preserves each element's exact normalized coordinates, dimensions, rotation, opacity,
+ * font styling, and page assignment ('current', 'all', or 'custom').
+ */
+export async function signPdfWithElements(
+  buffer: ArrayBuffer | Uint8Array,
+  elements: SignaturePlacementElement[]
+): Promise<Uint8Array> {
+  if (!elements || elements.length === 0) {
+    throw new Error('Please place at least one signature, text, or image element on the document.');
+  }
+
+  const safeData = buffer instanceof Uint8Array ? safeCloneUint8Array(buffer) : safeCloneArrayBuffer(buffer);
+  const pdfDoc = await PDFDocument.load(safeData, { ignoreEncryption: true });
+  const pages = pdfDoc.getPages();
+
+  if (pages.length === 0) {
+    throw new Error('The PDF document contains no pages.');
+  }
+
+  // Cache embedded images by dataUrl to avoid duplicate embedding across pages
+  const embeddedCache = new Map<string, PDFImage>();
+
+  async function getEmbeddedImageForDataUrl(dataUrl: string): Promise<PDFImage> {
+    const cached = embeddedCache.get(dataUrl);
+    if (cached) return cached;
+
+    const { bytes, isJpeg } = decodeDataUrlToBytes(dataUrl);
+    const img = isJpeg ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
+    embeddedCache.set(dataUrl, img);
+    return img;
+  }
+
+  let appliedCount = 0;
+
+  for (const el of elements) {
+    // Determine which 1-indexed pages this element applies to
+    const targetPages: number[] = [];
+    if (el.pageScope === 'all') {
+      for (let p = 1; p <= pages.length; p++) targetPages.push(p);
+    } else if (el.pageScope === 'custom' && Array.isArray(el.customPages) && el.customPages.length > 0) {
+      for (const p of el.customPages) {
+        if (p >= 1 && p <= pages.length && !targetPages.includes(p)) {
+          targetPages.push(p);
+        }
+      }
+    } else {
+      const p = Math.max(1, Math.min(pages.length, el.pageNumber || 1));
+      targetPages.push(p);
+    }
+
+    for (const pageNum of targetPages) {
+      const page = pages[pageNum - 1];
+      if (!page) continue;
+
+      const { visualW, visualH } = getVisualPageDimensions(page);
+      const wPt = Math.max(4, el.width * visualW);
+      const hPt = Math.max(4, el.height * visualH);
+
+      let embeddedImage: PDFImage | null = null;
+
+      if (el.type === 'type') {
+        const renderedPng = await renderTypedElementToPngBytes(el, wPt, hPt);
+        if (renderedPng) {
+          embeddedImage = await pdfDoc.embedPng(renderedPng);
+        } else if (el.dataUrl) {
+          embeddedImage = await getEmbeddedImageForDataUrl(el.dataUrl);
+        }
+      } else if (el.dataUrl) {
+        embeddedImage = await getEmbeddedImageForDataUrl(el.dataUrl);
+      }
+
+      if (embeddedImage) {
+        drawNormalizedElementOnPage(page, embeddedImage, el);
+        appliedCount++;
+      }
+    }
+  }
+
+  if (appliedCount === 0) {
+    throw new Error('No valid signature or image elements could be applied to the selected pages.');
+  }
+
+  return await pdfDoc.save();
+}
+
+/**
+ * Sign PDF with user-applied electronic signature image (legacy single-element signature API)
  */
 export async function signPdfDocument(
   buffer: ArrayBuffer | Uint8Array,
   signaturePngBase64: string,
   targetPageNum: number,
-  position: { x: number; y: number; width: number; height: number },
+  position: { x: number; y: number; width: number; height: number; rotation?: number; opacity?: number },
   applyToAllPages = false
 ): Promise<Uint8Array> {
   const safeData = buffer instanceof Uint8Array ? safeCloneUint8Array(buffer) : safeCloneArrayBuffer(buffer);
   const pdfDoc = await PDFDocument.load(safeData, { ignoreEncryption: true });
-  
-  // Clean base64 data URL header
-  const base64Data = signaturePngBase64.replace(/^data:image\/(png|jpeg);base64,/, '');
-  const imageBytes = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
-  const embeddedImage = await pdfDoc.embedPng(imageBytes);
+
+  const { bytes, isJpeg } = decodeDataUrlToBytes(signaturePngBase64);
+  const embeddedImage = isJpeg ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
 
   const pages = pdfDoc.getPages();
 
@@ -128,6 +458,8 @@ export async function signPdfDocument(
         y: position.y,
         width: position.width,
         height: position.height,
+        rotate: position.rotation ? degrees(-position.rotation) : undefined,
+        opacity: position.opacity ?? 1,
       });
     }
   });
