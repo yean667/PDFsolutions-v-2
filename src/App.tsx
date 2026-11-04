@@ -1,4 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense, Component, ErrorInfo } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { 
   Zap, 
   ShieldCheck, 
@@ -447,6 +448,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F3FF] text-[#242239] selection:bg-[#EAE5FF] selection:text-[#6756D9]">
+      <Analytics />
       
       {/* Top Navigation Bar */}
       <Navbar
