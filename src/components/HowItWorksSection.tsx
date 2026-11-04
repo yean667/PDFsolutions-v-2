@@ -54,18 +54,18 @@ export function HowItWorksSection() {
             return (
               <div
                 key={idx}
-                className="bg-white border border-[#E5E1F0] rounded-2xl p-5 flex flex-col justify-between hover:border-[#6756D9]/40 hover:shadow-2xs transition-colors"
+                className="interactive-card group bg-white border border-[#E5E1F0] rounded-2xl p-5 flex flex-col justify-between hover:border-[#6756D9]/40"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-9 h-9 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9] shadow-2xs">
+                    <div className="w-9 h-9 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9] shadow-2xs transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-2">
                       <Icon className="w-4.5 h-4.5 text-[#6756D9]" strokeWidth={2} />
                     </div>
-                    <span className="font-mono text-xs font-bold text-[#6756D9]">
+                    <span className="font-mono text-xs font-bold text-[#6756D9] px-2 py-0.5 rounded-md bg-[#F5F3FF] group-hover:bg-[#EAE5FF] transition-colors">
                       {step.num}
                     </span>
                   </div>
-                  <h3 className="text-[15px] font-semibold text-[#242239]">
+                  <h3 className="text-[15px] font-semibold text-[#242239] group-hover:text-[#6756D9] transition-colors duration-150">
                     {step.title}
                   </h3>
                   <p className="mt-1.5 text-[13px] text-[#69677D] font-normal leading-relaxed">

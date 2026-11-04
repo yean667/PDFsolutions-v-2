@@ -171,7 +171,7 @@ export function AllToolsView({
   const activeCategoryLabel = activeCategoryObj?.label || 'All Tools';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 font-sans">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 font-sans animate-fade-in">
       
       {/* Compact Top Bar: Clean heading, category filters, and search aligned right */}
       <div className="mb-4 sm:mb-5 space-y-3">
@@ -198,10 +198,10 @@ export function AllToolsView({
                 <button
                   key={cat.id}
                   onClick={() => handleCategoryClick(cat.id)}
-                  className={`h-8 px-3 rounded-lg text-xs whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                  className={`h-8 px-3 rounded-lg text-xs whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
                     isActive
-                      ? 'bg-[#3867C8] text-white shadow-2xs font-semibold'
-                      : 'bg-white border border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5] hover:text-[#202938] font-medium'
+                      ? 'bg-[#3867C8] text-white shadow-xs font-semibold'
+                      : 'bg-white border border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5] hover:border-[#3867C8]/30 hover:text-[#202938] font-medium'
                   }`}
                 >
                   {cat.label}
@@ -245,7 +245,7 @@ export function AllToolsView({
 
       {/* Single Continuous Responsive Grid for All Tools (No category headings) */}
       {displayedTools.length === 0 ? (
-        <div className="py-12 text-center bg-white rounded-xl border border-[#DFE2DF] p-6 shadow-2xs max-w-sm mx-auto my-6">
+        <div className="py-12 text-center bg-white rounded-xl border border-[#DFE2DF] p-6 shadow-2xs max-w-sm mx-auto my-6 animate-fade-in">
           <div className="w-9 h-9 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] mx-auto mb-2.5">
             <Filter className="w-4 h-4 text-[#3867C8]" strokeWidth={1.75} />
           </div>
@@ -266,7 +266,10 @@ export function AllToolsView({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3.5">
+        <div
+          key={activeCategory}
+          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3.5 animate-fade-in"
+        >
           {displayedTools.map((tool) => (
             <ToolCard
               key={tool.id}

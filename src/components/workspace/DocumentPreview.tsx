@@ -218,8 +218,8 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
         )}
 
         {/* Hover overlay button */}
-        <div className="absolute inset-0 bg-[#242239]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center justify-center gap-1.5 backdrop-blur-[0.5px]">
-          <span className="px-2.5 py-1 rounded-lg bg-white text-[#242239] text-[11px] font-medium shadow-xs flex items-center gap-1">
+        <div className="absolute inset-0 bg-[#242239]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-1.5 backdrop-blur-[0.5px]">
+          <span className="px-2.5 py-1 rounded-lg bg-white text-[#242239] text-[11px] font-medium shadow-xs flex items-center gap-1 transform scale-95 group-hover:scale-100 transition-transform duration-200">
             <Eye className="w-3 h-3 text-[#6756D9]" />
             Inspect
           </span>

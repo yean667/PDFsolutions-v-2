@@ -133,9 +133,11 @@ export function FileUploadProgress({
         <div className="w-full h-2 bg-[#EFEDFA] rounded-full overflow-hidden">
           {isDeterminate ? (
             <div
-              className="h-full bg-[#6756D9] rounded-full transition-all duration-200 ease-out"
+              className="relative h-full bg-[#6756D9] rounded-full transition-all duration-200 ease-out overflow-hidden"
               style={{ width: `${clampedPercent}%` }}
-            />
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-progress-shine" />
+            </div>
           ) : (
             <div className="h-full w-full bg-[#6756D9] rounded-full animate-progress-indeterminate" />
           )}
@@ -218,7 +220,7 @@ export function PdfProcessingAnimation({
       </h3>
 
       {currentStep && (
-        <p className="text-xs font-medium text-[#6756D9] mt-1">{currentStep}</p>
+        <p className="text-xs font-medium text-[#6756D9] mt-1 animate-fade-in">{currentStep}</p>
       )}
 
       <p className="text-xs text-[#69677D] mt-1.5 max-w-xs mx-auto leading-relaxed">
@@ -238,9 +240,11 @@ export function PdfProcessingAnimation({
         <div className="w-full bg-[#EFEDFA] h-2 rounded-full overflow-hidden">
           {isDeterminate ? (
             <div
-              className="bg-[#6756D9] h-full rounded-full transition-all duration-200 ease-out"
+              className="relative bg-[#6756D9] h-full rounded-full transition-all duration-200 ease-out overflow-hidden"
               style={{ width: `${clampedPercent}%` }}
-            />
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-progress-shine" />
+            </div>
           ) : (
             <div className="bg-[#6756D9] h-full w-full rounded-full animate-progress-indeterminate" />
           )}
@@ -353,8 +357,12 @@ export function SuccessAnimation({ size = 'md', className = '' }: SuccessAnimati
 
   return (
     <div
-      className={`${boxDims} bg-emerald-50 border border-emerald-200/90 text-[#16845B] flex items-center justify-center shadow-2xs animate-check-pop ${className}`}
+      className={`relative ${boxDims} bg-emerald-50 border border-emerald-200/90 text-[#16845B] flex items-center justify-center shadow-2xs animate-check-pop ${className}`}
     >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 ${boxDims} border-2 border-emerald-400/50 animate-success-ring`}
+      />
       <CheckCircle2 className={iconDims} strokeWidth={2.1} />
     </div>
   );
@@ -500,7 +508,7 @@ export function DownloadReadyState({
                 </span>
               )}
               {percentageReduced > 0 && (
-                <span className="font-mono text-[#16845B] font-semibold bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded">
+                <span className="font-mono text-[#16845B] font-semibold bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded animate-check-pop">
                   -{percentageReduced}% smaller
                 </span>
               )}
@@ -528,7 +536,7 @@ export function DownloadReadyState({
         <button
           type="button"
           onClick={onDownload}
-          className="w-full sm:w-auto h-10 px-5 bg-[#6756D9] hover:bg-[#5544C5] active:scale-[0.98] text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 transition-all duration-150 shadow-xs cursor-pointer"
+          className="w-full sm:w-auto h-10 px-5 bg-[#6756D9] hover:bg-[#5544C5] text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 btn-primary-lift shadow-xs cursor-pointer"
         >
           <Download className="w-4 h-4" strokeWidth={1.9} />
           <span>{downloadLabel}</span>
@@ -537,7 +545,7 @@ export function DownloadReadyState({
         <button
           type="button"
           onClick={onReset}
-          className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#EFEDFA] active:scale-[0.98] border border-[#E5E1F0] text-[#242239] font-medium text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 shadow-2xs cursor-pointer"
+          className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#EFEDFA] border border-[#E5E1F0] text-[#242239] font-medium text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 shadow-2xs cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5 text-[#69677D]" strokeWidth={1.9} />
           <span>{resetLabel}</span>

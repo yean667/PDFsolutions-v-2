@@ -35,23 +35,27 @@ export function FaqSection() {
             return (
               <div
                 key={index}
-                className="bg-white border border-[#E5E1F0] rounded-2xl overflow-hidden shadow-2xs transition-colors duration-150"
+                className={`bg-white border rounded-2xl overflow-hidden transition-all duration-200 ${
+                  isOpen
+                    ? 'border-[#6756D9]/45 shadow-xs'
+                    : 'border-[#E5E1F0] shadow-2xs hover:border-[#6756D9]/30'
+                }`}
               >
                 <button
                   onClick={() => toggleItem(index)}
-                  className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#EFEDFA] transition-colors duration-150"
+                  className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#EFEDFA]/70 transition-colors duration-150"
                   aria-expanded={isOpen}
                 >
-                  <span className={`text-[15px] font-semibold transition-colors ${isOpen ? 'text-[#6756D9]' : 'text-[#242239]'}`}>
+                  <span className={`text-[15px] font-semibold transition-colors duration-150 ${isOpen ? 'text-[#6756D9]' : 'text-[#242239]'}`}>
                     {faq.question}
                   </span>
-                  <div className={`w-5 h-5 flex items-center justify-center shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#6756D9]' : 'text-[#89869C]'}`}>
+                  <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 ${isOpen ? 'rotate-180 bg-[#EAE5FF] text-[#6756D9]' : 'text-[#89869C]'}`}>
                     <ChevronDown className="w-4 h-4" strokeWidth={2} />
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-sm text-[#69677D] font-normal leading-relaxed border-t border-[#E5E1F0]">
+                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-sm text-[#69677D] font-normal leading-relaxed border-t border-[#E5E1F0] animate-slide-down">
                     <div className="pt-3">
                       {faq.answer}
                     </div>

@@ -75,17 +75,37 @@ export function FileDropzone({
     }
   };
 
+  const dragCounterRef = useRef(0);
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current += 1;
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      setIsDragging(true);
+    }
+  };
+
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!isDragging) setIsDragging(true);
   };
 
-  const handleDragLeave = () => {
-    setIsDragging(false);
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current -= 1;
+    if (dragCounterRef.current <= 0) {
+      dragCounterRef.current = 0;
+      setIsDragging(false);
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current = 0;
     setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       validateAndEmit(e.dataTransfer.files);
@@ -115,14 +135,23 @@ export function FileDropzone({
       )}
 
       <div
+        onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        className={`group relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-200 select-none ${
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        className={`group relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-200 ease-out select-none outline-none focus-visible:ring-2 focus-visible:ring-[#6756D9]/40 ${
           isDragging
-            ? 'border-[#6756D9] bg-[#EAE5FF]/70 scale-[1.005] shadow-sm'
-            : 'border-[#E5E1F0] bg-white hover:border-[#6756D9]/55 hover:bg-[#F5F3FF]/70 hover:shadow-xs'
+            ? 'border-[#6756D9] bg-[#EAE5FF]/75 scale-[1.008] shadow-[0_12px_30px_-8px_rgba(103,86,217,0.18)] ring-4 ring-[#6756D9]/10'
+            : 'border-[#E5E1F0] bg-white hover:border-[#6756D9]/60 hover:bg-[#F5F3FF]/85 hover:shadow-[0_8px_24px_-6px_rgba(103,86,217,0.10)] active:scale-[0.996]'
         }`}
       >
         <input
@@ -136,19 +165,30 @@ export function FileDropzone({
 
         {/* Refined Upload Icon Container */}
         <div
-          className={`w-12 h-12 mx-auto rounded-2xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9] mb-4 shadow-2xs transition-transform duration-200 ${
-            isDragging ? 'scale-110 -translate-y-0.5' : 'group-hover:scale-105'
+          className={`relative w-12 h-12 mx-auto rounded-2xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9] mb-4 shadow-2xs transition-all duration-200 ease-out ${
+            isDragging
+              ? 'scale-110 -translate-y-1 bg-[#6756D9] text-white shadow-md shadow-[#6756D9]/25'
+              : 'group-hover:scale-105 group-hover:-translate-y-0.5 group-hover:bg-[#E2DCFF]'
           }`}
         >
-          <Upload className="w-5 h-5 text-[#6756D9]" strokeWidth={2} />
+          <Upload
+            className={`w-5 h-5 transition-colors duration-200 ${
+              isDragging
+                ? 'text-white animate-upload-float'
+                : 'text-[#6756D9]'
+            }`}
+            strokeWidth={2}
+          />
         </div>
 
         {/* Primary Call to Action Button */}
-        <div className="inline-flex items-center justify-center h-10 px-5 bg-[#6756D9] group-hover:bg-[#5544C5] group-active:scale-[0.98] text-white font-medium text-sm rounded-xl mb-2 transition-all duration-150 shadow-xs">
-          {label}
+        <div className="inline-flex items-center justify-center h-10 px-5 bg-[#6756D9] group-hover:bg-[#5544C5] group-hover:-translate-y-0.5 group-active:translate-y-0 group-active:scale-[0.98] text-white font-medium text-sm rounded-xl mb-2 transition-all duration-180 shadow-xs group-hover:shadow-md group-hover:shadow-[#6756D9]/25">
+          {isDragging ? 'Drop file to upload' : label}
         </div>
 
-        <p className="text-xs text-[#69677D] font-normal">{sublabel}</p>
+        <p className="text-xs text-[#69677D] font-normal transition-colors group-hover:text-[#242239]">
+          {isDragging ? 'Release mouse button to load into browser memory' : sublabel}
+        </p>
 
         {helperText && (
           <p className="text-[11px] text-[#89869C] mt-3 font-normal">

@@ -60,12 +60,12 @@ export function WhyUsSection() {
             return (
               <div
                 key={index}
-                className="p-5 rounded-2xl bg-white border border-[#E5E1F0] hover:border-[#6756D9]/40 hover:shadow-xs transition-all duration-150"
+                className="interactive-card group p-5 rounded-2xl bg-white border border-[#E5E1F0] hover:border-[#6756D9]/40"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center mb-3.5 text-[#6756D9]">
+                <div className="w-9 h-9 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center mb-3.5 text-[#6756D9] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-2">
                   <Icon className="w-4.5 h-4.5 text-[#6756D9]" strokeWidth={2} />
                 </div>
-                <h3 className="text-[15px] font-semibold text-[#242239]">
+                <h3 className="text-[15px] font-semibold text-[#242239] group-hover:text-[#6756D9] transition-colors duration-150">
                   {item.title}
                 </h3>
                 <p className="mt-1.5 text-[13px] text-[#69677D] font-normal leading-relaxed">

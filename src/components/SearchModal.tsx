@@ -173,14 +173,14 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
       ref={backdropRef}
       onClick={handleBackdropClick}
       onPointerDown={handleBackdropPointerDown}
-      className="fixed inset-0 z-50 bg-[#202938]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-16 sm:pt-24 animate-in fade-in duration-100"
+      className="fixed inset-0 z-50 bg-[#202938]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-16 sm:pt-24 animate-fade-in"
     >
       <div 
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white border border-[#DFE2DF] rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+        className="w-full max-w-lg bg-white border border-[#DFE2DF] rounded-xl shadow-2xl overflow-hidden animate-scale-in"
         onKeyDown={handleKeyDown}
         role="dialog"
         aria-modal="true"

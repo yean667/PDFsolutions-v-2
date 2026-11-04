@@ -461,7 +461,7 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1">
         {currentView === 'home' && (
-          <div>
+          <div className="animate-fade-in">
             {/* HERO SECTION */}
             <section className="relative overflow-hidden pt-10 pb-14 sm:pt-16 sm:pb-20">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -511,15 +511,15 @@ export default function App() {
                       <a
                         href="/tools"
                         onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
-                        className="h-11 px-6 bg-[#6756D9] hover:bg-[#5544C5] text-white font-medium text-sm rounded-xl flex items-center gap-2 transition-colors duration-150 shadow-xs cursor-pointer inline-flex"
+                        className="btn-primary-lift group h-11 px-6 bg-[#6756D9] hover:bg-[#5544C5] text-white font-medium text-sm rounded-xl flex items-center gap-2 transition-all duration-150 shadow-xs cursor-pointer inline-flex"
                       >
                         <span>Explore All 29 Tools</span>
-                        <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} />
                       </a>
 
                       <button
                         onClick={scrollToPopular}
-                        className="h-11 px-6 bg-white hover:bg-[#EFEDFA] border border-[#E5E1F0] hover:border-[#6756D9]/40 text-[#242239] font-medium text-sm rounded-xl transition-colors duration-150 shadow-2xs cursor-pointer"
+                        className="h-11 px-6 bg-white hover:bg-[#EFEDFA] border border-[#E5E1F0] hover:border-[#6756D9]/40 text-[#242239] font-medium text-sm rounded-xl transition-all duration-150 shadow-2xs cursor-pointer"
                       >
                         Popular Tools
                       </button>

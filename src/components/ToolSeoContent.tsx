@@ -40,13 +40,13 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
             {tool.instructions.map((step) => (
               <div 
                 key={step.step} 
-                className="bg-white p-5 rounded-2xl border border-[#E5E1F0] shadow-2xs flex flex-col justify-between"
+                className="interactive-card group bg-white p-5 rounded-2xl border border-[#E5E1F0] shadow-2xs flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-7 h-7 rounded-lg bg-[#EAE5FF] text-[#6756D9] font-mono font-semibold text-xs flex items-center justify-center mb-3">
+                  <div className="w-7 h-7 rounded-lg bg-[#EAE5FF] text-[#6756D9] font-mono font-semibold text-xs flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-105">
                     {step.step}
                   </div>
-                  <h3 className="text-sm font-semibold text-[#242239] mb-1.5">
+                  <h3 className="text-sm font-semibold text-[#242239] group-hover:text-[#6756D9] transition-colors mb-1.5">
                     {step.title}
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#69677D] leading-relaxed font-normal">
@@ -74,9 +74,9 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
             {tool.features.map((feat, idx) => (
               <div 
                 key={idx}
-                className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-[#E5E1F0] shadow-2xs"
+                className="interactive-card group flex items-start gap-3 p-4 rounded-2xl bg-white border border-[#E5E1F0] shadow-2xs"
               >
-                <div className="w-5 h-5 rounded-md bg-[#EAE5FF] flex items-center justify-center text-[#6756D9] shrink-0 mt-0.5">
+                <div className="w-5 h-5 rounded-md bg-[#EAE5FF] flex items-center justify-center text-[#6756D9] shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-110">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#6756D9]" strokeWidth={2.2} />
                 </div>
                 <span className="text-xs sm:text-[13px] text-[#242239] font-normal leading-relaxed">
@@ -169,7 +169,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
             {tool.faqs.map((faq, idx) => (
               <div 
                 key={idx}
-                className="p-5 rounded-2xl bg-white border border-[#E5E1F0] shadow-2xs"
+                className="p-5 rounded-2xl bg-white border border-[#E5E1F0] hover:border-[#6756D9]/30 transition-colors duration-150 shadow-2xs"
               >
                 <h3 className="text-sm font-semibold text-[#242239]">
                   {faq.question}
@@ -205,7 +205,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
                   e.preventDefault();
                   onSelectTool(relTool.slug);
                 }}
-                className="p-4 rounded-2xl bg-white border border-[#E5E1F0] hover:border-[#6756D9]/40 hover:shadow-sm transition-all group flex flex-col justify-between block"
+                className="interactive-card p-4 rounded-2xl bg-white border border-[#E5E1F0] hover:border-[#6756D9]/40 group flex flex-col justify-between block"
               >
                 <div>
                   <span className="text-[11px] font-semibold text-[#6756D9] uppercase tracking-wider block mb-1">
@@ -220,7 +220,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-[#E5E1F0] flex items-center justify-between text-xs font-medium text-[#6756D9]">
                   <span>Open Tool</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
                 </div>
               </a>
             ))}

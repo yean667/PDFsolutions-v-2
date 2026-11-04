@@ -92,40 +92,40 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 bg-[#F5F3FF]/95 backdrop-blur-md border-b border-[#E5E1F0] transition-colors font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-15 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         
         {/* Left: Brand Logo & Creator Badge */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0 lg:flex-1 min-w-0">
           <a 
             href="/"
             onClick={(e) => { e.preventDefault(); onNavigate('home'); }}
-            className="flex items-center gap-2.5 cursor-pointer group select-none"
+            className="inline-flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
             aria-label="PDFSolutions Home"
           >
             <img 
               src="/logo.png" 
               alt="PDFSolutions Logo" 
-              className="w-8 h-8 rounded-lg object-contain transition-transform duration-150 group-hover:scale-105" 
+              className="w-8 h-8 rounded-lg object-contain transition-transform duration-150 group-hover:scale-105 shrink-0" 
             />
-            <span className="font-semibold text-base sm:text-lg tracking-tight text-[#242239]">
+            <span className="font-semibold text-base sm:text-[17px] leading-none tracking-tight text-[#242239]">
               PDF<span className="text-[#6756D9]">Solutions</span>
             </span>
           </a>
 
-          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAE5FF] text-[#6756D9] border border-[#6756D9]/20 select-none">
-            Built with <span className="text-rose-500 mx-0.5">♥</span> by Aru
+          <span className="hidden sm:inline-flex items-center gap-1 h-6 px-2.5 rounded-full text-[11px] font-medium leading-none bg-[#EAE5FF] text-[#6756D9] border border-[#6756D9]/20 select-none shrink-0">
+            Built with <span className="text-rose-500 mx-0.5 leading-none">♥</span> by Aru
           </span>
         </div>
 
-        {/* Center: Compact Clean Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1.5" aria-label="Main Navigation">
+        {/* Center: Evenly Spaced Navigation Links */}
+        <nav className="hidden md:flex items-center justify-center gap-1 lg:gap-2 shrink-0" aria-label="Main Navigation">
           <a
             href="/"
             onClick={(e) => { e.preventDefault(); onNavigate('home'); }}
-            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 ${
+            className={`h-9 px-3.5 inline-flex items-center justify-center text-sm leading-none rounded-lg transition-colors duration-150 ${
               currentView === 'home'
                 ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold'
-                : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA]'
+                : 'text-[#69677D] font-medium hover:text-[#242239] hover:bg-[#EFEDFA]'
             }`}
           >
             Home
@@ -134,34 +134,22 @@ export function Navbar({
           <a
             href="/tools"
             onClick={(e) => { e.preventDefault(); onNavigate('tools'); }}
-            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 ${
+            className={`h-9 px-3.5 inline-flex items-center justify-center text-sm leading-none rounded-lg transition-colors duration-150 ${
               currentView === 'tools' || currentView.startsWith('tools-')
                 ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold'
-                : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA]'
+                : 'text-[#69677D] font-medium hover:text-[#242239] hover:bg-[#EFEDFA]'
             }`}
           >
             All Tools
           </a>
 
           <a
-            href="/blog"
-            onClick={(e) => { e.preventDefault(); onNavigate('blog'); }}
-            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 ${
-              currentView.startsWith('blog')
-                ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold'
-                : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA]'
-            }`}
-          >
-            Blog
-          </a>
-
-          <a
             href="/about"
             onClick={(e) => { e.preventDefault(); onNavigate('about'); }}
-            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 ${
+            className={`h-9 px-3.5 inline-flex items-center justify-center text-sm leading-none rounded-lg transition-colors duration-150 ${
               currentView === 'about'
                 ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold'
-                : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA]'
+                : 'text-[#69677D] font-medium hover:text-[#242239] hover:bg-[#EFEDFA]'
             }`}
           >
             About
@@ -170,10 +158,10 @@ export function Navbar({
           <a
             href="/contact"
             onClick={(e) => { e.preventDefault(); onNavigate('contact'); }}
-            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 ${
+            className={`h-9 px-3.5 inline-flex items-center justify-center text-sm leading-none rounded-lg transition-colors duration-150 ${
               currentView === 'contact'
                 ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold'
-                : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA]'
+                : 'text-[#69677D] font-medium hover:text-[#242239] hover:bg-[#EFEDFA]'
             }`}
           >
             Contact
@@ -181,12 +169,12 @@ export function Navbar({
         </nav>
 
         {/* Right: Search Tools Field & Mobile Menu Trigger */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-2 shrink-0 lg:flex-1">
           {/* Quick Search Button */}
           <button
             id="search-tools-trigger"
             onClick={onOpenSearch}
-            className={`flex items-center gap-2.5 px-3 py-1.5 border rounded-lg text-xs transition-all duration-150 cursor-pointer shadow-2xs ${
+            className={`h-9 px-3.5 inline-flex items-center gap-2.5 border rounded-lg text-xs leading-none transition-all duration-150 cursor-pointer shadow-2xs ${
               isSearchOpen
                 ? 'bg-[#EAE5FF] border-[#6756D9]/40 text-[#6756D9]'
                 : 'bg-white hover:bg-[#EFEDFA] border-[#E5E1F0] hover:border-[#6756D9]/40 text-[#69677D] hover:text-[#242239]'
@@ -195,9 +183,9 @@ export function Navbar({
             aria-expanded={isSearchOpen}
             aria-haspopup="dialog"
           >
-            <Search className="w-3.5 h-3.5 text-[#69677D]" strokeWidth={1.75} />
-            <span className="font-medium">Search tools</span>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-[#69677D] bg-[#F5F3FF] border border-[#E5E1F0] rounded">
+            <Search className="w-3.5 h-3.5 text-[#69677D] shrink-0" strokeWidth={1.75} />
+            <span className="font-medium whitespace-nowrap">Search tools</span>
+            <kbd className="hidden sm:inline-flex items-center justify-center h-5 px-1.5 text-[10px] font-mono leading-none text-[#69677D] bg-[#F5F3FF] border border-[#E5E1F0] rounded">
               ⌘K
             </kbd>
           </button>
@@ -205,7 +193,7 @@ export function Navbar({
           {/* Mobile Hamburger Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-[#E5E1F0] text-[#242239] hover:bg-[#EFEDFA] cursor-pointer shadow-2xs"
+            className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center bg-white border border-[#E5E1F0] text-[#242239] hover:bg-[#EFEDFA] cursor-pointer shadow-2xs shrink-0"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -215,18 +203,18 @@ export function Navbar({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#E5E1F0] bg-[#F5F3FF] px-4 py-3 space-y-2 max-h-[80vh] overflow-y-auto animate-in fade-in duration-150">
-          <div className="flex justify-center pb-1">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-medium bg-[#EAE5FF] text-[#6756D9] border border-[#6756D9]/20">
+        <div className="md:hidden border-t border-[#E5E1F0] bg-[#F5F3FF] px-4 py-3.5 space-y-3 max-h-[80vh] overflow-y-auto animate-slide-down">
+          <div className="flex justify-center sm:hidden pb-0.5">
+            <span className="inline-flex items-center gap-1 h-6 px-3 rounded-full text-[11px] font-medium leading-none bg-[#EAE5FF] text-[#6756D9] border border-[#6756D9]/20">
               Built with <span className="text-rose-500">♥</span> by Aru
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-2">
             <a
               href="/"
               onClick={(e) => { e.preventDefault(); onNavigate('home'); setMobileMenuOpen(false); }}
-              className={`p-2 rounded-lg text-center text-xs sm:text-sm font-medium block transition-colors ${
+              className={`h-9 px-3 rounded-lg flex items-center justify-center text-xs sm:text-sm font-medium transition-colors ${
                 currentView === 'home' ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold' : 'text-[#242239] bg-white border border-[#E5E1F0] hover:bg-[#EFEDFA]'
               }`}
             >
@@ -235,25 +223,16 @@ export function Navbar({
             <a
               href="/tools"
               onClick={(e) => { e.preventDefault(); onNavigate('tools'); setMobileMenuOpen(false); }}
-              className={`p-2 rounded-lg text-center text-xs sm:text-sm font-medium block transition-colors ${
+              className={`h-9 px-3 rounded-lg flex items-center justify-center text-xs sm:text-sm font-medium transition-colors ${
                 currentView === 'tools' || currentView.startsWith('tools-') ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold' : 'text-[#242239] bg-white border border-[#E5E1F0] hover:bg-[#EFEDFA]'
               }`}
             >
               All Tools
             </a>
             <a
-              href="/blog"
-              onClick={(e) => { e.preventDefault(); onNavigate('blog'); setMobileMenuOpen(false); }}
-              className={`p-2 rounded-lg text-center text-xs sm:text-sm font-medium block transition-colors ${
-                currentView.startsWith('blog') ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold' : 'text-[#242239] bg-white border border-[#E5E1F0] hover:bg-[#EFEDFA]'
-              }`}
-            >
-              Blog
-            </a>
-            <a
               href="/about"
               onClick={(e) => { e.preventDefault(); onNavigate('about'); setMobileMenuOpen(false); }}
-              className={`p-2 rounded-lg text-center text-xs sm:text-sm font-medium block transition-colors ${
+              className={`h-9 px-3 rounded-lg flex items-center justify-center text-xs sm:text-sm font-medium transition-colors ${
                 currentView === 'about' ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold' : 'text-[#242239] bg-white border border-[#E5E1F0] hover:bg-[#EFEDFA]'
               }`}
             >
@@ -262,7 +241,7 @@ export function Navbar({
             <a
               href="/contact"
               onClick={(e) => { e.preventDefault(); onNavigate('contact'); setMobileMenuOpen(false); }}
-              className={`col-span-2 p-2 rounded-lg text-center text-xs sm:text-sm font-medium block transition-colors ${
+              className={`h-9 px-3 rounded-lg flex items-center justify-center text-xs sm:text-sm font-medium transition-colors ${
                 currentView === 'contact' ? 'bg-[#EAE5FF] text-[#6756D9] font-semibold' : 'text-[#242239] bg-white border border-[#E5E1F0] hover:bg-[#EFEDFA]'
               }`}
             >

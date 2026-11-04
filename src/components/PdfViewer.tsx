@@ -499,10 +499,15 @@ export function PdfViewer({
               <p className="text-[#69677D]">{loadError}</p>
             </div>
           ) : (
-            <div className="relative inline-block rounded-xs overflow-hidden border border-[#E5E1F0] bg-white shadow-[0_6px_25px_rgba(36,34,57,0.12),0_1px_4px_rgba(36,34,57,0.06)] transition-transform">
-              <canvas ref={canvasRef} className="block max-w-none" />
+            <div className="relative inline-block rounded-xs overflow-hidden border border-[#E5E1F0] bg-white shadow-[0_6px_25px_rgba(36,34,57,0.12),0_1px_4px_rgba(36,34,57,0.06)] transition-all duration-200">
+              <canvas
+                ref={canvasRef}
+                className={`block max-w-none transition-opacity duration-150 ${
+                  isPageRendering ? 'opacity-80' : 'opacity-100'
+                }`}
+              />
               {isPageRendering && (
-                <div className="absolute inset-0 bg-white/55 backdrop-blur-[1px] flex items-center justify-center transition-opacity">
+                <div className="absolute inset-0 bg-white/45 backdrop-blur-[1px] flex items-center justify-center animate-fade-in">
                   <LoadingSpinner size="sm" />
                 </div>
               )}

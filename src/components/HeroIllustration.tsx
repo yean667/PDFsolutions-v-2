@@ -2,7 +2,7 @@ interface HeroIllustrationProps {
   onSelectTool?: (slug: string) => void;
 }
 
-export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrationProps) {
+export function HeroIllustration({ onSelectTool }: HeroIllustrationProps) {
   return (
     <div className="relative w-full max-w-[480px] sm:max-w-[520px] aspect-[5/4.2] sm:aspect-[5/4.1] mx-auto flex items-center justify-center select-none overflow-visible">
       {/* Soft Ambient Sky & Professional Blue Atmospheric Glow */}
@@ -83,11 +83,15 @@ export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrati
       {/* ======================================================== */}
 
       {/* 1. TOP-LEFT: COMPRESS */}
-      <div className="absolute left-[3%] sm:left-[6%] top-[10%] sm:top-[9%] z-20 animate-float-1 pointer-events-none">
-        <div className="w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] flex flex-col items-center justify-center gap-1.5 transition-transform">
+      <div className="absolute left-[3%] sm:left-[6%] top-[10%] sm:top-[9%] z-20 animate-float-1">
+        <button
+          type="button"
+          onClick={() => onSelectTool?.('compress-pdf')}
+          className="group w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] hover:border-[#6756D9]/45 shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(103,86,217,0.16)] hover:-translate-y-0.5 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+        >
           {/* Compress Icon */}
           <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8]"
+            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8] group-hover:text-[#6756D9] group-hover:scale-110 transition-all duration-200"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -101,18 +105,22 @@ export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrati
             <path d="M12 20v-4.5" />
             <path d="M9 17.5l3-2.5 3 2.5" />
           </svg>
-          <span className="text-[11px] sm:text-xs font-medium text-[#202938] tracking-tight">
+          <span className="text-[11px] sm:text-xs font-medium text-[#202938] group-hover:text-[#6756D9] tracking-tight transition-colors">
             Compress
           </span>
-        </div>
+        </button>
       </div>
 
       {/* 2. MIDDLE-LEFT: MERGE */}
-      <div className="absolute left-[0%] sm:left-[2%] top-[43%] sm:top-[42%] z-20 animate-float-2 pointer-events-none">
-        <div className="w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] flex flex-col items-center justify-center gap-1.5 transition-transform">
+      <div className="absolute left-[0%] sm:left-[2%] top-[43%] sm:top-[42%] z-20 animate-float-2">
+        <button
+          type="button"
+          onClick={() => onSelectTool?.('merge-pdf')}
+          className="group w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] hover:border-[#6756D9]/45 shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(103,86,217,0.16)] hover:-translate-y-0.5 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+        >
           {/* Merge Icon */}
           <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8]"
+            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8] group-hover:text-[#6756D9] group-hover:scale-110 transition-all duration-200"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -123,18 +131,22 @@ export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrati
             <rect x="8" y="8" width="12" height="12" rx="2.5" />
             <path d="M4 16V6a2 2 0 0 1 2-2h10" />
           </svg>
-          <span className="text-[11px] sm:text-xs font-medium text-[#202938] tracking-tight">
+          <span className="text-[11px] sm:text-xs font-medium text-[#202938] group-hover:text-[#6756D9] tracking-tight transition-colors">
             Merge
           </span>
-        </div>
+        </button>
       </div>
 
       {/* 3. BOTTOM-LEFT: CONVERT */}
-      <div className="absolute left-[3%] sm:left-[6%] top-[74%] sm:top-[74%] z-20 animate-float-3 pointer-events-none">
-        <div className="w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] flex flex-col items-center justify-center gap-1.5 transition-transform">
+      <div className="absolute left-[3%] sm:left-[6%] top-[74%] sm:top-[74%] z-20 animate-float-3">
+        <button
+          type="button"
+          onClick={() => onSelectTool?.('pdf-to-word')}
+          className="group w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] hover:border-[#6756D9]/45 shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(103,86,217,0.16)] hover:-translate-y-0.5 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+        >
           {/* Convert Icon */}
           <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8]"
+            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8] group-hover:text-[#6756D9] group-hover:scale-110 transition-all duration-200"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -147,18 +159,22 @@ export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrati
             <path d="M3 16.5h13.5a4.5 4.5 0 0 0 4.5-4.5" />
             <path d="m6.5 20-3.5-3.5 3.5-3.5" />
           </svg>
-          <span className="text-[11px] sm:text-xs font-medium text-[#202938] tracking-tight">
+          <span className="text-[11px] sm:text-xs font-medium text-[#202938] group-hover:text-[#6756D9] tracking-tight transition-colors">
             Convert
           </span>
-        </div>
+        </button>
       </div>
 
       {/* 4. TOP-RIGHT: SPLIT */}
-      <div className="absolute right-[3%] sm:right-[6%] top-[10%] sm:top-[9%] z-20 animate-float-4 pointer-events-none">
-        <div className="w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] flex flex-col items-center justify-center gap-1.5 transition-transform">
+      <div className="absolute right-[3%] sm:right-[6%] top-[10%] sm:top-[9%] z-20 animate-float-4">
+        <button
+          type="button"
+          onClick={() => onSelectTool?.('split-pdf')}
+          className="group w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] hover:border-[#6756D9]/45 shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(103,86,217,0.16)] hover:-translate-y-0.5 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+        >
           {/* Split Icon */}
           <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8]"
+            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8] group-hover:text-[#6756D9] group-hover:scale-110 transition-all duration-200"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -172,18 +188,22 @@ export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrati
             <path d="m8.5 8.5 7 9" />
             <path d="m15.5 8.5-7 9" />
           </svg>
-          <span className="text-[11px] sm:text-xs font-medium text-[#202938] tracking-tight">
+          <span className="text-[11px] sm:text-xs font-medium text-[#202938] group-hover:text-[#6756D9] tracking-tight transition-colors">
             Split
           </span>
-        </div>
+        </button>
       </div>
 
       {/* 5. MIDDLE-RIGHT: EDIT */}
-      <div className="absolute right-[0%] sm:right-[2%] top-[43%] sm:top-[42%] z-20 animate-float-5 pointer-events-none">
-        <div className="w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] flex flex-col items-center justify-center gap-1.5 transition-transform">
+      <div className="absolute right-[0%] sm:right-[2%] top-[43%] sm:top-[42%] z-20 animate-float-5">
+        <button
+          type="button"
+          onClick={() => onSelectTool?.('edit-pdf')}
+          className="group w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] hover:border-[#6756D9]/45 shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(103,86,217,0.16)] hover:-translate-y-0.5 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+        >
           {/* Edit Icon */}
           <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8]"
+            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8] group-hover:text-[#6756D9] group-hover:scale-110 transition-all duration-200"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -194,18 +214,22 @@ export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrati
             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
             <path d="m15 5 4 4" />
           </svg>
-          <span className="text-[11px] sm:text-xs font-medium text-[#202938] tracking-tight">
+          <span className="text-[11px] sm:text-xs font-medium text-[#202938] group-hover:text-[#6756D9] tracking-tight transition-colors">
             Edit
           </span>
-        </div>
+        </button>
       </div>
 
       {/* 6. BOTTOM-RIGHT: PROTECT */}
-      <div className="absolute right-[3%] sm:right-[6%] top-[74%] sm:top-[74%] z-20 animate-float-6 pointer-events-none">
-        <div className="w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] flex flex-col items-center justify-center gap-1.5 transition-transform">
+      <div className="absolute right-[3%] sm:right-[6%] top-[74%] sm:top-[74%] z-20 animate-float-6">
+        <button
+          type="button"
+          onClick={() => onSelectTool?.('protect-pdf')}
+          className="group w-20 h-19 sm:w-24 sm:h-22 rounded-2xl bg-white border border-[#DFE2DF] hover:border-[#6756D9]/45 shadow-[0_10px_25px_-5px_rgba(32,41,56,0.08),0_2px_6px_-1px_rgba(32,41,56,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(103,86,217,0.16)] hover:-translate-y-0.5 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+        >
           {/* Protect Icon */}
           <svg
-            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8]"
+            className="w-5 h-5 sm:w-6 sm:h-6 text-[#3867C8] group-hover:text-[#6756D9] group-hover:scale-110 transition-all duration-200"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -217,10 +241,10 @@ export function HeroIllustration({ onSelectTool: _onSelectTool }: HeroIllustrati
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             <circle cx="12" cy="16.5" r="1.2" fill="currentColor" />
           </svg>
-          <span className="text-[11px] sm:text-xs font-medium text-[#202938] tracking-tight">
+          <span className="text-[11px] sm:text-xs font-medium text-[#202938] group-hover:text-[#6756D9] tracking-tight transition-colors">
             Protect
           </span>
-        </div>
+        </button>
       </div>
     </div>
   );
