@@ -13,7 +13,7 @@ import {
   Copy,
   Check
 } from 'lucide-react';
-import { compressPdfDocument, formatBytes, triggerDownload, getPdfPageCount } from '../../lib/pdfUtils';
+import { compressPdfDocument, type CompressResult, formatBytes, triggerDownload, getPdfPageCount } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
 
@@ -37,13 +37,7 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
 
-  const [result, setResult] = useState<{
-    outputBuffer: Uint8Array;
-    originalSize: number;
-    outputSize: number;
-    percentageReduced: number;
-    message: string;
-  } | null>(null);
+  const [result, setResult] = useState<CompressResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleFilesSelected = async (files: File[]) => {
@@ -91,6 +85,11 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
     if (!result || !file) return;
     const baseName = file.name.replace(/\.[^/.]+$/, '');
     triggerDownload(result.outputBuffer, `${baseName}-compressed.pdf`);
+  };
+
+  const handleKeepOriginal = () => {
+    if (!arrayBuffer || !file) return;
+    triggerDownload(arrayBuffer, file.name);
   };
 
   const handleReset = () => {
@@ -168,58 +167,114 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
       ) : result ? (
         /* Completed Result Card */
         <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 shadow-sm text-center">
-            <div className="w-11 h-11 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
-              <CheckCircle className="w-6 h-6" strokeWidth={2} />
-            </div>
-            <h2 className="text-[20px] font-semibold text-[#202938] tracking-tight">
-              PDF Compressed Successfully
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#667085] max-w-lg mx-auto">
-              {result.message}
-            </p>
-
-            {/* Size Comparison Card */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-lg mx-auto my-5 p-4 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Original Size</span>
-                <span className="text-sm font-mono font-medium text-[#667085] tabular-nums">{formatBytes(result.originalSize)}</span>
+          {!result.alreadyOptimized ? (
+            /* Genuine Reduction Achieved */
+            <div className="bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 shadow-sm text-center">
+              <div className="w-11 h-11 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
+                <CheckCircle className="w-6 h-6" strokeWidth={2} />
               </div>
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Compressed</span>
-                <span className="text-sm font-mono font-semibold text-[#202938] tabular-nums">{formatBytes(result.outputSize)}</span>
+              <h2 className="text-[20px] font-semibold text-[#202938] tracking-tight">
+                PDF Compressed Successfully
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-[#667085] max-w-lg mx-auto">
+                {result.message}
+              </p>
+
+              {/* Size Comparison Card */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto my-5 p-4 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Original Size</span>
+                  <span className="text-sm font-mono font-medium text-[#667085] tabular-nums">{formatBytes(result.originalSize)}</span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Compressed Size</span>
+                  <span className="text-sm font-mono font-semibold text-[#202938] tabular-nums">{formatBytes(result.outputSize)}</span>
+                </div>
+                <div className="pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Space Saved</span>
+                  <span className="text-sm font-mono font-semibold text-[#16845B] tabular-nums">{formatBytes(result.bytesSaved)}</span>
+                </div>
+                <div className="pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Saved (%)</span>
+                  <span className="text-sm font-mono font-semibold text-[#16845B] tabular-nums">-{result.percentageReduced}%</span>
+                </div>
               </div>
-              <div className="col-span-2 sm:col-span-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Saved</span>
-                <span className="text-sm font-mono font-semibold text-[#16845B] tabular-nums">-{result.percentageReduced}%</span>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
+                <button
+                  onClick={handleDownload}
+                  className="w-full sm:w-auto h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+                >
+                  <Download className="w-4 h-4" strokeWidth={1.75} />
+                  <span>Download Compressed PDF</span>
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] font-medium text-sm rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#667085]" strokeWidth={1.75} />
+                  <span>Compress Another</span>
+                </button>
               </div>
             </div>
+          ) : (
+            /* Honest Screen When PDF Is Already Optimized */
+            <div className="bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 shadow-sm text-center">
+              <div className="w-11 h-11 mx-auto rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#D68A22] mb-3.5">
+                <AlertCircle className="w-6 h-6" strokeWidth={2} />
+              </div>
+              <h2 className="text-[20px] font-semibold text-[#202938] tracking-tight">
+                PDF Is Already Optimized
+              </h2>
+              <p className="mt-1.5 text-xs sm:text-sm text-[#667085] max-w-lg mx-auto">
+                This PDF is already optimized. Further compression could not reduce its size.
+              </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-              <button
-                onClick={handleDownload}
-                className="w-full sm:w-auto h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
-              >
-                <Download className="w-4 h-4" strokeWidth={1.75} />
-                <span>Download Compressed PDF</span>
-              </button>
-              <button
-                onClick={handleReset}
-                className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] font-medium text-sm rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#667085]" strokeWidth={1.75} />
-                <span>Compress Another</span>
-              </button>
+              {/* Size Comparison Card */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto my-5 p-4 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Original Size</span>
+                  <span className="text-sm font-mono font-semibold text-[#202938] tabular-nums">{formatBytes(result.originalSize)}</span>
+                </div>
+                <div className="pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Resulting Size</span>
+                  <span className="text-sm font-mono font-medium text-[#667085] tabular-nums">{formatBytes(result.outputSize)}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
+                <button
+                  onClick={handleKeepOriginal}
+                  className="w-full sm:w-auto h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+                >
+                  <Download className="w-4 h-4" strokeWidth={1.75} />
+                  <span>Keep Original ({formatBytes(result.originalSize)})</span>
+                </button>
+                <button
+                  onClick={handleDownload}
+                  className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] font-medium text-sm rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs"
+                >
+                  <Download className="w-4 h-4 text-[#667085]" strokeWidth={1.75} />
+                  <span>Download Optimized Result ({formatBytes(result.outputSize)})</span>
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] font-medium text-sm rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#667085]" strokeWidth={1.75} />
+                  <span>Compress Another</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Compressed Document Live Preview */}
+          {/* Document Live Preview */}
           <div className="mt-6">
             <h3 className="text-sm font-semibold text-[#202938] mb-2.5 flex items-center gap-2">
               <Eye className="w-4 h-4 text-[#3867C8]" strokeWidth={2} />
-              <span>Preview Compressed Document</span>
+              <span>Preview Resulting Document</span>
             </h3>
-            <PdfViewer data={result.outputBuffer} title={`${file.name} (Compressed)`} />
+            <PdfViewer data={result.outputBuffer} title={`${file.name} (Processed)`} />
           </div>
         </div>
       ) : (
@@ -291,7 +346,7 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                   </span>
                 </div>
                 <p className="text-xs text-[#667085] font-normal leading-relaxed">
-                  Cleans redundant indirect structures without re-sampling embedded graphics.
+                  Prioritizes visual fidelity with gentle image optimization and stream cleanup.
                 </p>
               </div>
 
@@ -307,15 +362,15 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="font-semibold text-xs sm:text-sm text-[#202938]">Recommended</span>
                   <span className="text-[10px] font-mono uppercase text-[#16845B] font-semibold bg-emerald-50 px-1.5 py-0.2 rounded">
-                    Standard
+                    Balanced
                   </span>
                 </div>
                 <p className="text-xs text-[#667085] font-normal leading-relaxed">
-                  FlateDecode object stream compression balancing file size and typography sharpness.
+                  Balanced compression and visual quality. Recompresses images, streams, and unused objects.
                 </p>
               </div>
 
-              {/* Preset 3: Extreme */}
+              {/* Preset 3: High Compression (Extreme) */}
               <div
                 onClick={() => setLevel('extreme')}
                 className={`p-4 rounded-xl border cursor-pointer transition-all duration-150 ${
@@ -325,13 +380,13 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-semibold text-xs sm:text-sm text-[#202938]">Extreme</span>
+                  <span className="font-semibold text-xs sm:text-sm text-[#202938]">High Compression</span>
                   <span className="text-[10px] font-mono uppercase text-[#D68A22] font-semibold bg-amber-50 px-1.5 py-0.2 rounded">
                     Max Reduction
                   </span>
                 </div>
                 <p className="text-xs text-[#667085] font-normal leading-relaxed">
-                  Aggressively purges font subsets, unused metadata dictionaries, and thumbnails.
+                  Stronger image downsampling and recompression for maximum file size reduction.
                 </p>
               </div>
             </div>

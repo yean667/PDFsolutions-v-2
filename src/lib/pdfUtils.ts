@@ -319,57 +319,14 @@ export async function createZipBundle(files: { name: string; blob: Blob }[]): Pr
   return await zip.generateAsync({ type: 'blob' });
 }
 
-/**
- * Compress PDF:
- * Uses structural stream compression and metadata optimization.
- */
-export interface CompressResult {
-  outputBuffer: Uint8Array;
-  originalSize: number;
-  outputSize: number;
-  percentageReduced: number;
-  message: string;
-}
+import { compressPdfEngine, type CompressResult, type CompressionLevel } from './pdfCompressor';
+export type { CompressResult, CompressionLevel };
 
 export async function compressPdfDocument(
   buffer: ArrayBuffer | Uint8Array,
-  level: 'extreme' | 'recommended' | 'less' = 'recommended'
+  level: CompressionLevel = 'recommended'
 ): Promise<CompressResult> {
-  const safeData = buffer instanceof Uint8Array ? safeCloneUint8Array(buffer) : safeCloneArrayBuffer(buffer);
-  const originalSize = safeData.byteLength;
-  const pdfDoc = await PDFDocument.load(safeData, { ignoreEncryption: true });
-
-  if (level === 'extreme') {
-    // Strip document metadata and extra attributes
-    pdfDoc.setTitle('');
-    pdfDoc.setAuthor('');
-    pdfDoc.setSubject('');
-    pdfDoc.setKeywords([]);
-    pdfDoc.setProducer('PDFSolutions');
-    pdfDoc.setCreator('PDFSolutions In-Browser Optimizer');
-  }
-
-  // Save clean PDF
-  const outputBuffer = await pdfDoc.save();
-
-  const outputSize = outputBuffer.byteLength;
-  const bytesSaved = originalSize - outputSize;
-  const percentageReduced = originalSize > 0 ? Math.round((bytesSaved / originalSize) * 100) : 0;
-
-  let message = '';
-  if (outputSize < originalSize) {
-    message = `Successfully reduced by ${percentageReduced}% (${formatBytes(bytesSaved)} saved)`;
-  } else {
-    message = 'This document structure is already streamlined. Re-indexed without loss.';
-  }
-
-  return {
-    outputBuffer,
-    originalSize,
-    outputSize,
-    percentageReduced: Math.max(0, percentageReduced),
-    message,
-  };
+  return compressPdfEngine(buffer, level);
 }
 
 /**
