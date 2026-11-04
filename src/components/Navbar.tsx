@@ -102,9 +102,11 @@ export function Navbar({
             className="flex items-center gap-2.5 cursor-pointer group select-none"
             aria-label="PDFSolutions Home"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#6756D9] flex items-center justify-center text-white shadow-xs transition-transform duration-150 group-hover:scale-105">
-              <FileText className="w-4.5 h-4.5" strokeWidth={2.2} />
-            </div>
+            <img 
+              src="/logo.png" 
+              alt="PDFSolutions Logo" 
+              className="w-8 h-8 rounded-lg object-contain transition-transform duration-150 group-hover:scale-105" 
+            />
             <span className="font-semibold text-base sm:text-lg tracking-tight text-[#242239]">
               PDF<span className="text-[#6756D9]">Solutions</span>
             </span>
