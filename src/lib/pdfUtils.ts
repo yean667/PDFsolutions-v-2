@@ -11,6 +11,7 @@ import {
   cleanupPdfDocument 
 } from './pdfjsConfig';
 import JSZip from 'jszip';
+import { safeDrawText, safeWidthOfText, sanitizeForWinAnsi } from './unicodePdf';
 
 /**
  * Format raw bytes into human-readable string (KB, MB, GB)

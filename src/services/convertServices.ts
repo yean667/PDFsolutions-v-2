@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import mammoth from 'mammoth';
 import JSZip from 'jszip';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { safeDrawText, safeWidthOfText, sanitizeForWinAnsi } from '../lib/unicodePdf';
 
 export interface ExtractedTextItem {
   str: string;
@@ -330,7 +331,9 @@ export async function convertPdfToPowerPoint(buffer: ArrayBuffer): Promise<Blob>
 }
 
 function escapeXml(unsafe: string): string {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
+  // Strip XML 1.0 illegal control characters (\x00-\x08, \x0B, \x0C, \x0E-\x1F)
+  const cleaned = unsafe.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+  return cleaned.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case '<': return '&lt;';
       case '>': return '&gt;';
@@ -381,17 +384,17 @@ export async function convertWordToPdf(buffer: ArrayBuffer | Uint8Array): Promis
     const fontSize = isHeading ? 14 : 10;
     const lineHeight = fontSize + 4;
 
-    // Word wrapping
+    // Word wrapping with Unicode-safe measurement and drawing
     const words = trimmed.split(' ');
     let currentLine = '';
 
     for (const word of words) {
       const testLine = currentLine ? `${currentLine} ${word}` : word;
-      const testWidth = activeFont.widthOfTextAtSize(testLine, fontSize);
+      const testWidth = safeWidthOfText(activeFont, testLine, fontSize);
 
       if (testWidth > maxLineWidth && currentLine) {
         if (y - lineHeight < margin) addNewPage();
-        currentPage.drawText(currentLine, {
+        safeDrawText(currentPage, currentLine, {
           x: margin,
           y,
           size: fontSize,
@@ -407,7 +410,7 @@ export async function convertWordToPdf(buffer: ArrayBuffer | Uint8Array): Promis
 
     if (currentLine) {
       if (y - lineHeight < margin) addNewPage();
-      currentPage.drawText(currentLine, {
+      safeDrawText(currentPage, currentLine, {
         x: margin,
         y,
         size: fontSize,
@@ -497,7 +500,7 @@ export async function convertExcelToPdf(
       const cellVal = row[colIdx] !== undefined ? String(row[colIdx]) : '';
       const cellText = cellVal.length > 20 ? cellVal.slice(0, 18) + '…' : cellVal;
 
-      currentPage.drawText(cellText, {
+      safeDrawText(currentPage, cellText, {
         x: margin + colIdx * colWidth + 4,
         y: y - 12,
         size: isHeader ? 9 : 8.5,
@@ -580,7 +583,7 @@ export async function convertPowerPointToPdf(buffer: ArrayBuffer | Uint8Array): 
     });
 
     // Draw Slide Title
-    page.drawText(title, {
+    safeDrawText(page, title, {
       x: margin + 40,
       y: pageHeight - margin - 60,
       size: 24,
@@ -591,7 +594,7 @@ export async function convertPowerPointToPdf(buffer: ArrayBuffer | Uint8Array): 
     // Draw bullets
     let y = pageHeight - margin - 120;
     bulletTexts.forEach((item) => {
-      page.drawText(`•  ${item}`, {
+      safeDrawText(page, `*  ${item}`, {
         x: margin + 40,
         y,
         size: 14,
@@ -602,7 +605,7 @@ export async function convertPowerPointToPdf(buffer: ArrayBuffer | Uint8Array): 
     });
 
     // Page indicator
-    page.drawText(`${i + 1}`, {
+    safeDrawText(page, `${i + 1}`, {
       x: pageWidth - margin - 50,
       y: margin + 30,
       size: 11,
@@ -677,11 +680,11 @@ export async function convertHtmlToPdf(
 
     for (const word of words) {
       const test = currentLine ? `${currentLine} ${word}` : word;
-      const w = activeFont.widthOfTextAtSize(test, item.size);
+      const w = safeWidthOfText(activeFont, test, item.size);
 
       if (w > maxLineWidth && currentLine) {
         if (y - lineHeight < margin) addNewPage();
-        currentPage.drawText(currentLine, {
+        safeDrawText(currentPage, currentLine, {
           x: margin,
           y,
           size: item.size,
@@ -697,7 +700,7 @@ export async function convertHtmlToPdf(
 
     if (currentLine) {
       if (y - lineHeight < margin) addNewPage();
-      currentPage.drawText(currentLine, {
+      safeDrawText(currentPage, currentLine, {
         x: margin,
         y,
         size: item.size,
