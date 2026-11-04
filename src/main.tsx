@@ -17,4 +17,15 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
+// Prevent unhandled promise rejection noise in proxied preview environments if a dev HMR WebSocket closes before handshake completes
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event?.reason;
+    const message = reason instanceof Error ? reason.message : String(reason ?? '');
+    if (message.includes('WebSocket closed without opened')) {
+      event.preventDefault();
+    }
+  });
+}
+
 createRoot(document.getElementById('root')!).render(<App />);

@@ -1,4 +1,5 @@
 import express from 'express';
+import http from 'http';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -158,10 +159,20 @@ async function startServer() {
     res.type('application/xml').send(xml);
   });
 
-  // Mount Vite middleware in development
+  const httpServer = http.createServer(app);
+
+  // Mount Vite middleware in development and bind HMR WebSocket upgrades to the same HTTP server
   if (process.env.NODE_ENV !== 'production') {
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: hmrDisabled
+          ? false
+          : {
+              server: httpServer,
+            },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -174,7 +185,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`PDFSolutions server running on port ${PORT}`);
   });
 }
