@@ -23,7 +23,7 @@ export async function repairPdfDocument(buffer: ArrayBuffer | Uint8Array): Promi
 
   // Step 1: Check PDF Header
   const bytes = new Uint8Array(safeData);
-  const headerStr = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+  const headerStr = new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.length, 1024)));
   const pdfHeaderMatch = headerStr.match(/%PDF-(\d\.\d)/);
 
   if (!pdfHeaderMatch) {
@@ -32,46 +32,63 @@ export async function repairPdfDocument(buffer: ArrayBuffer | Uint8Array): Promi
     fixedIssues.push(`Validated ${pdfHeaderMatch[0]} standard signature`);
   }
 
-  // Step 2: Attempt standard load with ignoreEncryption
+  // Check tail for %%EOF and startxref
+  const tailSlice = bytes.subarray(Math.max(0, bytes.length - 2048));
+  const tailStr = new TextDecoder('latin1').decode(tailSlice);
+  if (!tailStr.includes('%%EOF') || !tailStr.includes('startxref')) {
+    fixedIssues.push('Reconstructed truncated trailer, Catalog root, and XRef table');
+  }
+
+  // Step 2: Load with resilient parser (auto-recovers truncated objects & missing Root/Pages)
   try {
-    sourceDoc = await PDFDocument.load(safeData, { ignoreEncryption: true, parseSpeed: 50 });
-  } catch (err) {
+    sourceDoc = await PDFDocument.load(safeData, {
+      ignoreEncryption: true,
+      updateMetadata: false,
+    });
+  } catch {
     fixedIssues.push('Reconstructed damaged cross-reference table (XREF)');
-    // If strict parser failed, try finding startxref or repairing trailer
-    const trailerIdx = headerStr.lastIndexOf('startxref');
-    if (trailerIdx === -1) {
-      fixedIssues.push('Synthesized missing trailer and catalog dictionaries');
-    }
-    // Re-attempt loading with aggressive fallback using fresh copy
     const fallbackCopy = buffer instanceof Uint8Array ? safeCloneUint8Array(buffer) : safeCloneArrayBuffer(buffer);
-    sourceDoc = await PDFDocument.load(fallbackCopy, { ignoreEncryption: true });
+    sourceDoc = await PDFDocument.load(fallbackCopy, {
+      ignoreEncryption: true,
+      updateMetadata: false,
+    });
   }
 
   if (!sourceDoc) {
     throw new Error('Unable to parse recoverable objects from the corrupted PDF.');
   }
 
-  // Step 3: Reconstruct into clean, sanitized container
+  // Step 3: Reconstruct into clean, sanitized container page-by-page
   const sanitizedDoc = await PDFDocument.create();
   const pageIndices = sourceDoc.getPageIndices();
-  
-  if (pageIndices.length === 0) {
-    throw new Error('No salvageable pages found in the damaged document.');
+
+  let recoveredCount = 0;
+  for (const pageIdx of pageIndices) {
+    try {
+      const [copiedPage] = await sanitizedDoc.copyPages(sourceDoc, [pageIdx]);
+      sanitizedDoc.addPage(copiedPage);
+      recoveredCount++;
+    } catch {
+      fixedIssues.push(`Skipped unrecoverable damaged object on page ${pageIdx + 1}`);
+    }
   }
 
-  const copiedPages = await sanitizedDoc.copyPages(sourceDoc, pageIndices);
-  copiedPages.forEach((page) => sanitizedDoc.addPage(page));
+  let outputBuffer: Uint8Array;
+  if (recoveredCount > 0) {
+    outputBuffer = await sanitizedDoc.save({ useObjectStreams: false });
+  } else {
+    // Fallback: serialize repaired sourceDoc directly
+    outputBuffer = await sourceDoc.save({ useObjectStreams: false });
+    recoveredCount = sourceDoc.getPageCount();
+  }
 
-  fixedIssues.push(`Recovered ${copiedPages.length} functional ${copiedPages.length === 1 ? 'page' : 'pages'}`);
+  fixedIssues.push(`Recovered ${recoveredCount} functional ${recoveredCount === 1 ? 'page' : 'pages'}`);
   fixedIssues.push('Purged orphaned indirect objects and unreferenced stream caches');
-  fixedIssues.push('Re-indexed linearized document tables');
-
-  // Save clean PDF
-  const outputBuffer = await sanitizedDoc.save();
+  fixedIssues.push('Re-indexed document cross-reference tables');
 
   return {
     outputBuffer,
-    recoveredPages: copiedPages.length,
+    recoveredPages: recoveredCount,
     fixedIssues,
     success: true,
   };

@@ -15,6 +15,7 @@ import {
 import { watermarkPdfDocument, formatBytes, triggerDownload, getPdfPageCount, WatermarkOptions } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
+import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
@@ -81,7 +82,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const result = await watermarkPdfDocument(arrayBuffer, options);
       setOutputBuffer(result);
     } catch (err: unknown) {
@@ -151,9 +152,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
       </div>
 
       {error && (
-        <div className="mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-2.5 text-xs">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -165,37 +165,28 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
           sublabel="or drag and drop your document here"
           helperText="Custom text, diagonal angles, opacity sliders & color presets"
         />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Stamping watermark onto PDF..."
+          subMessage={`Applying "${options.text}" across ${options.targetPages === 'all' ? `all ${pageCount} pages` : options.targetPages}.`}
+        />
       ) : outputBuffer ? (
         /* Result Screen with Watermarked PDF Preview */
-        <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-8 text-center max-w-xl mx-auto shadow-sm">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
-              <CheckCircle2 className="w-6 h-6" strokeWidth={2} />
-            </div>
-            <h2 className="text-xl font-semibold text-[#202938]">
-              Watermark Stamped Successfully
-            </h2>
-            <p className="mt-1.5 text-xs text-[#667085]">
-              Watermark &ldquo;{options.text}&rdquo; applied across {options.targetPages === 'all' ? `all ${pageCount} pages` : options.targetPages} · <span className="tabular-nums font-mono">{formatBytes(outputBuffer.byteLength)}</span>
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-              <button
-                onClick={handleDownload}
-                className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Watermarked PDF</span>
-              </button>
-              <button
-                onClick={handleReset}
-                className="w-full sm:w-auto h-10 px-5 bg-white hover:bg-[#E8EDF5] text-[#202938] text-sm font-medium rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4 text-[#667085]" />
-                <span>Watermark Another PDF</span>
-              </button>
-            </div>
-          </div>
+        <div className="space-y-6 animate-fade-in">
+          <DownloadReadyState
+            fileName={`${file.name.replace(/\.[^/.]+$/, '')}-watermarked.pdf`}
+            fileSize={outputBuffer.byteLength}
+            originalSize={file.size}
+            onDownload={handleDownload}
+            onReset={handleReset}
+            downloadLabel="Download Watermarked PDF"
+            resetLabel="Watermark Another PDF"
+            successMessage={`Watermark "${options.text}" applied across ${options.targetPages === 'all' ? `all ${pageCount} pages` : options.targetPages}.`}
+            customDetails={[
+              { label: 'Watermark Text', value: options.text },
+              { label: 'Target Pages', value: options.targetPages === 'all' ? `All (${pageCount})` : options.targetPages },
+            ]}
+          />
 
           {/* Watermarked Document Live Preview */}
           <div className="mt-6">

@@ -35,20 +35,20 @@ export function WhyUsSection() {
   ];
 
   return (
-    <section className="py-14 sm:py-18 border-t border-[#DFE2DF] bg-[#F0F1ED]">
+    <section className="py-14 sm:py-18 border-t border-[#E5E1F0] bg-[#F5F3FF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Heading */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="flex items-center justify-center gap-2 text-xs font-medium text-[#667085] mb-2">
-            <span>Security & Architecture</span>
+          <div className="flex items-center justify-center gap-2 text-xs font-medium text-[#69677D] mb-2">
+            <span>Security &amp; Architecture</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#3867C8] font-semibold">Why PDFSolutions</span>
+            <span className="text-[#6756D9] font-semibold">Why PDFSolutions</span>
           </div>
-          <h2 className="text-[24px] sm:text-[28px] font-semibold text-[#202938] tracking-tight">
+          <h2 className="text-[24px] sm:text-[28px] font-semibold text-[#242239] tracking-tight">
             Designed for privacy, speed, and simplicity
           </h2>
-          <p className="mt-2 text-sm text-[#667085] font-normal leading-relaxed">
+          <p className="mt-2 text-sm text-[#69677D] font-normal leading-relaxed">
             Traditional PDF web tools make you upload sensitive files to remote servers. PDFSolutions executes entirely inside your browser sandbox.
           </p>
         </div>
@@ -60,15 +60,15 @@ export function WhyUsSection() {
             return (
               <div
                 key={index}
-                className="p-5 rounded-xl bg-white border border-[#DFE2DF] hover:border-[#3867C8]/40 hover:shadow-sm transition-all duration-150"
+                className="p-5 rounded-2xl bg-white border border-[#E5E1F0] hover:border-[#6756D9]/40 hover:shadow-xs transition-all duration-150"
               >
-                <div className="w-9 h-9 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/15 flex items-center justify-center mb-3.5 text-[#3867C8]">
-                  <Icon className="w-4.5 h-4.5 text-[#3867C8]" strokeWidth={2} />
+                <div className="w-9 h-9 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center mb-3.5 text-[#6756D9]">
+                  <Icon className="w-4.5 h-4.5 text-[#6756D9]" strokeWidth={2} />
                 </div>
-                <h3 className="text-[15px] font-semibold text-[#202938]">
+                <h3 className="text-[15px] font-semibold text-[#242239]">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-[13px] text-[#667085] font-normal leading-relaxed">
+                <p className="mt-1.5 text-[13px] text-[#69677D] font-normal leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -79,3 +79,4 @@ export function WhyUsSection() {
     </section>
   );
 }
+

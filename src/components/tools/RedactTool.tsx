@@ -85,7 +85,7 @@ export function RedactTool() {
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const out = await redactPdfDocument(buffer, redactions);
       setOutputBuffer(out);
       setIsProcessing(false);

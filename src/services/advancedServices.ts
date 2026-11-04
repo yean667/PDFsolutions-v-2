@@ -1,4 +1,3 @@
-import { createWorker } from 'tesseract.js';
 import { PDFDocument } from 'pdf-lib';
 import { 
   pdfjsLib, 
@@ -114,6 +113,7 @@ export async function performOcrOnPdf(
     pdf = await loadingTask.promise;
     const numPages = pdf.numPages;
 
+    const { createWorker } = await import('tesseract.js');
     worker = await createWorker(language);
 
     const results: { pageNumber: number; text: string }[] = [];

@@ -16,6 +16,7 @@ import {
 import { compressPdfDocument, type CompressResult, formatBytes, triggerDownload, getPdfPageCount } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
+import { PdfProcessingAnimation, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
@@ -71,6 +72,7 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
     setError(null);
 
     try {
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const compressResult = await compressPdfDocument(arrayBuffer, level);
       setResult(compressResult);
     } catch (err: unknown) {
@@ -150,9 +152,8 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
 
       {/* Error notification */}
       {error && (
-        <div className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-[#D64545] flex items-center gap-2.5 text-xs sm:text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -163,6 +164,11 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
           label="Choose PDF file"
           sublabel="or drag and drop your document here"
           helperText="Supported: .pdf · Up to 100MB"
+        />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Compressing PDF..."
+          subMessage="Optimizing embedded images and compressing PDF object streams locally in your browser."
         />
       ) : result ? (
         /* Completed Result Card */

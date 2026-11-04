@@ -20,13 +20,15 @@ import { rotatePdfDocument, formatBytes, triggerDownload } from '../../lib/pdfUt
 import { getSafePdfBytes, createPdfLoadingTask } from '../../lib/pdfjsConfig';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
+import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
 
 interface PageThumbnail {
   pageNum: number;
-  dataUrl: string;
+  dataUrl: string | null;
+  loading?: boolean;
 }
 
 interface RotateToolProps {
@@ -50,6 +52,14 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
   const [error, setError] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [showDocPreview, setShowDocPreview] = useState(false);
+
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleFilesSelected = async (files: File[]) => {
     const selectedFile = files[0];
@@ -78,27 +88,51 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       const count = pdfDoc.numPages;
       setPageCount(count);
 
-      // Render thumbnails
-      const thumbs: PageThumbnail[] = [];
+      // Initialize skeleton placeholders immediately so the grid is interactive right away
+      const initialPlaceholders: PageThumbnail[] = Array.from({ length: count }, (_, idx) => ({
+        pageNum: idx + 1,
+        dataUrl: null,
+        loading: true,
+      }));
+      setThumbnails(initialPlaceholders);
+      setIsRenderingThumbs(false);
+
+      // Render thumbnails progressively without blocking the UI
       for (let i = 1; i <= count; i++) {
-        const page = await pdfDoc.getPage(i);
-        const viewport = page.getViewport({ scale: 0.3 });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          await page.render({ canvasContext: ctx, viewport }).promise;
-          thumbs.push({
-            pageNum: i,
-            dataUrl: canvas.toDataURL('image/jpeg', 0.85)
-          });
+        if (!isMountedRef.current) break;
+        try {
+          const page = await pdfDoc.getPage(i);
+          const viewport = page.getViewport({ scale: 0.3 });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            if (isMountedRef.current) {
+              setThumbnails((prev) =>
+                prev.map((item) =>
+                  item.pageNum === i ? { ...item, dataUrl, loading: false } : item
+                )
+              );
+            }
+          }
+          if (i % 3 === 0) {
+            await new Promise<void>((r) => requestAnimationFrame(() => r()));
+          }
+        } catch {
+          if (isMountedRef.current) {
+            setThumbnails((prev) =>
+              prev.map((item) =>
+                item.pageNum === i ? { ...item, loading: false } : item
+              )
+            );
+          }
         }
       }
-      setThumbnails(thumbs);
-      setIsRenderingThumbs(false);
     } catch (err: unknown) {
       console.error(err);
       setError('Could not open PDF file. Ensure it is not encrypted or corrupted.');
@@ -172,7 +206,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 350));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const result = await rotatePdfDocument(arrayBuffer, rotations);
       setOutputBuffer(result);
     } catch (err: unknown) {
@@ -251,9 +285,8 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       </div>
 
       {error && (
-        <div className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-[#D64545] flex items-center gap-2.5 text-xs sm:text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -265,37 +298,28 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
           sublabel="or drag and drop your document here"
           helperText="Rotate individual sheets or all pages simultaneously"
         />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Rotating PDF pages..."
+          subMessage="Applying permanent page rotation transformations to your PDF document."
+        />
       ) : outputBuffer ? (
         /* Completed Screen */
-        <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 text-center shadow-sm">
-            <div className="w-11 h-11 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
-              <CheckCircle className="w-6 h-6" strokeWidth={2} />
-            </div>
-            <h2 className="text-[20px] font-semibold text-[#202938] tracking-tight">
-              PDF Rotated Successfully
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#667085]">
-              Document orientations saved · <span className="tabular-nums font-mono">{formatBytes(outputBuffer.byteLength)}</span>
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-              <button
-                onClick={handleDownload}
-                className="w-full sm:w-auto h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
-              >
-                <Download className="w-4 h-4" strokeWidth={1.75} />
-                <span>Download Rotated PDF</span>
-              </button>
-              <button
-                onClick={handleReset}
-                className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] text-sm font-medium rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#667085]" strokeWidth={1.75} />
-                <span>Rotate Another Document</span>
-              </button>
-            </div>
-          </div>
+        <div className="space-y-6 animate-fade-in">
+          <DownloadReadyState
+            fileName={`${file.name.replace(/\.[^/.]+$/, '')}-rotated.pdf`}
+            fileSize={outputBuffer.byteLength}
+            originalSize={file.size}
+            onDownload={handleDownload}
+            onReset={handleReset}
+            downloadLabel="Download Rotated PDF"
+            resetLabel="Rotate Another Document"
+            successMessage="Your PDF page orientations have been permanently updated."
+            customDetails={[
+              { label: 'Total Pages', value: pageCount },
+              { label: 'Rotated Pages', value: Object.values(rotations).filter((a) => a !== 0).length },
+            ]}
+          />
 
           {/* Rotated Document Live Preview */}
           <div className="mt-6">
@@ -449,9 +473,13 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                         <img
                           src={thumb.dataUrl}
                           alt={`Page ${pageNum}`}
-                          className="max-h-full max-w-full object-contain pointer-events-none transition-transform duration-200"
+                          className="max-h-full max-w-full object-contain pointer-events-none transition-transform duration-200 animate-fade-in"
                           style={{ transform: `rotate(${currentAngle}deg)` }}
                         />
+                      ) : thumb?.loading ? (
+                        <div className="w-full h-full animate-shimmer rounded flex items-center justify-center">
+                          <span className="text-[10px] font-mono text-[#69677D]">p. {pageNum}</span>
+                        </div>
                       ) : (
                         <span className="text-xs font-mono text-[#667085]">p. {pageNum}</span>
                       )}

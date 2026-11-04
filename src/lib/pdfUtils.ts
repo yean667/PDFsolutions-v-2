@@ -10,7 +10,6 @@ import {
   createPdfLoadingTask,
   cleanupPdfDocument 
 } from './pdfjsConfig';
-import JSZip from 'jszip';
 import { safeDrawText, safeWidthOfText, sanitizeForWinAnsi } from './unicodePdf';
 
 /**
@@ -312,6 +311,7 @@ export async function convertPdfToImages(
  * Bundle multiple blobs into a ZIP file
  */
 export async function createZipBundle(files: { name: string; blob: Blob }[]): Promise<Blob> {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   files.forEach((f) => {
     zip.file(f.name, f.blob);
@@ -474,7 +474,8 @@ export async function watermarkPdfDocument(
     if (options.targetPages === 'even' && pageNum % 2 !== 0) return;
 
     const { width, height } = page.getSize();
-    const textWidth = font.widthOfTextAtSize(options.text, options.fontSize);
+    const cleanText = sanitizeForWinAnsi(options.text, font);
+    const textWidth = safeWidthOfText(font, cleanText, options.fontSize);
     const textHeight = font.heightAtSize(options.fontSize);
 
     let x = width / 2 - textWidth / 2;
@@ -491,7 +492,7 @@ export async function watermarkPdfDocument(
       y = height / 2;
     }
 
-    page.drawText(options.text, {
+    safeDrawText(page, cleanText, {
       x,
       y,
       size: options.fontSize,
@@ -537,10 +538,11 @@ export async function addPageNumbersToPdf(
     let text = `${currentNumber}`;
     if (options.format === 'Page 1') text = `Page ${currentNumber}`;
     else if (options.format === 'Page 1 of N') text = `Page ${currentNumber} of ${totalCount}`;
-    else if (options.format === '- 1 -') text = `— ${currentNumber} —`;
+    else if (options.format === '- 1 -') text = `- ${currentNumber} -`;
 
     const { width, height } = page.getSize();
-    const textWidth = font.widthOfTextAtSize(text, options.fontSize);
+    const cleanText = sanitizeForWinAnsi(text, font);
+    const textWidth = safeWidthOfText(font, cleanText, options.fontSize);
     const textHeight = font.heightAtSize(options.fontSize);
 
     let x = width / 2 - textWidth / 2;
@@ -569,7 +571,7 @@ export async function addPageNumbersToPdf(
         break;
     }
 
-    page.drawText(text, {
+    safeDrawText(page, cleanText, {
       x,
       y,
       size: options.fontSize,
@@ -581,19 +583,160 @@ export async function addPageNumbersToPdf(
   return await pdfDoc.save();
 }
 
+async function getNodeCanvas() {
+  if (typeof window !== 'undefined' || typeof document !== 'undefined') {
+    return null;
+  }
+  try {
+    const dynamicImport = new Function('specifier', 'return import(specifier)');
+    const mod = await dynamicImport('node:module');
+    const req = mod.createRequire(process.cwd() + '/package.json');
+    return req('@napi-rs/canvas');
+  } catch {
+    return null;
+  }
+}
+
 /**
- * JPG to PDF: convert multiple images into a standardized PDF
+ * Decodes, rotates, and re-encodes any browser/Node supported image format (JPG, PNG, WebP, etc.)
+ * into a clean PNG or JPEG binary buffer suitable for pdf-lib embedding.
  */
+export async function prepareImageForPdf(
+  inputBuffer: ArrayBuffer | Uint8Array,
+  mimeType: string,
+  rotation = 0
+): Promise<{ buffer: Uint8Array; format: 'jpg' | 'png' }> {
+  const normRotation = ((rotation % 360) + 360) % 360;
+  const isWebP = mimeType.toLowerCase().includes('webp');
+  const isJpg = mimeType.toLowerCase().includes('jpeg') || mimeType.toLowerCase().includes('jpg');
+  const isPng = mimeType.toLowerCase().includes('png');
+
+  // If already standard JPG/PNG AND rotation is 0, use raw buffer directly for lossless speed
+  if (normRotation === 0 && (isJpg || isPng) && !isWebP) {
+    const rawBytes = inputBuffer instanceof Uint8Array ? inputBuffer : new Uint8Array(inputBuffer);
+    return {
+      buffer: rawBytes,
+      format: isPng ? 'png' : 'jpg',
+    };
+  }
+
+  // 1. Browser environment using HTMLImageElement and Canvas
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const rawBytes = inputBuffer instanceof Uint8Array ? inputBuffer : new Uint8Array(inputBuffer);
+    const cleanBytes = safeCloneUint8Array(rawBytes);
+    const blob = new Blob([cleanBytes.buffer as ArrayBuffer], { type: mimeType || 'image/jpeg' });
+    const objectUrl = URL.createObjectURL(blob);
+
+    try {
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to decode image file. The file may be corrupted or unsupported.'));
+        img.src = objectUrl;
+      });
+
+      const origWidth = img.naturalWidth || img.width;
+      const origHeight = img.naturalHeight || img.height;
+
+      if (!origWidth || !origHeight) {
+        throw new Error('Could not determine image dimensions.');
+      }
+
+      const swapDimensions = normRotation === 90 || normRotation === 270;
+      const canvasWidth = swapDimensions ? origHeight : origWidth;
+      const canvasHeight = swapDimensions ? origWidth : origHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Failed to acquire 2D canvas context.');
+
+      // Pre-fill clean white background
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      // Translate to canvas center and rotate
+      ctx.translate(canvasWidth / 2, canvasHeight / 2);
+      ctx.rotate((normRotation * Math.PI) / 180);
+      ctx.drawImage(img, -origWidth / 2, -origHeight / 2);
+
+      const exportFormat: 'jpg' | 'png' = isPng ? 'png' : 'jpg';
+      const mimeExport = exportFormat === 'png' ? 'image/png' : 'image/jpeg';
+
+      const dataUrl = canvas.toDataURL(mimeExport, 0.95);
+      const base64 = dataUrl.split(',')[1];
+      const binaryStr = atob(base64);
+      const outputBytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        outputBytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      return { buffer: outputBytes, format: exportFormat };
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  // 2. Node.js environment fallback (using @napi-rs/canvas)
+  try {
+    const napi = await getNodeCanvas();
+    if (napi && napi.loadImage && napi.createCanvas) {
+      const rawBytes = inputBuffer instanceof Uint8Array ? inputBuffer : new Uint8Array(inputBuffer);
+      const img = await napi.loadImage(Buffer.from(rawBytes));
+
+      const origWidth = img.width;
+      const origHeight = img.height;
+
+      const swapDimensions = normRotation === 90 || normRotation === 270;
+      const canvasWidth = swapDimensions ? origHeight : origWidth;
+      const canvasHeight = swapDimensions ? origWidth : origHeight;
+
+      const canvas = napi.createCanvas(canvasWidth, canvasHeight);
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      ctx.translate(canvasWidth / 2, canvasHeight / 2);
+      ctx.rotate((normRotation * Math.PI) / 180);
+      ctx.drawImage(img, -origWidth / 2, -origHeight / 2);
+
+      const exportFormat: 'jpg' | 'png' = isPng ? 'png' : 'jpg';
+      const outputBuffer = exportFormat === 'png'
+        ? canvas.toBuffer('image/png')
+        : canvas.toBuffer('image/jpeg');
+
+      return { buffer: new Uint8Array(outputBuffer), format: exportFormat };
+    }
+  } catch (e: any) {
+    throw new Error(e?.message || 'Failed to process image in Node environment.');
+  }
+
+  throw new Error('Image decoding engine is not available.');
+}
+
+export interface ImageInputItem {
+  buffer: ArrayBuffer | Uint8Array | ArrayBufferLike;
+  type: string;
+  name: string;
+  rotation?: number;
+}
+
 export interface ImageToPdfOptions {
   pageSize: 'fit' | 'a4-portrait' | 'a4-landscape' | 'letter-portrait' | 'letter-landscape';
   margin: 'none' | 'small' | 'normal';
 }
 
 export async function convertImagesToPdf(
-  images: { buffer: ArrayBuffer; type: string; name: string }[],
+  images: ImageInputItem[],
   options: ImageToPdfOptions,
   onProgress?: (current: number, total: number) => void
 ): Promise<Uint8Array> {
+  if (!images || images.length === 0) {
+    throw new Error('Please select at least one image file.');
+  }
+
   const pdfDoc = await PDFDocument.create();
 
   const marginValues = {
@@ -606,13 +749,19 @@ export async function convertImagesToPdf(
   for (let i = 0; i < images.length; i++) {
     if (onProgress) onProgress(i + 1, images.length);
     const imgData = images[i];
-    const safeImgBuffer = safeCloneArrayBuffer(imgData.buffer);
+
+    // Decode, rotate, and prepare image binary
+    const { buffer: processedBytes, format } = await prepareImageForPdf(
+      imgData.buffer as ArrayBuffer | Uint8Array,
+      imgData.type,
+      imgData.rotation || 0
+    );
 
     let embeddedImage;
-    if (imgData.type.includes('png')) {
-      embeddedImage = await pdfDoc.embedPng(safeImgBuffer);
+    if (format === 'png') {
+      embeddedImage = await pdfDoc.embedPng(processedBytes);
     } else {
-      embeddedImage = await pdfDoc.embedJpg(safeImgBuffer);
+      embeddedImage = await pdfDoc.embedJpg(processedBytes);
     }
 
     let pageWidth: number;

@@ -98,7 +98,7 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       if (targetFormat === 'word') {
         const blob = await convertPdfToWordDocx(buffer);
         setOutputBlob(blob);

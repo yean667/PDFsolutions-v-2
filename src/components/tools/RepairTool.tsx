@@ -41,12 +41,12 @@ export function RepairTool() {
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const rep = await repairPdfDocument(buffer);
       setResult(rep);
       setIsProcessing(false);
     } catch (err: any) {
-      console.error(err);
+      console.warn(err);
       setError(err?.message || 'Unable to salvage damaged PDF structures. File may be completely empty or non-PDF data.');
       setIsProcessing(false);
     }

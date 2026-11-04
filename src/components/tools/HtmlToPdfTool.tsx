@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Code, Download, RotateCcw, FileText, Eye, Upload } from 'lucide-react';
-import { convertHtmlToPdf } from '../../services/convertServices';
+import { convertHtmlToPdf } from '../../services/htmlToPdfService';
 import { triggerDownload } from '../../lib/pdfUtils';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
 import { DownloadCard } from '../workspace/DownloadCard';
@@ -53,7 +53,7 @@ export function HtmlToPdfTool() {
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const out = await convertHtmlToPdf(htmlContent, pageSize, orientation);
       setOutputBuffer(out);
       setIsProcessing(false);

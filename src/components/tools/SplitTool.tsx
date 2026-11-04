@@ -27,6 +27,7 @@ import {
 import { createPdfLoadingTask, cleanupPdfDocument } from '../../lib/pdfjsConfig';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
+import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
@@ -84,7 +85,7 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
       }));
       setThumbnails(initial);
 
-      // Render thumbnails progressively
+      // Render thumbnails progressively with main-thread yields
       for (let i = 1; i <= total; i++) {
         if (!isMountedRef.current) break;
         try {
@@ -105,6 +106,9 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                 )
               );
             }
+          }
+          if (i % 3 === 0) {
+            await new Promise<void>((r) => requestAnimationFrame(() => r()));
           }
         } catch (e) {
           console.warn(`Failed rendering thumbnail for page ${i}:`, e);
@@ -219,7 +223,7 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 300));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const baseName = file.name.replace(/\.[^/.]+$/, '');
 
       if (extractMode === 'single') {
@@ -310,9 +314,8 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
       </div>
 
       {error && (
-        <div className="mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-2.5 text-xs">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -324,41 +327,40 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
           sublabel="or drag and drop your document here"
           helperText="Select page ranges, pick visual thumbnails, or extract all to ZIP"
         />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Splitting PDF pages..."
+          subMessage={
+            extractMode === 'single'
+              ? `Extracting ${selectedPages.length} ${selectedPages.length === 1 ? 'page' : 'pages'} into a new PDF document...`
+              : `Extracting ${selectedPages.length} ${selectedPages.length === 1 ? 'page' : 'pages'} into separate PDFs and bundling ZIP...`
+          }
+        />
       ) : outputBuffer || zipBlob ? (
         /* Result Screen */
-        <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-8 text-center max-w-xl mx-auto shadow-sm">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
-              <CheckCircle2 className="w-6 h-6" strokeWidth={2} />
-            </div>
-            <h2 className="text-xl font-semibold text-[#202938]">
-              Pages Extracted Successfully
-            </h2>
-            <p className="mt-1.5 text-xs text-[#667085]">
-              {extractMode === 'single' ? (
-                <>Created single PDF with {selectedPages.length} {selectedPages.length === 1 ? 'page' : 'pages'} (Pages: {selectedPages.join(', ')}) · <span className="tabular-nums font-mono">{outputBuffer ? formatBytes(outputBuffer.byteLength) : ''}</span></>
-              ) : (
-                <>Packed {selectedPages.length} separate single-page PDF files into a ZIP archive · <span className="tabular-nums font-mono">{zipBlob ? formatBytes(zipBlob.size) : ''}</span></>
-              )}
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-              <button
-                onClick={handleDownload}
-                className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
-              >
-                {extractMode === 'single' ? <Download className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
-                <span>{extractMode === 'single' ? 'Download Extracted PDF' : 'Download ZIP Archive'}</span>
-              </button>
-              <button
-                onClick={handleReset}
-                className="w-full sm:w-auto h-10 px-5 bg-white hover:bg-[#E8EDF5] text-[#202938] text-sm font-medium rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4 text-[#667085]" />
-                <span>Split Another Document</span>
-              </button>
-            </div>
-          </div>
+        <div className="space-y-6 animate-fade-in">
+          <DownloadReadyState
+            fileName={
+              extractMode === 'single'
+                ? `${file.name.replace(/\.[^/.]+$/, '')}-extracted.pdf`
+                : `${file.name.replace(/\.[^/.]+$/, '')}-pages.zip`
+            }
+            fileSize={outputBuffer ? outputBuffer.byteLength : zipBlob ? zipBlob.size : 0}
+            originalSize={file.size}
+            onDownload={handleDownload}
+            onReset={handleReset}
+            downloadLabel={extractMode === 'single' ? 'Download Extracted PDF' : 'Download ZIP Archive'}
+            resetLabel="Split Another Document"
+            successMessage={
+              extractMode === 'single'
+                ? `Created single PDF with ${selectedPages.length} ${selectedPages.length === 1 ? 'page' : 'pages'} (Pages: ${selectedPages.join(', ')}).`
+                : `Packed ${selectedPages.length} separate single-page PDF files into a ZIP archive.`
+            }
+            customDetails={[
+              { label: 'Extracted Pages', value: selectedPages.length },
+              { label: 'Output Format', value: extractMode === 'single' ? 'Combined PDF' : 'ZIP Archive' },
+            ]}
+          />
 
           {/* Extracted Document Live Preview if single PDF */}
           {outputBuffer && (
@@ -547,15 +549,17 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                       </div>
 
                       {/* Thumbnail view */}
-                      <div className="w-full aspect-[1/1.25] rounded bg-[#E7E9E7] flex items-center justify-center overflow-hidden border border-[#DFE2DF] mb-1.5">
+                      <div className="w-full aspect-[1/1.25] rounded bg-[#E7E9E7] flex items-center justify-center overflow-hidden border border-[#DFE2DF] mb-1.5 relative">
                         {thumb?.dataUrl ? (
                           <img
                             src={thumb.dataUrl}
                             alt={`Page ${pageNum}`}
-                            className="w-full h-full object-contain"
+                            className="w-full h-full object-contain animate-fade-in"
                           />
                         ) : thumb?.loading ? (
-                          <div className="w-4 h-4 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin" />
+                          <div className="w-full h-full animate-shimmer flex items-center justify-center">
+                            <span className="text-[10px] font-mono text-[#69677D]">p.{pageNum}</span>
+                          </div>
                         ) : (
                           <Layers className="w-4 h-4 text-[#98A2B3]" />
                         )}

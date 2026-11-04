@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { convertPdfToImages, createZipBundle, formatBytes, triggerDownload, getPdfPageCount, ConvertedPage } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
+import { PdfProcessingAnimation, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
@@ -189,9 +190,8 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
       </div>
 
       {error && (
-        <div className="mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-2.5 text-xs">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -203,9 +203,19 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
           sublabel="or drag and drop your document here"
           helperText="High-DPI 2x clarity · Export single pages or entire book"
         />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Converting PDF pages to JPG..."
+          subMessage={
+            progress
+              ? `Rendering high-resolution image for page ${progress.current} of ${progress.total}`
+              : `Rendering ${selectedPages.length} ${selectedPages.length === 1 ? 'page' : 'pages'} at high DPI`
+          }
+          progressPercent={progress && progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : null}
+        />
       ) : convertedPages ? (
         /* Results View */
-        <div className="space-y-6">
+        <div className="space-y-6 animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-[#DFE2DF] shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] shrink-0">

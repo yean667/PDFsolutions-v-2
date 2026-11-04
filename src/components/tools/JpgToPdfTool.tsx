@@ -22,6 +22,7 @@ import {
 import { convertImagesToPdf, formatBytes, triggerDownload, ImageToPdfOptions } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
+import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
@@ -207,7 +208,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
         images.map((img) => ({
           buffer: img.buffer,
           type: img.file.type,
-          name: img.file.name
+          name: img.file.name,
+          rotation: img.rotation
         })),
         { pageSize: finalPageSize, margin },
         (current, total) => setProgress({ current, total })
@@ -285,9 +287,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
       </div>
 
       {error && (
-        <div className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-[#D64545] flex items-center gap-2.5 text-xs sm:text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -308,37 +309,32 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
           sublabel="or drag and drop JPG, PNG, or WebP files here"
           helperText="Combine multiple images into one organized PDF"
         />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Converting images to PDF..."
+          subMessage={
+            progress
+              ? `Embedding image ${progress.current} of ${progress.total} (${paperFormat.toUpperCase()} ${orientation})`
+              : `Embedding ${images.length} ${images.length === 1 ? 'image' : 'images'} into PDF`
+          }
+          progressPercent={progress && progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : null}
+        />
       ) : outputPdf ? (
         /* Completed Screen with PDF Live Preview */
-        <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 text-center shadow-sm">
-            <div className="w-11 h-11 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
-              <CheckCircle className="w-6 h-6" strokeWidth={2} />
-            </div>
-            <h2 className="text-[20px] font-semibold text-[#202938] tracking-tight">
-              PDF Created Successfully
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#667085]">
-              Combined {images.length} images into a single document · <span className="tabular-nums font-mono">{formatBytes(outputPdf.byteLength)}</span>
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-              <button
-                onClick={handleDownload}
-                className="w-full sm:w-auto h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
-              >
-                <Download className="w-4 h-4" strokeWidth={1.75} />
-                <span>Download Generated PDF</span>
-              </button>
-              <button
-                onClick={handleReset}
-                className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] text-sm font-medium rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#667085]" strokeWidth={1.75} />
-                <span>Convert More Images</span>
-              </button>
-            </div>
-          </div>
+        <div className="space-y-6 animate-fade-in">
+          <DownloadReadyState
+            fileName="PDFSolutions-images.pdf"
+            fileSize={outputPdf.byteLength}
+            onDownload={handleDownload}
+            onReset={handleReset}
+            downloadLabel="Download Generated PDF"
+            resetLabel="Convert More Images"
+            successMessage={`Combined ${images.length} ${images.length === 1 ? 'image' : 'images'} into a single PDF document.`}
+            customDetails={[
+              { label: 'Total Images', value: images.length },
+              { label: 'Page Layout', value: `${paperFormat.toUpperCase()} (${orientation})` },
+            ]}
+          />
 
           {/* Generated Document Live Preview */}
           <div className="mt-6">

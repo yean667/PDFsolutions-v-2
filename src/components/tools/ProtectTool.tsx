@@ -66,7 +66,7 @@ export function ProtectTool() {
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const out = await protectPdfDocument(buffer, password, {
         allowPrinting,
         allowCopying,

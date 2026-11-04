@@ -42,7 +42,7 @@ export function PdfToPdfaTool() {
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const res = await convertToPdfA(buffer, profile);
       setResult(res);
       setIsProcessing(false);

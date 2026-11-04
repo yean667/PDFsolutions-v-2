@@ -25,6 +25,7 @@ import { useUniversalWorkspace } from '../workspace/UniversalToolWorkspace';
 
 interface PageItem extends PageOrganizeItem {
   thumbnailUrl: string;
+  loading?: boolean;
 }
 
 export function OrganizeTool() {
@@ -50,6 +51,14 @@ export function OrganizeTool() {
     }
   }, [workspace?.uploadedFile, workspace?.uploadedBuffer]);
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const loadFile = async (selectedFile: File, buffer: ArrayBuffer) => {
     setFile(selectedFile);
     setFileBuffer(buffer);
@@ -64,31 +73,64 @@ export function OrganizeTool() {
       pdfDoc = await loadingTask.promise;
       const totalPages = pdfDoc.numPages;
 
-      const loadedPages: PageItem[] = [];
+      // Initialize page items immediately with shimmer placeholders so the grid appears right away
+      const initialPages: PageItem[] = Array.from({ length: totalPages }, (_, idx) => ({
+        id: `p-${idx + 1}-${Math.random().toString(36).substring(2, 7)}`,
+        originalPageNumber: idx + 1,
+        rotation: 0,
+        thumbnailUrl: '',
+        loading: true,
+      }));
+      setPages(initialPages);
+      setHistory([initialPages]);
+      setIsRendering(false);
+
       for (let i = 1; i <= totalPages; i++) {
-        const page = await pdfDoc.getPage(i);
-        const viewport = page.getViewport({ scale: 0.35 });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          await page.render({ canvasContext: ctx, viewport }).promise;
-          const thumb = canvas.toDataURL('image/jpeg', 0.85);
-          loadedPages.push({
-            id: `p-${i}-${Math.random().toString(36).substring(2, 7)}`,
-            originalPageNumber: i,
-            rotation: 0,
-            thumbnailUrl: thumb,
-          });
+        if (!isMountedRef.current) break;
+        try {
+          const page = await pdfDoc.getPage(i);
+          const viewport = page.getViewport({ scale: 0.35 });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const thumb = canvas.toDataURL('image/jpeg', 0.85);
+            if (isMountedRef.current) {
+              setPages((prev) =>
+                prev.map((p) =>
+                  p.originalPageNumber === i && p.loading
+                    ? { ...p, thumbnailUrl: thumb, loading: false }
+                    : p
+                )
+              );
+              setHistory((prevHist) =>
+                prevHist.map((snapshot) =>
+                  snapshot.map((p) =>
+                    p.originalPageNumber === i && p.loading
+                      ? { ...p, thumbnailUrl: thumb, loading: false }
+                      : p
+                  )
+                )
+              );
+            }
+          }
+          if (i % 3 === 0) {
+            await new Promise<void>((r) => requestAnimationFrame(() => r()));
+          }
+        } catch {
+          if (isMountedRef.current) {
+            setPages((prev) =>
+              prev.map((p) =>
+                p.originalPageNumber === i ? { ...p, loading: false } : p
+              )
+            );
+          }
         }
       }
-
-      setPages(loadedPages);
-      setHistory([loadedPages]);
-      setIsRendering(false);
     } catch (err: any) {
       console.error(err);
       setError(err?.message || 'Failed to read PDF pages.');
@@ -426,9 +468,13 @@ export function OrganizeTool() {
                       <img
                         src={page.thumbnailUrl}
                         alt={`Page ${index + 1}`}
-                        className="max-h-full max-w-full object-contain transition-transform duration-200 pointer-events-none"
+                        className="max-h-full max-w-full object-contain transition-transform duration-200 pointer-events-none animate-fade-in"
                         style={{ transform: `rotate(${page.rotation}deg)` }}
                       />
+                    ) : page.loading ? (
+                      <div className="w-full h-full animate-shimmer flex items-center justify-center">
+                        <span className="text-[10px] font-mono text-[#69677D]">Page {page.originalPageNumber}</span>
+                      </div>
                     ) : (
                       <span className="text-xs font-mono text-[#667085]">Page {page.originalPageNumber}</span>
                     )}

@@ -15,6 +15,7 @@ import {
 import { addPageNumbersToPdf, formatBytes, triggerDownload, getPdfPageCount, PageNumberOptions } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
+import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
@@ -76,7 +77,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
     const computedPos = `${verticalPos}-${horizontalPos}` as PageNumberOptions['position'];
 
     try {
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const result = await addPageNumbersToPdf(arrayBuffer, {
         position: computedPos,
         format,
@@ -153,9 +154,8 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
       </div>
 
       {error && (
-        <div className="mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-2.5 text-xs">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -167,37 +167,28 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
           sublabel="or drag and drop your document here"
           helperText="Header / Footer placements · Custom formats · Skip cover page"
         />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Adding page numbers to PDF..."
+          subMessage={`Inserting sequential page labels (${format}) across ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}.`}
+        />
       ) : outputBuffer ? (
         /* Result Screen with Numbered PDF Preview */
-        <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-8 text-center max-w-xl mx-auto shadow-sm">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
-              <CheckCircle2 className="w-6 h-6" strokeWidth={2} />
-            </div>
-            <h2 className="text-xl font-semibold text-[#202938]">
-              Page Numbers Added Successfully
-            </h2>
-            <p className="mt-1.5 text-xs text-[#667085]">
-              Inserted page numbers across your PDF document · <span className="tabular-nums font-mono">{formatBytes(outputBuffer.byteLength)}</span>
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-              <button
-                onClick={handleDownload}
-                className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Numbered PDF</span>
-              </button>
-              <button
-                onClick={handleReset}
-                className="w-full sm:w-auto h-10 px-5 bg-white hover:bg-[#E8EDF5] text-[#202938] text-sm font-medium rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4 text-[#667085]" />
-                <span>Number Another PDF</span>
-              </button>
-            </div>
-          </div>
+        <div className="space-y-6 animate-fade-in">
+          <DownloadReadyState
+            fileName={`${file.name.replace(/\.[^/.]+$/, '')}-numbered.pdf`}
+            fileSize={outputBuffer.byteLength}
+            originalSize={file.size}
+            onDownload={handleDownload}
+            onReset={handleReset}
+            downloadLabel="Download Numbered PDF"
+            resetLabel="Number Another PDF"
+            successMessage="Sequential page numbers have been embedded across your PDF document."
+            customDetails={[
+              { label: 'Format', value: format },
+              { label: 'Placement', value: `${verticalPos} ${horizontalPos}` },
+            ]}
+          />
 
           {/* Numbered Document Live Preview */}
           <div className="mt-6">

@@ -12,15 +12,11 @@ import { PDFTool, ToolCategory } from './types';
 import { Navbar } from './components/Navbar';
 import { HeroIllustration } from './components/HeroIllustration';
 import { ToolCard } from './components/ToolCard';
-import { AllToolsView } from './components/AllToolsView';
-import { NotFoundView } from './components/NotFoundView';
 import { WhyUsSection } from './components/WhyUsSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { FaqSection } from './components/FaqSection';
-import { SearchModal } from './components/SearchModal';
-import { ContactModal } from './components/ContactModal';
-import { LegalModal } from './components/LegalModal';
 import { Footer } from './components/Footer';
+import { LoadingSpinner } from './components/ui/LoadingAnimations';
 import { updateSeoTags, getCanonicalUrl } from './lib/seoConfig';
 
 // Universal Workspace Container
@@ -122,7 +118,12 @@ class ToolErrorBoundary extends Component<ToolErrorBoundaryProps, ToolErrorBound
   }
 }
 
-// Lazily load full views for superior Core Web Vitals (LCP, INP, CLS)
+// Lazily load full views & modals for superior Core Web Vitals (LCP, INP, CLS)
+const AllToolsView = lazyWithRetry(() => import('./components/AllToolsView').then((m) => ({ default: m.AllToolsView })));
+const NotFoundView = lazyWithRetry(() => import('./components/NotFoundView').then((m) => ({ default: m.NotFoundView })));
+const SearchModal = lazyWithRetry(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
+const ContactModal = lazyWithRetry(() => import('./components/ContactModal').then((m) => ({ default: m.ContactModal })));
+const LegalModal = lazyWithRetry(() => import('./components/LegalModal').then((m) => ({ default: m.LegalModal })));
 const BlogView = lazyWithRetry(() => import('./components/BlogView').then((m) => ({ default: m.BlogView })));
 const AboutView = lazyWithRetry(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
 const ContactView = lazyWithRetry(() => import('./components/ContactView').then((m) => ({ default: m.ContactView })));
@@ -187,10 +188,13 @@ function parseCurrentPath(path: string): string {
 
 function ToolLoadingFallback() {
   return (
-    <div className="min-h-[400px] flex items-center justify-center p-8">
-      <div className="flex items-center gap-2.5 px-4 py-2 bg-white border border-[#DFE2DF] rounded-xl text-xs font-medium text-[#667085] shadow-2xs">
-        <div className="w-4 h-4 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin" />
-        <span>Loading workspace...</span>
+    <div className="min-h-[420px] flex items-center justify-center p-8 animate-fade-in">
+      <div className="bg-white border border-[#E5E1F0] rounded-2xl px-8 py-7 shadow-2xs">
+        <LoadingSpinner
+          size="md"
+          label="Loading workspace..."
+          sublabel="Preparing local client-side tool environment"
+        />
       </div>
     </div>
   );
@@ -442,7 +446,7 @@ export default function App() {
   const currentToolData = TOOLS.find((t) => t.slug === activeToolSlug);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F0F1ED] text-[#202938] selection:bg-[#EDF3FF] selection:text-[#3867C8]">
+    <div className="min-h-screen flex flex-col bg-[#F5F3FF] text-[#242239] selection:bg-[#EAE5FF] selection:text-[#6756D9]">
       
       {/* Top Navigation Bar */}
       <Navbar
@@ -463,27 +467,27 @@ export default function App() {
                   
                   {/* Hero Left: Copy & CTAs */}
                   <div className="lg:col-span-7 space-y-5">
-                    <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
-                      <span className="text-[#3867C8] font-semibold">PDFSolutions</span>
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#69677D]">
+                      <span className="text-[#6756D9] font-semibold">PDFSolutions</span>
                       <span aria-hidden="true">·</span>
                       <span>29 Client-Side PDF Utilities</span>
                       <span aria-hidden="true">·</span>
                       <span>100% Private</span>
                     </div>
 
-                    <h1 className="text-3xl sm:text-4xl lg:text-[50px] font-semibold tracking-tight leading-[1.12] text-[#202938]">
+                    <h1 className="text-3xl sm:text-4xl lg:text-[50px] font-semibold tracking-tight leading-[1.12] text-[#242239]">
                       Every PDF problem.<br />
-                      One <span className="text-[#3867C8]">simple solution.</span>
+                      One <span className="text-[#6756D9]">simple solution.</span>
                     </h1>
 
-                    <p className="text-[15px] sm:text-base text-[#667085] max-w-xl font-normal leading-relaxed">
+                    <p className="text-[15px] sm:text-base text-[#69677D] max-w-xl font-normal leading-relaxed">
                       A complete set of 29 PDF tools to convert, edit, compress, merge, sign, and manage your documents — private, fast, and running entirely inside your browser.
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] text-[#202938] font-normal">
+                    <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] text-[#242239] font-normal">
                       <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-md bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8]">
-                          <Zap className="w-3 h-3 text-[#3867C8]" strokeWidth={2} />
+                        <div className="w-5 h-5 rounded-md bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9]">
+                          <Zap className="w-3 h-3 text-[#6756D9]" strokeWidth={2} />
                         </div>
                         <span>Fast &amp; Local</span>
                       </div>
@@ -494,8 +498,8 @@ export default function App() {
                         <span>Private &amp; In-Browser</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-md bg-white border border-[#DFE2DF] flex items-center justify-center text-[#667085]">
-                          <Layers className="w-3 h-3 text-[#667085]" strokeWidth={2} />
+                        <div className="w-5 h-5 rounded-md bg-white border border-[#E5E1F0] flex items-center justify-center text-[#69677D]">
+                          <Layers className="w-3 h-3 text-[#69677D]" strokeWidth={2} />
                         </div>
                         <span>No Account Required</span>
                       </div>
@@ -505,7 +509,7 @@ export default function App() {
                       <a
                         href="/tools"
                         onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
-                        className="h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center gap-2 transition-colors duration-150 shadow-xs cursor-pointer inline-flex"
+                        className="h-11 px-6 bg-[#6756D9] hover:bg-[#5544C5] text-white font-medium text-sm rounded-xl flex items-center gap-2 transition-colors duration-150 shadow-xs cursor-pointer inline-flex"
                       >
                         <span>Explore All 29 Tools</span>
                         <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
@@ -513,7 +517,7 @@ export default function App() {
 
                       <button
                         onClick={scrollToPopular}
-                        className="h-10 px-5 bg-white hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/40 text-[#202938] font-medium text-sm rounded-lg transition-colors duration-150 shadow-2xs cursor-pointer"
+                        className="h-11 px-6 bg-white hover:bg-[#EFEDFA] border border-[#E5E1F0] hover:border-[#6756D9]/40 text-[#242239] font-medium text-sm rounded-xl transition-colors duration-150 shadow-2xs cursor-pointer"
                       >
                         Popular Tools
                       </button>
@@ -530,14 +534,14 @@ export default function App() {
             </section>
 
             {/* POPULAR TOOLS SECTION */}
-            <section id="popular-tools-section" className="py-12 sm:py-16 bg-[#F0F1ED] border-y border-[#DFE2DF]">
+            <section id="popular-tools-section" className="py-12 sm:py-16 bg-[#EFEDFA] border-y border-[#E5E1F0]">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
                 {/* Recently Used Bar */}
                 {recentSlugs.length > 0 && (
-                  <div className="mb-6 p-2.5 sm:p-3 bg-white border border-[#DFE2DF] rounded-lg flex items-center justify-between gap-3 shadow-2xs">
-                    <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
-                      <Clock className="w-3.5 h-3.5 text-[#3867C8]" strokeWidth={2} />
+                  <div className="mb-6 p-2.5 sm:p-3 bg-white border border-[#E5E1F0] rounded-xl flex items-center justify-between gap-3 shadow-2xs">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#69677D]">
+                      <Clock className="w-3.5 h-3.5 text-[#6756D9]" strokeWidth={2} />
                       <span>Recently Used:</span>
                     </div>
                     <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
@@ -552,7 +556,7 @@ export default function App() {
                               e.preventDefault();
                               handleSelectTool(slug);
                             }}
-                            className="px-2.5 py-1 bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/50 text-xs font-medium text-[#202938] hover:text-[#3867C8] rounded-md transition-colors duration-150 whitespace-nowrap shadow-2xs block"
+                            className="px-2.5 py-1 bg-[#F5F3FF] hover:bg-[#EAE5FF] border border-[#E5E1F0] hover:border-[#6756D9]/50 text-xs font-medium text-[#242239] hover:text-[#6756D9] rounded-lg transition-colors duration-150 whitespace-nowrap shadow-2xs block"
                           >
                             {tool.name}
                           </a>
@@ -565,10 +569,10 @@ export default function App() {
                 {/* Section Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
                   <div>
-                    <h2 className="text-[23px] sm:text-2xl font-semibold text-[#202938] tracking-tight">
+                    <h2 className="text-[23px] sm:text-2xl font-semibold text-[#242239] tracking-tight">
                       Popular PDF Tools
                     </h2>
-                    <p className="mt-1 text-sm text-[#667085] font-normal">
+                    <p className="mt-1 text-sm text-[#69677D] font-normal">
                       The most frequently used document utilities, ready in your browser.
                     </p>
                   </div>
@@ -576,7 +580,7 @@ export default function App() {
                   <a
                     href="/tools"
                     onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-[#3867C8] hover:text-[#2E57AD] hover:underline self-start sm:self-auto cursor-pointer"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-[#6756D9] hover:text-[#5544C5] hover:underline self-start sm:self-auto cursor-pointer"
                   >
                     <span>View all 29 tools</span>
                     <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -606,23 +610,25 @@ export default function App() {
 
         {/* ALL TOOLS & CATEGORY DIRECTORY */}
         {(currentView === 'tools' || currentView.startsWith('tools-')) && (
-          <AllToolsView
-            initialCategory={
-              currentView === 'tools-organize' ? 'organize' :
-              currentView === 'tools-compress' ? 'optimize' :
-              currentView === 'tools-convert' ? 'convert' :
-              currentView === 'tools-edit' ? 'edit' : 'all'
-            }
-            onSelectTool={handleSelectTool}
-            onNavigateHome={() => setCurrentView('home')}
-            onNavigateCategory={(cat: ToolCategory | 'all') => {
-              if (cat === 'all') setCurrentView('tools');
-              else if (cat === 'organize') setCurrentView('tools-organize');
-              else if (cat === 'optimize') setCurrentView('tools-compress');
-              else if (cat === 'convert') setCurrentView('tools-convert');
-              else if (cat === 'edit') setCurrentView('tools-edit');
-            }}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <AllToolsView
+              initialCategory={
+                currentView === 'tools-organize' ? 'organize' :
+                currentView === 'tools-compress' ? 'optimize' :
+                currentView === 'tools-convert' ? 'convert' :
+                currentView === 'tools-edit' ? 'edit' : 'all'
+              }
+              onSelectTool={handleSelectTool}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateCategory={(cat: ToolCategory | 'all') => {
+                if (cat === 'all') setCurrentView('tools');
+                else if (cat === 'organize') setCurrentView('tools-organize');
+                else if (cat === 'optimize') setCurrentView('tools-compress');
+                else if (cat === 'convert') setCurrentView('tools-convert');
+                else if (cat === 'edit') setCurrentView('tools-edit');
+              }}
+            />
+          </Suspense>
         )}
 
         {/* BLOG VIEW (Articles & Listing) */}
@@ -682,11 +688,13 @@ export default function App() {
 
         {/* 404 NOT FOUND VIEW */}
         {currentView === 'not-found' && (
-          <NotFoundView
-            onNavigateHome={() => setCurrentView('home')}
-            onNavigateTools={() => setCurrentView('tools')}
-            onSelectTool={handleSelectTool}
-          />
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <NotFoundView
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
+          </Suspense>
         )}
 
         {/* ========================================== */}
@@ -1094,22 +1102,34 @@ export default function App() {
         onOpenTerms={() => setCurrentView('terms')}
       />
 
-      {/* Modals & Overlays */}
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onSelectTool={handleSelectTool}
-      />
+      {/* Modals & Overlays (Lazy-loaded on demand) */}
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            onSelectTool={handleSelectTool}
+          />
+        </Suspense>
+      )}
 
-      <ContactModal
-        isOpen={isContactOpen}
-        onClose={() => setIsContactOpen(false)}
-      />
+      {isContactOpen && (
+        <Suspense fallback={null}>
+          <ContactModal
+            isOpen={isContactOpen}
+            onClose={() => setIsContactOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <LegalModal
-        type={legalModalType}
-        onClose={() => setLegalModalType(null)}
-      />
+      {legalModalType && (
+        <Suspense fallback={null}>
+          <LegalModal
+            type={legalModalType}
+            onClose={() => setLegalModalType(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

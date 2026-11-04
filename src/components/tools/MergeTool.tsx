@@ -21,6 +21,7 @@ import {
 import { mergePdfDocuments, formatBytes, triggerDownload, getPdfPageCount } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
+import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
@@ -281,9 +282,8 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
       </div>
 
       {error && (
-        <div className="mb-6 p-3.5 rounded-lg bg-red-50 border border-red-200 text-[#D64545] flex items-center gap-2.5 text-xs sm:text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mb-6">
+          <ErrorStateAnimation message={error} onDismiss={() => setError(null)} />
         </div>
       )}
 
@@ -303,37 +303,33 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
           sublabel="or drag and drop multiple documents here"
           helperText="Select 2 or more PDF files to combine"
         />
+      ) : isProcessing ? (
+        <PdfProcessingAnimation
+          statusMessage="Merging PDF files..."
+          subMessage={
+            progress
+              ? `Combining document ${progress.current} of ${progress.total} (${totalPages} total pages)`
+              : `Combining ${items.length} documents (${totalPages} total pages)`
+          }
+          progressPercent={progress && progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : null}
+        />
       ) : mergedBuffer ? (
         /* Completed Result Card */
-        <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 shadow-sm text-center">
-            <div className="w-11 h-11 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] mb-3.5">
-              <CheckCircle className="w-6 h-6" strokeWidth={2} />
-            </div>
-            <h2 className="text-[20px] font-semibold text-[#202938] tracking-tight">
-              PDFs Merged Successfully
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#667085]">
-              Combined {items.length} files into one unified document ({totalPages} total pages · {formatBytes(mergedBuffer.byteLength)}).
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
-              <button
-                onClick={handleDownload}
-                className="w-full sm:w-auto h-10 px-5 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
-              >
-                <Download className="w-4 h-4" strokeWidth={1.75} />
-                <span>Download Merged PDF</span>
-              </button>
-              <button
-                onClick={handleReset}
-                className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] font-medium text-sm rounded-lg border border-[#DFE2DF] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#667085]" strokeWidth={1.75} />
-                <span>Merge More Files</span>
-              </button>
-            </div>
-          </div>
+        <div className="space-y-6 animate-fade-in">
+          <DownloadReadyState
+            fileName={`${items[0]?.file.name.replace(/\.[^/.]+$/, '') || 'document'}-merged.pdf`}
+            fileSize={mergedBuffer.byteLength}
+            originalSize={totalSize}
+            onDownload={handleDownload}
+            onReset={handleReset}
+            downloadLabel="Download Merged PDF"
+            resetLabel="Merge More Files"
+            successMessage={`Combined ${items.length} files into one unified document (${totalPages} total pages).`}
+            customDetails={[
+              { label: 'Merged Files', value: items.length },
+              { label: 'Total Pages', value: totalPages },
+            ]}
+          />
 
           {/* Merged Document Live Preview */}
           <div className="mt-6">

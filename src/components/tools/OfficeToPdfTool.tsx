@@ -61,7 +61,7 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
     setError(null);
 
     try {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
       let out: Uint8Array;
       if (sourceType === 'word') {
         out = await convertWordToPdf(buffer);
