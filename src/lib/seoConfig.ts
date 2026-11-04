@@ -63,7 +63,7 @@ export function updateSeoTags(options: SeoMetadataOptions): void {
     description,
     path,
     ogType = 'website',
-    image = '/assets/aistudio/077e5aa1-1390-43f1-8f97-7c1120d8e070_b31f2f5c.png',
+    image = '/logo.png',
     articlePublishedTime,
     articleModifiedTime,
     articleAuthor,
