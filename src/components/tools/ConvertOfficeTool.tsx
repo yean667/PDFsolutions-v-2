@@ -8,7 +8,7 @@ import {
   RotateCcw, 
   Check, 
   Copy,
-  Sparkles
+  Eye
 } from 'lucide-react';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
@@ -16,7 +16,9 @@ import {
   convertPdfToWordDocx, 
   convertPdfToPowerPoint, 
   convertPdfToExcel, 
-  convertPdfToMarkdown 
+  convertPdfToMarkdown,
+  extractPdfStructuredPages,
+  ExtractedPageData
 } from '../../services/convertServices';
 import { triggerDownload } from '../../lib/pdfUtils';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
@@ -34,8 +36,18 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null);
   const [markdownContent, setMarkdownContent] = useState<string | null>(null);
+  const [extractedPages, setExtractedPages] = useState<ExtractedPageData[] | null>(null);
+  const [activePreviewPage, setActivePreviewPage] = useState<number>(0);
   const [copiedMd, setCopiedMd] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Suppress UniversalToolWorkspace's redundant top DocumentPreview because ConvertOfficeTool renders its own side-by-side PdfViewer
+  useEffect(() => {
+    workspace?.setShowPreview(false);
+    return () => {
+      workspace?.setShowPreview(true);
+    };
+  }, [workspace]);
 
   useEffect(() => {
     if (workspace?.uploadedFile && workspace?.uploadedBuffer && !file) {
@@ -83,6 +95,10 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
     if (files.length === 0) return;
     const f = files[0];
     setFile(f);
+    setOutputBlob(null);
+    setMarkdownContent(null);
+    setExtractedPages(null);
+    setActivePreviewPage(0);
     try {
       const b = await f.arrayBuffer();
       setBuffer(b);
@@ -99,20 +115,26 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
     try {
       await new Promise<void>((r) => requestAnimationFrame(() => r()));
+      const pagesPromise = extractPdfStructuredPages(buffer.slice(0)).catch(() => [] as ExtractedPageData[]);
+
       if (targetFormat === 'word') {
-        const blob = await convertPdfToWordDocx(buffer);
+        const [blob, pages] = await Promise.all([convertPdfToWordDocx(buffer), pagesPromise]);
+        setExtractedPages(pages);
         setOutputBlob(blob);
       } else if (targetFormat === 'powerpoint') {
-        const blob = await convertPdfToPowerPoint(buffer);
+        const [blob, pages] = await Promise.all([convertPdfToPowerPoint(buffer), pagesPromise]);
+        setExtractedPages(pages);
         setOutputBlob(blob);
       } else if (targetFormat === 'excel') {
-        const blob = await convertPdfToExcel(buffer);
+        const [blob, pages] = await Promise.all([convertPdfToExcel(buffer), pagesPromise]);
+        setExtractedPages(pages);
         setOutputBlob(blob);
       } else if (targetFormat === 'markdown') {
         const mdText = await convertPdfToMarkdown(buffer);
         setMarkdownContent(mdText);
         setOutputBlob(new Blob([mdText], { type: 'text/markdown' }));
       }
+      setActivePreviewPage(0);
       setIsProcessing(false);
     } catch (err: any) {
       console.error(err);
@@ -141,8 +163,45 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
     setBuffer(null);
     setOutputBlob(null);
     setMarkdownContent(null);
+    setExtractedPages(null);
+    setActivePreviewPage(0);
     setError(null);
     workspace?.setUploadedPdf(null, null);
+  };
+
+  // Helper to group page items into lines for Word/PowerPoint preview
+  const getPageLines = (page: ExtractedPageData) => {
+    const lines: { y: number; fontSize: number; text: string }[] = [];
+    let currentLine: { y: number; fontSize: number; text: string } | null = null;
+    for (const item of page.items) {
+      if (!currentLine) {
+        currentLine = { y: item.y, fontSize: item.fontSize, text: item.str };
+      } else if (Math.abs(currentLine.y - item.y) < 4) {
+        currentLine.text += ' ' + item.str;
+        currentLine.fontSize = Math.max(currentLine.fontSize, item.fontSize);
+      } else {
+        lines.push(currentLine);
+        currentLine = { y: item.y, fontSize: item.fontSize, text: item.str };
+      }
+    }
+    if (currentLine) lines.push(currentLine);
+    return lines;
+  };
+
+  // Helper to group page items into table rows for Excel preview
+  const getExcelRows = (page: ExtractedPageData) => {
+    const rowsMap = new Map<number, { x: number; text: string }[]>();
+    for (const item of page.items) {
+      const rowKey = Math.round(item.y / 8) * 8;
+      if (!rowsMap.has(rowKey)) rowsMap.set(rowKey, []);
+      rowsMap.get(rowKey)!.push({ x: item.x, text: item.str.trim() });
+    }
+    const sortedKeys = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+    return sortedKeys.map((k) => {
+      const items = rowsMap.get(k)!;
+      items.sort((a, b) => a.x - b.x);
+      return items.map((c) => c.text);
+    });
   };
 
   if (!file || !buffer) {
@@ -167,6 +226,8 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
   if (outputBlob) {
     const baseName = file.name.replace(/\.[^/.]+$/, '');
+    const activePageData = extractedPages?.[activePreviewPage] || extractedPages?.[0];
+
     return (
       <div className="space-y-6 font-sans">
         <DownloadCard
@@ -187,8 +248,9 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
         {markdownContent && (
           <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs">
             <div className="flex items-center justify-between mb-4 border-b border-[#DFE2DF] pb-3">
-              <h4 className="text-sm font-semibold text-[#202938]">
-                Extracted Markdown Preview
+              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#3867C8]" />
+                <span>Extracted Markdown Preview</span>
               </h4>
               <button
                 type="button"
@@ -202,6 +264,174 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
             <pre className="text-xs font-mono text-[#202938] whitespace-pre-wrap max-h-96 overflow-y-auto p-4 bg-[#F0F1ED] rounded-lg border border-[#DFE2DF]">
               {markdownContent}
             </pre>
+          </div>
+        )}
+
+        {/* Live preview for Word (.docx) */}
+        {targetFormat === 'word' && extractedPages && extractedPages.length > 0 && (
+          <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs">
+            <div className="flex items-center justify-between mb-4 border-b border-[#DFE2DF] pb-3">
+              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#3867C8]" />
+                <span>Extracted Word Document Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Page' : 'Pages'})</span>
+              </h4>
+              <span className="text-xs font-mono text-[#667085]">{baseName}.docx</span>
+            </div>
+            <div className="max-h-96 overflow-y-auto p-5 bg-[#F9FAFB] rounded-xl border border-[#DFE2DF] space-y-4">
+              {extractedPages.map((pg) => {
+                const lines = getPageLines(pg);
+                return (
+                  <div key={pg.pageNumber} className="bg-white p-4 rounded-lg border border-[#DFE2DF] space-y-2">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#667085] border-b border-[#DFE2DF] pb-1">
+                      Page {pg.pageNumber}
+                    </div>
+                    {lines.length > 0 ? (
+                      lines.map((line, idx) => (
+                        <p
+                          key={idx}
+                          className={
+                            line.fontSize >= 18
+                              ? 'text-base font-bold text-[#202938]'
+                              : line.fontSize >= 14
+                              ? 'text-sm font-semibold text-[#202938]'
+                              : 'text-xs text-[#344054] leading-relaxed'
+                          }
+                        >
+                          {line.text}
+                        </p>
+                      ))
+                    ) : (
+                      <p className="text-xs text-[#667085] italic">No selectable text on this page.</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Live preview for PowerPoint (.pptx) */}
+        {targetFormat === 'powerpoint' && extractedPages && extractedPages.length > 0 && (
+          <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs">
+            <div className="flex items-center justify-between mb-4 border-b border-[#DFE2DF] pb-3">
+              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#3867C8]" />
+                <span>Generated Slide Deck Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Slide' : 'Slides'})</span>
+              </h4>
+              <span className="text-xs font-mono text-[#667085]">{baseName}.pptx</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-96 overflow-y-auto p-1">
+              {extractedPages.map((pg) => {
+                const lines = getPageLines(pg);
+                const slideTitle = lines[0]?.text || `Slide ${pg.pageNumber}`;
+                const bullets = lines.slice(1, 7).map((l) => l.text);
+                return (
+                  <div
+                    key={pg.pageNumber}
+                    className="aspect-[16/9] bg-[#F8F9FF] border border-[#DFE2DF] rounded-xl p-4 flex flex-col justify-between shadow-2xs"
+                  >
+                    <div>
+                      <span className="inline-block px-2 py-0.5 rounded bg-[#EDF3FF] text-[#3867C8] text-[10px] font-mono font-semibold mb-1.5">
+                        Slide {pg.pageNumber}
+                      </span>
+                      <h5 className="text-xs sm:text-sm font-bold text-[#202938] line-clamp-1 mb-1.5">
+                        {slideTitle}
+                      </h5>
+                      {bullets.length > 0 ? (
+                        <ul className="space-y-1 text-[11px] text-[#475467] list-disc list-inside">
+                          {bullets.map((b, i) => (
+                            <li key={i} className="truncate">
+                              {b}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-[11px] text-[#667085] italic">Full-slide visual layout embedded</p>
+                      )}
+                    </div>
+                    <div className="text-right text-[10px] font-mono text-[#98A2B3]">
+                      {pg.pageNumber} / {extractedPages.length}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Live preview for Excel (.xlsx) */}
+        {targetFormat === 'excel' && extractedPages && extractedPages.length > 0 && activePageData && (
+          <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between border-b border-[#DFE2DF] pb-3">
+              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#3867C8]" />
+                <span>Extracted Spreadsheet Preview</span>
+              </h4>
+              <span className="text-xs font-mono text-[#667085]">{baseName}.xlsx</span>
+            </div>
+
+            {extractedPages.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {extractedPages.map((pg, idx) => (
+                  <button
+                    key={pg.pageNumber}
+                    type="button"
+                    onClick={() => setActivePreviewPage(idx)}
+                    className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
+                      idx === activePreviewPage
+                        ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
+                        : 'border-[#DFE2DF] bg-[#F0F1ED] text-[#667085] hover:bg-white'
+                    }`}
+                  >
+                    Sheet: Page {pg.pageNumber}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="max-h-80 overflow-auto border border-[#DFE2DF] rounded-xl bg-white">
+              {(() => {
+                const rows = getExcelRows(activePageData);
+                if (rows.length === 0) {
+                  return (
+                    <div className="py-8 text-center text-xs text-[#667085]">
+                      No structured rows found on Page {activePageData.pageNumber}.
+                    </div>
+                  );
+                }
+                const maxCols = Math.min(10, rows.reduce((m, r) => Math.max(m, r.length), 1));
+                return (
+                  <table className="w-full border-collapse text-left text-[11px]">
+                    <tbody>
+                      {rows.slice(0, 35).map((r, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className={
+                            rIdx === 0
+                              ? 'bg-[#EDF3FF] font-semibold text-[#202938] sticky top-0'
+                              : rIdx % 2 === 1
+                              ? 'bg-[#F9FAFB]'
+                              : 'bg-white'
+                          }
+                        >
+                          <td className="border border-[#DFE2DF] px-2 py-1 text-[10px] font-mono text-[#667085] bg-[#F0F1ED] text-center w-8">
+                            {rIdx + 1}
+                          </td>
+                          {Array.from({ length: maxCols }, (_, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className="border border-[#DFE2DF] px-2.5 py-1.5 text-[#202938] max-w-[180px] truncate"
+                            >
+                              {r[cIdx] ?? ''}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                );
+              })()}
+            </div>
           </div>
         )}
       </div>

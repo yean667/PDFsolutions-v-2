@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   Image as ImageIcon, 
   Download, 
@@ -12,9 +12,12 @@ import {
   Sliders,
   Check,
   CheckSquare,
-  Square
+  Square,
+  Eye,
+  X
 } from 'lucide-react';
 import { convertPdfToImages, createZipBundle, formatBytes, triggerDownload, getPdfPageCount, ConvertedPage } from '../../lib/pdfUtils';
+import { getSafePdfBytes, createPdfLoadingTask, cleanupPdfDocument } from '../../lib/pdfjsConfig';
 import { FileDropzone } from '../FileDropzone';
 import { PdfProcessingAnimation, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
@@ -34,12 +37,22 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
+  const [pageThumbnails, setPageThumbnails] = useState<Record<number, string>>({});
+  const [inspectModal, setInspectModal] = useState<{ pageNumber: number; url: string } | null>(null);
   const [quality, setQuality] = useState<'high' | 'medium'>('high');
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [convertedPages, setConvertedPages] = useState<ConvertedPage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isZipping, setIsZipping] = useState(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   // Clean up object URLs on unmount
   useEffect(() => {
@@ -54,6 +67,62 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
     };
   }, [convertedPages]);
 
+  // Render page thumbnails progressively when arrayBuffer loads
+  useEffect(() => {
+    if (!arrayBuffer) {
+      setPageThumbnails({});
+      return;
+    }
+
+    let cancelled = false;
+    let pdfDoc: any = null;
+
+    (async () => {
+      try {
+        const safeBytes = await getSafePdfBytes(arrayBuffer);
+        const loadingTask = createPdfLoadingTask(safeBytes);
+        pdfDoc = await loadingTask.promise;
+        const total = pdfDoc.numPages;
+
+        for (let i = 1; i <= total; i++) {
+          if (cancelled || !isMountedRef.current) break;
+          try {
+            const page = await pdfDoc.getPage(i);
+            const viewport = page.getViewport({ scale: 0.35 });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const thumbUrl = canvas.toDataURL('image/jpeg', 0.82);
+              if (!cancelled && isMountedRef.current) {
+                setPageThumbnails((prev) => ({ ...prev, [i]: thumbUrl }));
+              }
+            }
+            if (i % 3 === 0) {
+              await new Promise<void>((r) => requestAnimationFrame(() => r()));
+            }
+          } catch {
+            // Ignore single page thumbnail error
+          }
+        }
+      } catch (e) {
+        console.warn('Could not generate page thumbnails:', e);
+      } finally {
+        if (pdfDoc) {
+          cleanupPdfDocument(pdfDoc);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [arrayBuffer]);
+
   const handleFilesSelected = async (files: File[]) => {
     const selectedFile = files[0];
     if (!selectedFile) return;
@@ -64,6 +133,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
     }
     setError(null);
     setConvertedPages(null);
+    setPageThumbnails({});
     setFile(selectedFile);
 
     try {
@@ -149,6 +219,8 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
     setFile(null);
     setArrayBuffer(null);
     setConvertedPages(null);
+    setPageThumbnails({});
+    setInspectModal(null);
     setError(null);
   };
 
@@ -257,12 +329,20 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                 key={page.pageNumber}
                 className="bg-white border border-[#DFE2DF] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3867C8]/50 transition-colors shadow-2xs group"
               >
-                <div className="aspect-[1/1.25] rounded-lg overflow-hidden bg-[#E7E9E7] border border-[#DFE2DF] mb-3 flex items-center justify-center p-2">
+                <div className="relative aspect-[1/1.25] rounded-lg overflow-hidden bg-[#E7E9E7] border border-[#DFE2DF] mb-3 flex items-center justify-center p-2">
                   <img
                     src={page.dataUrl}
                     alt={`Page ${page.pageNumber}`}
                     className="max-h-full max-w-full object-contain shadow-xs rounded bg-white"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setInspectModal({ pageNumber: page.pageNumber, url: page.dataUrl })}
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-[#202938]/75 hover:bg-[#202938] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    title={`Inspect Page ${page.pageNumber}`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                  </button>
                 </div>
 
                 <div className="flex items-center justify-between pt-2.5 border-t border-[#DFE2DF]">
@@ -324,7 +404,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                   <span>Image Quality & Page Selection</span>
                 </h3>
                 <p className="text-xs text-[#667085] mt-0.5">
-                  Select resolution preset and toggle pages you wish to export as images.
+                  Click any page thumbnail below to select or deselect pages for JPG export.
                 </p>
               </div>
 
@@ -397,28 +477,60 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
               </div>
             </div>
 
-            {/* Visual Page Selection Grid */}
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-[220px] overflow-y-auto p-2 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+            {/* Visual Page Thumbnail Selection Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-h-[420px] overflow-y-auto p-3 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((pNum) => {
                 const isSelected = selectedPages.includes(pNum);
+                const thumbUrl = pageThumbnails[pNum];
                 return (
-                  <button
+                  <div
                     key={pNum}
-                    type="button"
                     onClick={() => togglePageSelection(pNum)}
-                    className={`py-2 px-2.5 rounded-lg border text-xs font-mono font-medium transition-all flex items-center justify-between cursor-pointer ${
+                    className={`group relative rounded-xl border p-2 transition-all flex flex-col justify-between cursor-pointer select-none ${
                       isSelected
-                        ? 'border-[#3867C8] bg-white text-[#3867C8] ring-1 ring-[#3867C8] font-semibold shadow-2xs'
-                        : 'border-[#DFE2DF] bg-white/70 text-[#667085] hover:bg-white'
+                        ? 'border-[#3867C8] bg-white ring-2 ring-[#3867C8]/25 shadow-2xs'
+                        : 'border-[#DFE2DF] bg-white/75 opacity-75 hover:opacity-100 hover:bg-white'
                     }`}
                   >
-                    <span>p. {pNum}</span>
-                    {isSelected ? (
-                      <CheckSquare className="w-3 h-3 text-[#3867C8]" />
-                    ) : (
-                      <Square className="w-3 h-3 text-[#98A2B3]" />
-                    )}
-                  </button>
+                    <div className="relative aspect-[1/1.3] rounded-lg overflow-hidden bg-[#E7E9E7] border border-[#DFE2DF] mb-2 flex items-center justify-center">
+                      {thumbUrl ? (
+                        <img
+                          src={thumbUrl}
+                          alt={`Page ${pNum}`}
+                          className="max-h-full max-w-full object-contain pointer-events-none"
+                        />
+                      ) : (
+                        <div className="w-full h-full animate-shimmer flex items-center justify-center">
+                          <span className="text-[10px] font-mono text-[#667085]">Page {pNum}</span>
+                        </div>
+                      )}
+
+                      {thumbUrl && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setInspectModal({ pageNumber: pNum, url: thumbUrl });
+                          }}
+                          className="absolute top-1.5 right-1.5 p-1 rounded bg-[#202938]/75 hover:bg-[#202938] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          title={`Preview Page ${pNum}`}
+                        >
+                          <Eye className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between px-0.5 text-xs font-mono">
+                      <span className={isSelected ? 'text-[#3867C8] font-semibold' : 'text-[#667085]'}>
+                        Page {pNum}
+                      </span>
+                      {isSelected ? (
+                        <CheckSquare className="w-3.5 h-3.5 text-[#3867C8]" />
+                      ) : (
+                        <Square className="w-3.5 h-3.5 text-[#98A2B3]" />
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -443,6 +555,39 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                 </>
               )}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Page Inspect Modal */}
+      {inspectModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setInspectModal(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-[#DFE2DF] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#DFE2DF]">
+              <span className="text-sm font-semibold text-[#202938]">
+                Page {inspectModal.pageNumber} Preview
+              </span>
+              <button
+                type="button"
+                onClick={() => setInspectModal(null)}
+                className="p-1 rounded-lg text-[#667085] hover:text-[#202938] hover:bg-[#F0F1ED] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 bg-[#F0F1ED] overflow-auto flex items-center justify-center max-h-[80vh]">
+              <img
+                src={inspectModal.url}
+                alt={`Page ${inspectModal.pageNumber}`}
+                className="max-h-[72vh] w-auto object-contain rounded shadow-sm bg-white"
+              />
+            </div>
           </div>
         </div>
       )}

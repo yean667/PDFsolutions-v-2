@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   Binary, 
   Download, 
@@ -8,11 +8,13 @@ import {
   AlertCircle,
   FileCheck,
   ChevronRight,
+  ChevronLeft,
   Sliders,
   Eye,
   Check
 } from 'lucide-react';
 import { addPageNumbersToPdf, formatBytes, triggerDownload, getPdfPageCount, PageNumberOptions } from '../../lib/pdfUtils';
+import { getSafePdfBytes, createPdfLoadingTask, cleanupPdfDocument } from '../../lib/pdfjsConfig';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
 import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
@@ -43,6 +45,104 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
   const [startNumber, setStartNumber] = useState<number>(1);
   const [fontSize, setFontSize] = useState<number>(10);
   const [skipFirstPage, setSkipFirstPage] = useState<boolean>(false);
+
+  // Live PDF page preview state
+  const [previewPage, setPreviewPage] = useState<number>(1);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [previewPageAspect, setPreviewPageAspect] = useState<number>(1 / 1.414);
+  const [isRenderingPreview, setIsRenderingPreview] = useState<boolean>(false);
+  const pdfDocRef = useRef<any>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pdfDocRef.current) {
+        cleanupPdfDocument(pdfDocRef.current);
+        pdfDocRef.current = null;
+      }
+    };
+  }, []);
+
+  // Load PDF document proxy when arrayBuffer changes
+  useEffect(() => {
+    let cancelled = false;
+    if (!arrayBuffer) {
+      if (pdfDocRef.current) {
+        cleanupPdfDocument(pdfDocRef.current);
+        pdfDocRef.current = null;
+      }
+      setPreviewImageUrl(null);
+      return;
+    }
+
+    (async () => {
+      try {
+        setIsRenderingPreview(true);
+        const safeBytes = await getSafePdfBytes(arrayBuffer);
+        const task = createPdfLoadingTask(safeBytes);
+        const doc = await task.promise;
+        if (cancelled) {
+          cleanupPdfDocument(doc);
+          return;
+        }
+        if (pdfDocRef.current) {
+          cleanupPdfDocument(pdfDocRef.current);
+        }
+        pdfDocRef.current = doc;
+        setPreviewPage(1);
+        await renderPageToDataUrl(doc, 1, () => cancelled);
+      } catch (e) {
+        console.warn('Preview render warning:', e);
+      } finally {
+        if (!cancelled) setIsRenderingPreview(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [arrayBuffer]);
+
+  // Re-render when previewPage changes
+  useEffect(() => {
+    let cancelled = false;
+    if (!pdfDocRef.current || !arrayBuffer) return;
+    (async () => {
+      setIsRenderingPreview(true);
+      await renderPageToDataUrl(pdfDocRef.current, previewPage, () => cancelled);
+      if (!cancelled) setIsRenderingPreview(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [previewPage]);
+
+  const renderPageToDataUrl = async (doc: any, pageNum: number, isCancelled: () => boolean) => {
+    try {
+      const safePage = Math.max(1, Math.min(doc.numPages, pageNum));
+      const page = await doc.getPage(safePage);
+      if (isCancelled()) return;
+      const viewport = page.getViewport({ scale: 1.0 });
+      const targetWidth = 420;
+      const scale = targetWidth / Math.max(1, viewport.width);
+      const scaledViewport = page.getViewport({ scale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(scaledViewport.width);
+      canvas.height = Math.floor(scaledViewport.height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: scaledViewport }).promise;
+      if (isCancelled()) return;
+
+      setPreviewPageAspect(scaledViewport.width / Math.max(1, scaledViewport.height));
+      setPreviewImageUrl(canvas.toDataURL('image/jpeg', 0.88));
+    } catch (e) {
+      console.warn('Could not render preview page:', e);
+    }
+  };
 
   const handleFilesSelected = async (files: File[]) => {
     const selectedFile = files[0];
@@ -105,15 +205,21 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
     setFile(null);
     setArrayBuffer(null);
     setOutputBuffer(null);
+    setPreviewImageUrl(null);
+    setPreviewPage(1);
     setError(null);
   };
 
-  const getPreviewText = () => {
-    const total = skipFirstPage ? Math.max(1, pageCount - 1) : pageCount;
-    if (format === 'Page 1') return `Page ${startNumber}`;
-    if (format === 'Page 1 of N') return `Page ${startNumber} of ${total || 1}`;
-    if (format === '- 1 -') return `— ${startNumber} —`;
-    return `${startNumber}`;
+  const getPreviewText = (forPage: number = previewPage) => {
+    if (skipFirstPage && forPage === 1) return '';
+    const effectiveIndex = skipFirstPage ? forPage - 2 : forPage - 1;
+    const currentNum = startNumber + Math.max(0, effectiveIndex);
+    const totalNumbered = skipFirstPage ? Math.max(1, pageCount - 1) : Math.max(1, pageCount);
+    const maxDisplayTotal = startNumber + totalNumbered - 1;
+    if (format === 'Page 1') return `Page ${currentNum}`;
+    if (format === 'Page 1 of N') return `Page ${currentNum} of ${maxDisplayTotal}`;
+    if (format === '- 1 -') return `— ${currentNum} —`;
+    return `${currentNum}`;
   };
 
   return (
@@ -364,40 +470,97 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
             </div>
 
             {/* Live Placement Preview (5 cols) */}
-            <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-5 flex flex-col items-center justify-center shadow-2xs">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#667085] mb-4">
-                <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
-                <span>Live Placement Preview</span>
+            <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-5 flex flex-col items-center justify-between shadow-2xs">
+              <div className="w-full flex items-center justify-between mb-3 pb-2.5 border-b border-[#DFE2DF]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#667085]">
+                  <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+                  <span>Live Page Preview</span>
+                </div>
+
+                {pageCount > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPage((p) => Math.max(1, p - 1))}
+                      disabled={previewPage <= 1}
+                      className="w-6 h-6 rounded border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                      title="Previous page"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="text-[11px] font-mono text-[#202938] px-1">
+                      {previewPage} / {pageCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPage((p) => Math.min(pageCount, p + 1))}
+                      disabled={previewPage >= pageCount}
+                      className="w-6 h-6 rounded border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                      title="Next page"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Sheet preview */}
-              <div className="relative w-52 aspect-[1/1.3] bg-[#E7E9E7] rounded-lg border border-[#DFE2DF] p-4 flex flex-col justify-between overflow-hidden shadow-xs">
-                {/* Header position preview */}
-                <div className="flex items-center justify-between text-[11px] font-mono h-4">
-                  {verticalPos === 'top' && horizontalPos === 'left' && <span className="font-semibold text-[#3867C8]">{getPreviewText()}</span>}
-                  {verticalPos === 'top' && horizontalPos === 'center' && <span className="mx-auto font-semibold text-[#3867C8]">{getPreviewText()}</span>}
-                  {verticalPos === 'top' && horizontalPos === 'right' && <span className="ml-auto font-semibold text-[#3867C8]">{getPreviewText()}</span>}
-                </div>
+              {/* Actual PDF Sheet Preview with Live Overlay */}
+              <div
+                className="relative w-full max-w-[260px] bg-white rounded-lg border border-[#DFE2DF] overflow-hidden shadow-xs flex items-center justify-center"
+                style={{ aspectRatio: `${previewPageAspect}` }}
+              >
+                {previewImageUrl ? (
+                  <img
+                    src={previewImageUrl}
+                    alt={`Page ${previewPage} preview`}
+                    className="w-full h-full object-contain select-none pointer-events-none"
+                  />
+                ) : (
+                  <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center bg-[#F0F1ED] text-xs text-[#667085]">
+                    {isRenderingPreview ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin mb-2" />
+                        <span>Rendering page {previewPage}...</span>
+                      </>
+                    ) : (
+                      <span>Page {previewPage}</span>
+                    )}
+                  </div>
+                )}
 
-                {/* Simulated body lines */}
-                <div className="space-y-1.5 pointer-events-none opacity-25">
-                  <div className="h-1.5 w-3/4 bg-[#202938] rounded" />
-                  <div className="h-1.5 w-full bg-[#202938] rounded" />
-                  <div className="h-1.5 w-5/6 bg-[#202938] rounded" />
-                  <div className="h-1.5 w-4/6 bg-[#202938] rounded" />
-                  <div className="h-1.5 w-full bg-[#202938] rounded" />
-                </div>
-
-                {/* Footer position preview */}
-                <div className="flex items-center justify-between text-[11px] font-mono h-4">
-                  {verticalPos === 'bottom' && horizontalPos === 'left' && <span className="font-semibold text-[#3867C8]">{getPreviewText()}</span>}
-                  {verticalPos === 'bottom' && horizontalPos === 'center' && <span className="mx-auto font-semibold text-[#3867C8]">{getPreviewText()}</span>}
-                  {verticalPos === 'bottom' && horizontalPos === 'right' && <span className="ml-auto font-semibold text-[#3867C8]">{getPreviewText()}</span>}
-                </div>
+                {/* Live Page Number Overlay */}
+                {skipFirstPage && previewPage === 1 ? (
+                  <div className="absolute inset-x-3 bottom-3 bg-[#202938]/85 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-md text-center shadow-xs">
+                    Cover page skipped — numbering starts on Page 2
+                  </div>
+                ) : (
+                  <div
+                    className={`absolute inset-x-3 flex items-center pointer-events-none ${
+                      verticalPos === 'top' ? 'top-2.5' : 'bottom-2.5'
+                    } ${
+                      horizontalPos === 'left'
+                        ? 'justify-start'
+                        : horizontalPos === 'right'
+                        ? 'justify-end'
+                        : 'justify-center'
+                    }`}
+                  >
+                    <span
+                      className="px-2 py-0.5 rounded bg-[#EDF3FF]/95 border border-[#3867C8]/40 text-[#202938] font-mono font-semibold shadow-2xs transition-all"
+                      style={{
+                        fontSize: `${Math.max(9, Math.min(15, fontSize))}px`,
+                      }}
+                    >
+                      {getPreviewText(previewPage)}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <span className="text-[11px] text-[#667085] mt-3">
-                {skipFirstPage ? 'Cover Page 1 skipped · Starts on Page 2' : `Applied to all ${pageCount} pages`}
+              <span className="text-[11px] text-[#667085] mt-3 text-center">
+                {skipFirstPage
+                  ? `Cover Page 1 skipped · ${pageCount > 1 ? 'Use arrows above to inspect Page 2' : 'Single-page PDF'}`
+                  : `Live preview on Page ${previewPage} of ${pageCount}`}
               </span>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   PenTool, 
   Type, 
@@ -8,12 +8,17 @@ import {
   Download, 
   Trash2, 
   Plus,
-  Check
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Move
 } from 'lucide-react';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
 import { applyEditsToPdf, EditAnnotation } from '../../services/editServices';
 import { triggerDownload } from '../../lib/pdfUtils';
+import { getSafePdfBytes, createPdfLoadingTask, cleanupPdfDocument } from '../../lib/pdfjsConfig';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
 import { DownloadCard } from '../workspace/DownloadCard';
 import { useUniversalWorkspace } from '../workspace/UniversalToolWorkspace';
@@ -30,11 +35,39 @@ export function EditPdfTool() {
   const [color, setColor] = useState('#202938');
   const [highlightColor, setHighlightColor] = useState('#FACC15');
   const [targetPage, setTargetPage] = useState(1);
+  const [pageCount, setPageCount] = useState(1);
   
   const [annotations, setAnnotations] = useState<EditAnnotation[]>([]);
+  const [selectedAnnId, setSelectedAnnId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [outputBuffer, setOutputBuffer] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Interactive page preview state
+  const [pageImageUrl, setPageImageUrl] = useState<string | null>(null);
+  const [pageSizePt, setPageSizePt] = useState<{ width: number; height: number }>({ width: 595.28, height: 841.89 });
+  const [isRenderingPage, setIsRenderingPage] = useState(false);
+  const pdfDocRef = useRef<any>(null);
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const draggingRef = useRef<{
+    id: string;
+    startClientX: number;
+    startClientY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
+
+  // Suppress UniversalToolWorkspace's redundant top DocumentPreview
+  useEffect(() => {
+    workspace?.setShowPreview(false);
+    return () => {
+      workspace?.setShowPreview(true);
+      if (pdfDocRef.current) {
+        cleanupPdfDocument(pdfDocRef.current);
+        pdfDocRef.current = null;
+      }
+    };
+  }, [workspace]);
 
   useEffect(() => {
     if (workspace?.uploadedFile && workspace?.uploadedBuffer && !file) {
@@ -43,10 +76,130 @@ export function EditPdfTool() {
     }
   }, [workspace?.uploadedFile, workspace?.uploadedBuffer, file]);
 
+  // Load PDF document for interactive page canvas
+  useEffect(() => {
+    let cancelled = false;
+    if (!buffer) {
+      if (pdfDocRef.current) {
+        cleanupPdfDocument(pdfDocRef.current);
+        pdfDocRef.current = null;
+      }
+      setPageImageUrl(null);
+      return;
+    }
+
+    (async () => {
+      try {
+        setIsRenderingPage(true);
+        const safeBytes = await getSafePdfBytes(buffer);
+        const task = createPdfLoadingTask(safeBytes);
+        const doc = await task.promise;
+        if (cancelled) {
+          cleanupPdfDocument(doc);
+          return;
+        }
+        if (pdfDocRef.current) {
+          cleanupPdfDocument(pdfDocRef.current);
+        }
+        pdfDocRef.current = doc;
+        setPageCount(doc.numPages);
+        setTargetPage(1);
+        await renderPageCanvas(doc, 1, () => cancelled);
+      } catch (e) {
+        console.warn('EditPdfTool preview warning:', e);
+      } finally {
+        if (!cancelled) setIsRenderingPage(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [buffer]);
+
+  // Re-render page when targetPage changes
+  useEffect(() => {
+    let cancelled = false;
+    if (!pdfDocRef.current || !buffer) return;
+    (async () => {
+      setIsRenderingPage(true);
+      await renderPageCanvas(pdfDocRef.current, targetPage, () => cancelled);
+      if (!cancelled) setIsRenderingPage(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [targetPage]);
+
+  const renderPageCanvas = async (doc: any, pageNum: number, isCancelled: () => boolean) => {
+    try {
+      const safePage = Math.max(1, Math.min(doc.numPages, pageNum));
+      const page = await doc.getPage(safePage);
+      if (isCancelled()) return;
+      const baseVp = page.getViewport({ scale: 1.0 });
+      const scale = 1.5;
+      const scaledVp = page.getViewport({ scale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(scaledVp.width);
+      canvas.height = Math.floor(scaledVp.height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: scaledVp }).promise;
+      if (isCancelled()) return;
+
+      setPageSizePt({ width: baseVp.width, height: baseVp.height });
+      setPageImageUrl(canvas.toDataURL('image/jpeg', 0.9));
+    } catch (e) {
+      console.warn('Failed to render page preview:', e);
+    }
+  };
+
+  // Dragging annotations on the live page preview
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const drag = draggingRef.current;
+      const container = previewContainerRef.current;
+      if (!drag || !container) return;
+
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dxPt = ((e.clientX - drag.startClientX) / rect.width) * pageSizePt.width;
+      const dyPt = ((e.clientY - drag.startClientY) / rect.height) * pageSizePt.height;
+
+      setAnnotations((prev) =>
+        prev.map((a) => {
+          if (a.id !== drag.id) return a;
+          const nextX = Math.round(Math.max(8, Math.min(pageSizePt.width - 40, drag.origX + dxPt)));
+          const nextY = Math.round(Math.max(8, Math.min(pageSizePt.height - 20, drag.origY - dyPt)));
+          return { ...a, x: nextX, y: nextY };
+        })
+      );
+    };
+
+    const handleMouseUp = () => {
+      draggingRef.current = null;
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [pageSizePt]);
+
   const handleFileSelect = async (files: File[]) => {
     if (files.length === 0) return;
     const f = files[0];
     setFile(f);
+    setAnnotations([]);
+    setSelectedAnnId(null);
+    setOutputBuffer(null);
     try {
       const b = await f.arrayBuffer();
       setBuffer(b);
@@ -56,51 +209,74 @@ export function EditPdfTool() {
     }
   };
 
-  const handleAddAnnotation = () => {
+  const addAnnotationAt = (customX?: number, customY?: number) => {
+    const pageAnns = annotations.filter((a) => a.pageNumber === targetPage);
     if (activeTool === 'text') {
       if (!textInput.trim()) return;
       const newAnn: EditAnnotation = {
         id: `ann-${Date.now()}`,
         type: 'text',
         text: textInput,
-        x: 60,
-        y: 720 - annotations.length * 25,
+        x: customX ?? 60,
+        y: customY ?? Math.max(60, Math.round(pageSizePt.height - 100 - pageAnns.length * 28)),
         fontSize,
         color,
         pageNumber: targetPage,
       };
-      setAnnotations([...annotations, newAnn]);
+      setAnnotations((prev) => [...prev, newAnn]);
+      setSelectedAnnId(newAnn.id);
     } else if (activeTool === 'rectangle') {
+      const w = 180;
+      const h = 56;
       const newAnn: EditAnnotation = {
         id: `ann-${Date.now()}`,
         type: 'rectangle',
-        x: 50,
-        y: 500,
-        width: 200,
-        height: 60,
+        x: customX ?? 60,
+        y: customY ?? Math.max(60, Math.round(pageSizePt.height - 180 - pageAnns.length * 30)),
+        width: w,
+        height: h,
         color,
         opacity: 1.0,
         pageNumber: targetPage,
       };
-      setAnnotations([...annotations, newAnn]);
+      setAnnotations((prev) => [...prev, newAnn]);
+      setSelectedAnnId(newAnn.id);
     } else if (activeTool === 'highlight') {
+      const w = 240;
+      const h = 22;
       const newAnn: EditAnnotation = {
         id: `ann-${Date.now()}`,
         type: 'highlight',
-        x: 50,
-        y: 600,
-        width: 300,
-        height: 24,
+        x: customX ?? 60,
+        y: customY ?? Math.max(60, Math.round(pageSizePt.height - 140 - pageAnns.length * 28)),
+        width: w,
+        height: h,
         color: highlightColor,
         opacity: 0.45,
         pageNumber: targetPage,
       };
-      setAnnotations([...annotations, newAnn]);
+      setAnnotations((prev) => [...prev, newAnn]);
+      setSelectedAnnId(newAnn.id);
     }
   };
 
+  const handlePageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (draggingRef.current) return;
+    const container = previewContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const clickXPt = Math.round(((e.clientX - rect.left) / rect.width) * pageSizePt.width);
+    const clickYFromTopPt = ((e.clientY - rect.top) / rect.height) * pageSizePt.height;
+    const pdfY = Math.round(Math.max(16, pageSizePt.height - clickYFromTopPt));
+
+    addAnnotationAt(Math.max(12, Math.min(pageSizePt.width - 80, clickXPt)), pdfY);
+  };
+
   const removeAnnotation = (id: string) => {
-    setAnnotations(annotations.filter((a) => a.id !== id));
+    setAnnotations((prev) => prev.filter((a) => a.id !== id));
+    if (selectedAnnId === id) setSelectedAnnId(null);
   };
 
   const handleSaveEdits = async () => {
@@ -128,6 +304,7 @@ export function EditPdfTool() {
     setFile(null);
     setBuffer(null);
     setAnnotations([]);
+    setSelectedAnnId(null);
     setOutputBuffer(null);
     setError(null);
     workspace?.setUploadedPdf(null, null);
@@ -150,27 +327,184 @@ export function EditPdfTool() {
 
   if (outputBuffer) {
     return (
-      <DownloadCard
-        fileName={`edited-${file.name}`}
-        fileSize={outputBuffer.byteLength}
-        originalSize={buffer.byteLength}
-        onDownload={() => triggerDownload(outputBuffer, `edited-${file.name}`)}
-        onReset={handleReset}
-        downloadLabel="Download Edited PDF"
-        customDetails={[
-          { label: 'Annotations Applied', value: annotations.length },
-          { label: 'Target Page', value: `Page ${targetPage}` }
-        ]}
-      />
+      <div className="space-y-6 animate-fade-in font-sans">
+        <DownloadCard
+          fileName={`edited-${file.name}`}
+          fileSize={outputBuffer.byteLength}
+          originalSize={buffer.byteLength}
+          onDownload={() => triggerDownload(outputBuffer, `edited-${file.name}`)}
+          onReset={handleReset}
+          downloadLabel="Download Edited PDF"
+          customDetails={[
+            { label: 'Annotations Applied', value: annotations.length },
+            { label: 'Total Pages', value: `${pageCount} ${pageCount === 1 ? 'Page' : 'Pages'}` }
+          ]}
+        />
+
+        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+            <span>Edited PDF Preview</span>
+          </h3>
+          <PdfViewer data={outputBuffer} title={`edited-${file.name}`} />
+        </div>
+      </div>
     );
   }
 
+  const currentPageAnnotations = annotations.filter((a) => a.pageNumber === targetPage);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
-      {/* Left: Document View */}
+      {/* Left: Interactive Live Annotation Preview Canvas */}
       <div className="lg:col-span-7">
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-3 shadow-2xs">
-          <PdfViewer data={buffer} title={file.name} />
+        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-3">
+          {/* Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#DFE2DF]">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-[#202938] flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+                <span>Interactive Page Canvas</span>
+              </span>
+              <span className="text-[11px] text-[#667085] bg-[#F0F1ED] px-2 py-0.5 rounded-md border border-[#DFE2DF]">
+                Click anywhere on page to place · Drag to reposition
+              </span>
+            </div>
+
+            {pageCount > 1 && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setTargetPage((p) => Math.max(1, p - 1))}
+                  disabled={targetPage <= 1}
+                  className="w-7 h-7 rounded-lg border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <span className="text-xs font-mono font-medium text-[#202938] px-1.5">
+                  Page {targetPage} / {pageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTargetPage((p) => Math.min(pageCount, p + 1))}
+                  disabled={targetPage >= pageCount}
+                  className="w-7 h-7 rounded-lg border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Interactive Page Container */}
+          <div className="bg-[#F0F1ED] rounded-xl p-3 sm:p-4 border border-[#DFE2DF] flex items-center justify-center overflow-auto">
+            <div
+              ref={previewContainerRef}
+              onClick={handlePageClick}
+              className="relative w-full max-w-[540px] bg-white shadow-sm border border-[#DFE2DF] select-none cursor-crosshair overflow-hidden"
+              style={{ aspectRatio: `${pageSizePt.width} / ${pageSizePt.height}` }}
+            >
+              {pageImageUrl ? (
+                <img
+                  src={pageImageUrl}
+                  alt={`Page ${targetPage}`}
+                  className="w-full h-full object-contain pointer-events-none select-none"
+                />
+              ) : (
+                <div className="w-full h-full min-h-[420px] flex flex-col items-center justify-center text-xs text-[#667085]">
+                  {isRenderingPage ? (
+                    <>
+                      <div className="w-6 h-6 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin mb-2" />
+                      <span>Rendering page {targetPage}...</span>
+                    </>
+                  ) : (
+                    <span>Page {targetPage}</span>
+                  )}
+                </div>
+              )}
+
+              {/* Live Annotation Overlays */}
+              {currentPageAnnotations.map((ann) => {
+                const isSelected = selectedAnnId === ann.id;
+                const leftPct = (ann.x / pageSizePt.width) * 100;
+
+                if (ann.type === 'text') {
+                  const topPt = Math.max(0, pageSizePt.height - ann.y - ann.fontSize);
+                  const topPct = (topPt / pageSizePt.height) * 100;
+                  return (
+                    <div
+                      key={ann.id}
+                      onMouseDown={(e) => {
+                        e.stopPropagation();
+                        setSelectedAnnId(ann.id);
+                        draggingRef.current = {
+                          id: ann.id,
+                          startClientX: e.clientX,
+                          startClientY: e.clientY,
+                          origX: ann.x,
+                          origY: ann.y,
+                        };
+                      }}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        left: `${leftPct}%`,
+                        top: `${topPct}%`,
+                        color: ann.color,
+                        fontSize: `${Math.max(10, Math.round(ann.fontSize * 0.9))}px`,
+                      }}
+                      className={`absolute px-1.5 py-0.5 rounded cursor-move whitespace-nowrap font-sans font-medium flex items-center gap-1 transition-shadow ${
+                        isSelected
+                          ? 'ring-2 ring-[#3867C8] bg-white/90 shadow-xs'
+                          : 'hover:ring-1 hover:ring-[#3867C8]/60 bg-white/60'
+                      }`}
+                      title="Drag to move text annotation"
+                    >
+                      <Move className="w-2.5 h-2.5 text-[#3867C8] opacity-70 shrink-0" />
+                      <span>{ann.text}</span>
+                    </div>
+                  );
+                }
+
+                const topPt = Math.max(0, pageSizePt.height - (ann.y + ann.height));
+                const topPct = (topPt / pageSizePt.height) * 100;
+                const widthPct = (ann.width / pageSizePt.width) * 100;
+                const heightPct = (ann.height / pageSizePt.height) * 100;
+
+                return (
+                  <div
+                    key={ann.id}
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                      setSelectedAnnId(ann.id);
+                      draggingRef.current = {
+                        id: ann.id,
+                        startClientX: e.clientX,
+                        startClientY: e.clientY,
+                        origX: ann.x,
+                        origY: ann.y,
+                      };
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{
+                      left: `${leftPct}%`,
+                      top: `${topPct}%`,
+                      width: `${widthPct}%`,
+                      height: `${heightPct}%`,
+                      backgroundColor: ann.type === 'highlight' ? ann.color : 'transparent',
+                      opacity: ann.type === 'highlight' ? ann.opacity : 1,
+                      borderColor: ann.type === 'rectangle' ? ann.color : undefined,
+                      borderWidth: ann.type === 'rectangle' ? '2px' : undefined,
+                      borderStyle: ann.type === 'rectangle' ? 'solid' : undefined,
+                    }}
+                    className={`absolute cursor-move rounded-xs ${
+                      isSelected ? 'ring-2 ring-[#3867C8]' : 'hover:ring-1 hover:ring-[#3867C8]/60'
+                    }`}
+                    title="Drag to reposition annotation"
+                  />
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -181,7 +515,9 @@ export function EditPdfTool() {
             <PenTool className="w-4 h-4 text-[#3867C8]" />
             <span>PDF Annotation Tools</span>
           </h3>
-          <p className="text-xs text-[#667085] mt-0.5">Choose an element to stamp onto your document.</p>
+          <p className="text-xs text-[#667085] mt-0.5">
+            Select a tool below, then click directly on the PDF preview (or click Add) and drag to position.
+          </p>
         </div>
 
         {/* Tool selector */}
@@ -236,7 +572,15 @@ export function EditPdfTool() {
               <input
                 type="text"
                 value={textInput}
-                onChange={(e) => setTextInput(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setTextInput(val);
+                  if (selectedAnnId) {
+                    setAnnotations((prev) =>
+                      prev.map((a) => (a.id === selectedAnnId && a.type === 'text' ? { ...a, text: val } : a))
+                    );
+                  }
+                }}
                 className="w-full h-9 px-3 bg-white border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] outline-none focus:border-[#3867C8]"
                 placeholder="Enter text to stamp on page..."
               />
@@ -249,7 +593,15 @@ export function EditPdfTool() {
                   min="8"
                   max="36"
                   value={fontSize}
-                  onChange={(e) => setFontSize(Number(e.target.value))}
+                  onChange={(e) => {
+                    const sz = Number(e.target.value);
+                    setFontSize(sz);
+                    if (selectedAnnId) {
+                      setAnnotations((prev) =>
+                        prev.map((a) => (a.id === selectedAnnId && a.type === 'text' ? { ...a, fontSize: sz } : a))
+                      );
+                    }
+                  }}
                   className="w-full accent-[#3867C8] cursor-pointer"
                 />
               </div>
@@ -260,7 +612,14 @@ export function EditPdfTool() {
                     <button
                       key={c}
                       type="button"
-                      onClick={() => setColor(c)}
+                      onClick={() => {
+                        setColor(c);
+                        if (selectedAnnId) {
+                          setAnnotations((prev) =>
+                            prev.map((a) => (a.id === selectedAnnId && a.type === 'text' ? { ...a, color: c } : a))
+                          );
+                        }
+                      }}
                       className={`w-5 h-5 rounded-full border-2 cursor-pointer ${color === c ? 'border-[#3867C8] ring-1 ring-[#3867C8]' : 'border-transparent'}`}
                       style={{ backgroundColor: c }}
                     />
@@ -316,11 +675,11 @@ export function EditPdfTool() {
         )}
 
         <button
-          onClick={handleAddAnnotation}
+          onClick={() => addAnnotationAt()}
           className="w-full h-9 bg-[#EDF3FF] hover:bg-[#3867C8] text-[#3867C8] hover:text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Add {activeTool === 'text' ? 'Text Box' : activeTool === 'highlight' ? 'Highlight Bar' : 'Rectangle'}</span>
+          <span>Add {activeTool === 'text' ? 'Text Box' : activeTool === 'highlight' ? 'Highlight Bar' : 'Rectangle'} to Page {targetPage}</span>
         </button>
 
         {/* Applied annotations list */}
@@ -328,7 +687,7 @@ export function EditPdfTool() {
           <div>
             <h4 className="text-xs font-semibold text-[#202938] mb-1.5 flex items-center justify-between">
               <span>Applied Elements ({annotations.length})</span>
-              <button onClick={() => setAnnotations([])} className="text-red-600 hover:underline font-normal text-xs cursor-pointer">
+              <button onClick={() => { setAnnotations([]); setSelectedAnnId(null); }} className="text-red-600 hover:underline font-normal text-xs cursor-pointer">
                 Clear all
               </button>
             </h4>
@@ -336,13 +695,24 @@ export function EditPdfTool() {
               {annotations.map((ann) => (
                 <div
                   key={ann.id}
-                  className="flex items-center justify-between p-2 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] text-xs"
+                  onClick={() => {
+                    setSelectedAnnId(ann.id);
+                    setTargetPage(ann.pageNumber);
+                  }}
+                  className={`flex items-center justify-between p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                    selectedAnnId === ann.id
+                      ? 'bg-[#EDF3FF] border-[#3867C8]'
+                      : 'bg-[#F0F1ED] border-[#DFE2DF] hover:bg-white'
+                  }`}
                 >
-                  <span className="font-medium text-[#202938] truncate max-w-[200px]">
-                    {ann.type === 'text' ? `Text: "${ann.text}"` : ann.type === 'highlight' ? 'Highlight Bar' : 'Rectangle Shape'}
+                  <span className="font-medium text-[#202938] truncate max-w-[210px]">
+                    p.{ann.pageNumber} · {ann.type === 'text' ? `"${ann.text}"` : ann.type === 'highlight' ? 'Highlight Bar' : 'Rectangle'} ({ann.x}, {ann.y})
                   </span>
                   <button
-                    onClick={() => removeAnnotation(ann.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeAnnotation(ann.id);
+                    }}
                     className="text-[#667085] hover:text-red-600 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

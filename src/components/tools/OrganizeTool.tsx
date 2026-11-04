@@ -13,9 +13,11 @@ import {
   CheckSquare,
   Square,
   Layers,
-  Sparkles
+  Sparkles,
+  Eye
 } from 'lucide-react';
 import { FileDropzone } from '../FileDropzone';
+import { PdfViewer } from '../PdfViewer';
 import { triggerDownload } from '../../lib/pdfUtils';
 import { getSafePdfBytes, createPdfLoadingTask } from '../../lib/pdfjsConfig';
 import { organizePdfPages, PageOrganizeItem } from '../../services/organizeServices';
@@ -43,6 +45,14 @@ export function OrganizeTool() {
   // Drag-and-drop state
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  // Suppress UniversalToolWorkspace's redundant top DocumentPreview because OrganizeTool renders its own interactive thumbnail grid
+  useEffect(() => {
+    workspace?.setShowPreview(false);
+    return () => {
+      workspace?.setShowPreview(true);
+    };
+  }, [workspace]);
 
   // Sync with workspace if user uploaded via header
   useEffect(() => {
@@ -332,17 +342,27 @@ export function OrganizeTool() {
 
   if (outputBuffer) {
     return (
-      <DownloadCard
-        fileName={`organized-${file.name}`}
-        fileSize={outputBuffer.byteLength}
-        originalSize={fileBuffer?.byteLength}
-        onDownload={() => triggerDownload(outputBuffer, `organized-${file.name}`)}
-        onReset={handleReset}
-        customDetails={[
-          { label: 'Total Pages', value: pages.length },
-          { label: 'Original Pages', value: history[0]?.length || pages.length }
-        ]}
-      />
+      <div className="space-y-6 animate-fade-in font-sans">
+        <DownloadCard
+          fileName={`organized-${file.name}`}
+          fileSize={outputBuffer.byteLength}
+          originalSize={fileBuffer?.byteLength}
+          onDownload={() => triggerDownload(outputBuffer, `organized-${file.name}`)}
+          onReset={handleReset}
+          customDetails={[
+            { label: 'Total Pages', value: pages.length },
+            { label: 'Original Pages', value: history[0]?.length || pages.length }
+          ]}
+        />
+
+        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+            <span>Reorganized Document Preview</span>
+          </h3>
+          <PdfViewer data={outputBuffer} title={`organized-${file.name}`} />
+        </div>
+      </div>
     );
   }
 
