@@ -1,22 +1,39 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Droplet, 
   Download, 
-  CheckCircle2, 
   RotateCcw, 
   ShieldCheck, 
-  AlertCircle,
   FileCheck,
   ChevronRight,
+  ChevronLeft,
   Sliders,
   Eye,
-  Check
+  Type,
+  Image as ImageIcon,
+  Trash2,
+  RotateCw,
+  ZoomIn,
+  ZoomOut,
+  Move,
+  Lock,
+  Unlock,
+  Layers,
+  Sparkles,
+  Upload
 } from 'lucide-react';
-import { watermarkPdfDocument, formatBytes, triggerDownload, getPdfPageCount, WatermarkOptions } from '../../lib/pdfUtils';
+import { 
+  watermarkPdfDocument, 
+  formatBytes, 
+  triggerDownload, 
+  getPdfPageCount, 
+  parsePageRangeString,
+  WatermarkOptions 
+} from '../../lib/pdfUtils';
+import { getSafePdfBytes, createPdfLoadingTask, cleanupPdfDocument } from '../../lib/pdfjsConfig';
 import { FileDropzone } from '../FileDropzone';
 import { PdfViewer } from '../PdfViewer';
 import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
-
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
 
@@ -27,54 +44,343 @@ interface WatermarkToolProps {
   onSelectTool?: (slug: string) => void;
 }
 
+const TEXT_PRESETS = [
+  'CONFIDENTIAL',
+  'DRAFT',
+  'DO NOT COPY',
+  'SAMPLE',
+  'APPROVED',
+  'TOP SECRET',
+  'COPY',
+  'ORIGINAL',
+  'URGENT',
+  'FINAL'
+];
+
+const FONT_FAMILIES = [
+  { name: 'Sans-Serif', value: 'Inter, sans-serif' },
+  { name: 'Serif', value: 'Georgia, serif' },
+  { name: 'Monospace', value: 'Courier New, monospace' },
+  { name: 'Cursive (Great Vibes)', value: '"Great Vibes", cursive' },
+  { name: 'Cursive (Dancing Script)', value: '"Dancing Script", cursive' },
+  { name: 'Handwritten (Caveat)', value: '"Caveat", cursive' },
+  { name: 'Handwritten (Pacifico)', value: '"Pacifico", cursive' },
+  { name: 'Script (Alex Brush)', value: '"Alex Brush", cursive' },
+  { name: 'Script (Satisfy)', value: '"Satisfy", cursive' }
+];
+
+const COLOR_SWATCHES = [
+  { id: 'slate', name: 'Slate', hex: '#334155' },
+  { id: 'red', name: 'Red', hex: '#DC2626' },
+  { id: 'blue', name: 'Blue', hex: '#2563EB' },
+  { id: 'purple', name: 'Violet', hex: '#7C3AED' },
+  { id: 'emerald', name: 'Emerald', hex: '#059669' },
+  { id: 'black', name: 'Black', hex: '#000000' },
+  { id: 'white', name: 'White', hex: '#FFFFFF' }
+];
+
 export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools, onSelectTool }: WatermarkToolProps) {
   const toolData = TOOLS.find((t) => t.slug === 'watermark-pdf')!;
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [zoomScale, setZoomScale] = useState<number>(1.0);
+  const [isLoadingPages, setIsLoadingPages] = useState<boolean>(false);
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [outputBuffer, setOutputBuffer] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Watermark parameters
-  const [options, setOptions] = useState<WatermarkOptions>({
-    text: 'CONFIDENTIAL',
-    fontSize: 42,
-    opacity: 0.35,
-    rotation: -45,
-    position: 'diagonal',
-    color: 'slate',
-    targetPages: 'all'
-  });
+  // Watermark Configuration State
+  const [watermarkType, setWatermarkType] = useState<'text' | 'image'>('text');
+  
+  // Text Watermark
+  const [text, setText] = useState<string>('CONFIDENTIAL');
+  const [fontFamily, setFontFamily] = useState<string>('Inter, sans-serif');
+  const [fontSize, setFontSize] = useState<number>(36);
+  const [textColor, setTextColor] = useState<string>('#DC2626');
+  const [bold, setBold] = useState<boolean>(true);
+  const [italic, setItalic] = useState<boolean>(false);
 
+  // Image Watermark
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
+  const [imageMimeType, setImageMimeType] = useState<'image/png' | 'image/jpeg'>('image/png');
+  const [lockAspectRatio, setLockAspectRatio] = useState<boolean>(true);
+  const [imageAspectRatio, setImageAspectRatio] = useState<number>(2.0); // width/height
+
+  // Common Placement & Page Options
+  // Normalized coordinates (0..1) relative to PDF visual page
+  const [normX, setNormX] = useState<number>(0.1);
+  const [normY, setNormY] = useState<number>(0.35);
+  const [normW, setNormW] = useState<number>(0.8);
+  const [normH, setNormH] = useState<number>(0.3);
+  const [rotation, setRotation] = useState<number>(-45);
+  const [opacity, setOpacity] = useState<number>(0.35);
+
+  const [targetPages, setTargetPages] = useState<'all' | 'first' | 'odd' | 'even' | 'custom'>('all');
+  const [customPagesText, setCustomPagesText] = useState<string>('1, 2, 3');
+
+  // Canvas PDF Page Renderer Ref
+  const pageCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Interaction State (Dragging / Resizing / Rotating)
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragMode, setDragMode] = useState<'move' | 'nw' | 'ne' | 'se' | 'sw' | 'n' | 's' | 'e' | 'w' | 'rotate' | null>(null);
+  const [dragStart, setDragStart] = useState<{ mouseX: number; mouseY: number; normX: number; normY: number; normW: number; normH: number; rotation: number } | null>(null);
+
+  // Render Page preview via PDF.js whenever file or currentPage changes
+  const renderPdfPage = useCallback(async () => {
+    if (!arrayBuffer || currentPage < 1) return;
+    setIsLoadingPages(true);
+
+    let pdfProxy: any = null;
+    try {
+      const safeBytes = await getSafePdfBytes(arrayBuffer);
+      const loadingTask = createPdfLoadingTask(safeBytes);
+      pdfProxy = await loadingTask.promise;
+
+      if (pdfProxy.numPages > 0) {
+        setPageCount(pdfProxy.numPages);
+      }
+
+      const validPageNum = Math.min(Math.max(1, currentPage), pdfProxy.numPages);
+      const page = await pdfProxy.getPage(validPageNum);
+
+      const baseViewport = page.getViewport({ scale: 1.0 });
+      // Render at responsive 1.5x - 2.0x DPI for clear preview
+      const renderScale = 1.5 * zoomScale;
+      const viewport = page.getViewport({ scale: renderScale });
+
+      const canvas = pageCanvasRef.current;
+      if (canvas) {
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          await page.render({
+            canvasContext: ctx,
+            viewport,
+            canvas: canvas as any,
+          }).promise;
+        }
+      }
+    } catch (err) {
+      console.error('Failed to render PDF page preview:', err);
+    } finally {
+      cleanupPdfDocument(pdfProxy);
+      setIsLoadingPages(false);
+    }
+  }, [arrayBuffer, currentPage, zoomScale]);
+
+  useEffect(() => {
+    if (arrayBuffer) {
+      renderPdfPage();
+    }
+  }, [arrayBuffer, currentPage, zoomScale, renderPdfPage]);
+
+  // Handle File Upload
   const handleFilesSelected = async (files: File[]) => {
     const selectedFile = files[0];
     if (!selectedFile) return;
 
     if (!selectedFile.name.toLowerCase().endsWith('.pdf')) {
-      setError('Please select a valid PDF file (.pdf).');
+      setError('Please select a valid PDF document (.pdf).');
       return;
     }
+
     setError(null);
     setOutputBuffer(null);
     setFile(selectedFile);
+    setCurrentPage(1);
 
     try {
       const buffer = await selectedFile.arrayBuffer();
       setArrayBuffer(buffer);
+
       const count = await getPdfPageCount(buffer);
-      setPageCount(count);
-    } catch (err: unknown) {
-      console.error(err);
-      setError('Could not open PDF file. Ensure it is not encrypted or damaged.');
+      setPageCount(count > 0 ? count : 1);
+    } catch (err) {
+      console.error('Failed to load PDF file:', err);
+      setError('Could not open PDF document. Please verify the file is not corrupted.');
       setFile(null);
       setArrayBuffer(null);
     }
   };
 
+  // Handle Image Watermark Upload
+  const handleImageSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const imgFile = e.target.files?.[0];
+    if (!imgFile) return;
+
+    const mime = imgFile.type.includes('png') ? 'image/png' : 'image/jpeg';
+    setImageFile(imgFile);
+    setImageMimeType(mime);
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      if (dataUrl) {
+        setImageDataUrl(dataUrl);
+        // Determine image natural aspect ratio
+        const img = new Image();
+        img.onload = () => {
+          const aspect = img.naturalWidth / Math.max(1, img.naturalHeight);
+          setImageAspectRatio(aspect);
+          // Set sensible initial size in normalized coordinates
+          setNormW(0.35);
+          setNormH(0.35 / aspect);
+          setNormX(0.325);
+          setNormY(0.5 - (0.35 / aspect) / 2);
+          setWatermarkType('image');
+        };
+        img.src = dataUrl;
+      }
+    };
+    reader.readAsDataURL(imgFile);
+  };
+
+  // Preset Position Shortcuts
+  const applyPresetPosition = (pos: 'diagonal' | 'center' | 'top' | 'bottom') => {
+    if (pos === 'diagonal') {
+      setNormX(0.1);
+      setNormY(0.35);
+      setNormW(0.8);
+      setNormH(0.3);
+      setRotation(-45);
+    } else if (pos === 'center') {
+      setNormX(0.15);
+      setNormY(0.38);
+      setNormW(0.7);
+      setNormH(0.24);
+      setRotation(0);
+    } else if (pos === 'top') {
+      setNormX(0.15);
+      setNormY(0.04);
+      setNormW(0.7);
+      setNormH(0.14);
+      setRotation(0);
+    } else if (pos === 'bottom') {
+      setNormX(0.15);
+      setNormY(0.82);
+      setNormW(0.7);
+      setNormH(0.14);
+      setRotation(0);
+    }
+  };
+
+  // Mouse Interaction Handlers for Drag-and-Drop, Resizing & Rotating
+  const handlePointerDown = (
+    e: React.PointerEvent<HTMLDivElement>,
+    mode: 'move' | 'nw' | 'ne' | 'se' | 'sw' | 'n' | 's' | 'e' | 'w' | 'rotate'
+  ) => {
+    e.stopPropagation();
+    e.preventDefault();
+
+    setIsDragging(true);
+    setDragMode(mode);
+    setDragStart({
+      mouseX: e.clientX,
+      mouseY: e.clientY,
+      normX,
+      normY,
+      normW,
+      normH,
+      rotation,
+    });
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || !dragStart || !previewContainerRef.current) return;
+
+    const containerRect = previewContainerRef.current.getBoundingClientRect();
+    if (containerRect.width === 0 || containerRect.height === 0) return;
+
+    const deltaX = (e.clientX - dragStart.mouseX) / containerRect.width;
+    const deltaY = (e.clientY - dragStart.mouseY) / containerRect.height;
+
+    if (dragMode === 'move') {
+      const newX = Math.max(0, Math.min(1 - normW, dragStart.normX + deltaX));
+      const newY = Math.max(0, Math.min(1 - normH, dragStart.normY + deltaY));
+      setNormX(newX);
+      setNormY(newY);
+    } else if (dragMode === 'rotate') {
+      const centerX = containerRect.left + (dragStart.normX + dragStart.normW / 2) * containerRect.width;
+      const centerY = containerRect.top + (dragStart.normY + dragStart.normH / 2) * containerRect.height;
+      const rad = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+      let deg = Math.round((rad * 180) / Math.PI) + 90; // offset top angle
+      if (deg > 180) deg -= 360;
+      if (deg < -180) deg += 360;
+      setRotation(deg);
+    } else if (dragMode) {
+      // Resize modes
+      let newX = dragStart.normX;
+      let newY = dragStart.normY;
+      let newW = dragStart.normW;
+      let newH = dragStart.normH;
+
+      const dm: string = dragMode;
+
+      if (dm.includes('e')) {
+        newW = Math.max(0.08, dragStart.normW + deltaX);
+      }
+      if (dm.includes('s')) {
+        newH = Math.max(0.05, dragStart.normH + deltaY);
+      }
+      if (dm.includes('w')) {
+        const possibleW = dragStart.normW - deltaX;
+        if (possibleW >= 0.08) {
+          newW = possibleW;
+          newX = dragStart.normX + deltaX;
+        }
+      }
+      if (dm.includes('n')) {
+        const possibleH = dragStart.normH - deltaY;
+        if (possibleH >= 0.05) {
+          newH = possibleH;
+          newY = dragStart.normY + deltaY;
+        }
+      }
+
+      // Lock aspect ratio for image mode if enabled
+      if (watermarkType === 'image' && lockAspectRatio && imageAspectRatio > 0) {
+        if (dm === 'se' || dm === 'sw' || dm === 'ne' || dm === 'nw') {
+          newH = newW / imageAspectRatio;
+        }
+      }
+
+      setNormX(Math.max(0, Math.min(1 - newW, newX)));
+      setNormY(Math.max(0, Math.min(1 - newH, newY)));
+      setNormW(Math.min(1, newW));
+      setNormH(Math.min(1, newH));
+    }
+  };
+
+  const handlePointerUp = () => {
+    setIsDragging(false);
+    setDragMode(null);
+    setDragStart(null);
+  };
+
+  // Process and Stamp Watermark
   const handleApply = async () => {
-    if (!arrayBuffer || !options.text.trim()) {
-      setError('Please enter a watermark text.');
+    if (!arrayBuffer) {
+      setError('Please select a PDF document first.');
+      return;
+    }
+
+    if (watermarkType === 'text' && !text.trim()) {
+      setError('Please enter watermark text.');
+      return;
+    }
+
+    if (watermarkType === 'image' && !imageDataUrl) {
+      setError('Please select an image or logo file for the watermark.');
       return;
     }
 
@@ -83,7 +389,36 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
 
     try {
       await new Promise<void>((r) => requestAnimationFrame(() => r()));
-      const result = await watermarkPdfDocument(arrayBuffer, options);
+
+      let parsedCustomPages: number[] | undefined = undefined;
+      if (targetPages === 'custom') {
+        parsedCustomPages = parsePageRangeString(customPagesText, pageCount);
+        if (parsedCustomPages.length === 0) {
+          throw new Error('No valid pages specified in custom page range.');
+        }
+      }
+
+      const opts: WatermarkOptions = {
+        type: watermarkType,
+        text: text.trim(),
+        fontFamily,
+        fontSize,
+        color: textColor,
+        bold,
+        italic,
+        imageDataUrl: imageDataUrl || undefined,
+        mimeType: imageMimeType,
+        x: normX,
+        y: normY,
+        width: normW,
+        height: normH,
+        rotation,
+        opacity,
+        targetPages,
+        customPages: parsedCustomPages,
+      };
+
+      const result = await watermarkPdfDocument(arrayBuffer, opts);
       setOutputBuffer(result);
     } catch (err: unknown) {
       console.error(err);
@@ -104,18 +439,13 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
     setArrayBuffer(null);
     setOutputBuffer(null);
     setError(null);
-  };
-
-  const colorStyles: Record<string, { bg: string; text: string }> = {
-    slate: { bg: '#475569', text: '#334155' },
-    blue: { bg: '#3867C8', text: '#2563EB' },
-    red: { bg: '#DC2626', text: '#DC2626' },
-    purple: { bg: '#7C3AED', text: '#7C3AED' },
-    green: { bg: '#059669', text: '#059669' },
+    setCurrentPage(1);
+    setImageFile(null);
+    setImageDataUrl(null);
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in font-sans">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in font-sans">
       {/* Breadcrumbs */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-5">
         <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">
@@ -141,7 +471,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
             </h1>
           </div>
           <p className="mt-2 text-sm text-[#667085] max-w-2xl">
-            Stamp custom text, confidentiality labels, or copyright notices with live visual angle and opacity feedback.
+            Interactive drag-and-drop watermark editor. Stamp custom text, confidential notices, or corporate logo images directly onto PDF pages.
           </p>
         </div>
 
@@ -157,21 +487,21 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
         </div>
       )}
 
-      {/* Workspace */}
+      {/* Main Workspace */}
       {!file ? (
         <FileDropzone
           onFilesSelected={handleFilesSelected}
           label="Choose PDF file to watermark"
           sublabel="or drag and drop your document here"
-          helperText="Custom text, diagonal angles, opacity sliders & color presets"
+          helperText="Supports multi-page PDFs, text & image logos, drag-and-drop positioning"
         />
       ) : isProcessing ? (
         <PdfProcessingAnimation
-          statusMessage="Stamping watermark onto PDF..."
-          subMessage={`Applying "${options.text}" across ${options.targetPages === 'all' ? `all ${pageCount} pages` : options.targetPages}.`}
+          statusMessage="Stamping watermark onto PDF document..."
+          subMessage={`Applying ${watermarkType === 'text' ? `text "${text}"` : 'logo image'} across ${targetPages === 'all' ? `all ${pageCount} pages` : targetPages}.`}
         />
       ) : outputBuffer ? (
-        /* Result Screen with Watermarked PDF Preview */
+        /* Result Screen */
         <div className="space-y-6 animate-fade-in">
           <DownloadReadyState
             fileName={`${file.name.replace(/\.[^/.]+$/, '')}-watermarked.pdf`}
@@ -181,14 +511,14 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
             onReset={handleReset}
             downloadLabel="Download Watermarked PDF"
             resetLabel="Watermark Another PDF"
-            successMessage={`Watermark "${options.text}" applied across ${options.targetPages === 'all' ? `all ${pageCount} pages` : options.targetPages}.`}
+            successMessage={`Watermark successfully applied to ${file.name}.`}
             customDetails={[
-              { label: 'Watermark Text', value: options.text },
-              { label: 'Target Pages', value: options.targetPages === 'all' ? `All (${pageCount})` : options.targetPages },
+              { label: 'Watermark Type', value: watermarkType === 'text' ? 'Custom Text' : 'Image / Logo' },
+              { label: 'Target Pages', value: targetPages === 'all' ? `All (${pageCount} pages)` : targetPages },
+              { label: 'Opacity', value: `${Math.round(opacity * 100)}%` }
             ]}
           />
 
-          {/* Watermarked Document Live Preview */}
           <div className="mt-6">
             <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
               <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
@@ -198,6 +528,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
           </div>
         </div>
       ) : (
+        /* Interactive Watermark Editor Workspace */
         <div className="space-y-6">
           {/* File bar */}
           <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
@@ -212,117 +543,315 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                 <p className="text-xs text-[#667085] flex items-center gap-2 mt-0.5">
                   <span className="tabular-nums font-mono">{formatBytes(file.size)}</span>
                   <span>·</span>
-                  <span>{pageCount} total {pageCount === 1 ? 'page' : 'pages'}</span>
+                  <span className="font-medium text-[#202938]">{pageCount} total {pageCount === 1 ? 'page' : 'pages'} detected</span>
                 </p>
               </div>
             </div>
 
             <button
               onClick={handleReset}
-              className="h-8 px-2.5 text-xs text-[#667085] hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+              className="h-8 px-3 text-xs text-[#667085] hover:text-red-600 rounded-lg transition-colors cursor-pointer border border-[#DFE2DF] bg-white hover:bg-[#F9FAFB]"
             >
               Change File
             </button>
           </div>
 
-          {/* Configuration Grid + Live Preview */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
-            {/* Left: Watermark Controls (7 cols) */}
-            <div className="lg:col-span-7 bg-white border border-[#DFE2DF] rounded-xl p-5 space-y-4 shadow-2xs">
-              <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#667085] border-b border-[#DFE2DF] pb-3">
-                <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
-                <span>Watermark Configuration</span>
-              </div>
-
-              {/* Text Input */}
-              <div>
-                <label className="text-xs font-semibold text-[#202938] block mb-1.5">
-                  Watermark Text
-                </label>
-                <input
-                  type="text"
-                  value={options.text}
-                  onChange={(e) => setOptions({ ...options, text: e.target.value })}
-                  placeholder="e.g. CONFIDENTIAL, DRAFT, COPY..."
-                  className="w-full h-10 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none transition-colors"
-                />
-                {/* Preset suggestions */}
-                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                  {['CONFIDENTIAL', 'DRAFT', 'DO NOT COPY', 'SAMPLE', 'APPROVED', 'ORIGINAL'].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setOptions({ ...options, text: preset })}
-                      className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
-                        options.text === preset
-                          ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]'
-                          : 'bg-white border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5]'
-                      }`}
-                    >
-                      {preset}
-                    </button>
-                  ))}
+            {/* Left Controls Column (5 cols) */}
+            <div className="lg:col-span-5 space-y-5">
+              
+              {/* Type Switcher: Text vs Image */}
+              <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#667085]">
+                  <Layers className="w-3.5 h-3.5 text-[#3867C8]" />
+                  <span>Watermark Type</span>
                 </div>
-              </div>
 
-              {/* Opacity & Font Size sliders */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                <div>
-                  <div className="flex justify-between text-xs font-medium text-[#667085] mb-1.5">
-                    <span>Opacity</span>
-                    <span className="text-[#3867C8] font-mono font-semibold">{Math.round(options.opacity * 100)}%</span>
+                <div className="grid grid-cols-2 gap-2 bg-[#F0F1ED] p-1 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setWatermarkType('text')}
+                    className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                      watermarkType === 'text'
+                        ? 'bg-white text-[#3867C8] shadow-xs'
+                        : 'text-[#667085] hover:text-[#202938]'
+                    }`}
+                  >
+                    <Type className="w-3.5 h-3.5" />
+                    <span>Text Watermark</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setWatermarkType('image')}
+                    className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                      watermarkType === 'image'
+                        ? 'bg-white text-[#3867C8] shadow-xs'
+                        : 'text-[#667085] hover:text-[#202938]'
+                    }`}
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    <span>Logo / Image</span>
+                  </button>
+                </div>
+
+                {/* Text Watermark Controls */}
+                {watermarkType === 'text' ? (
+                  <div className="space-y-3.5 pt-1">
+                    <div>
+                      <label className="text-xs font-semibold text-[#202938] block mb-1">
+                        Watermark Text
+                      </label>
+                      <input
+                        type="text"
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                        placeholder="e.g. CONFIDENTIAL"
+                        className="w-full h-9 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none transition-colors"
+                      />
+                      {/* Presets */}
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {TEXT_PRESETS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setText(preset)}
+                            className={`px-2 py-0.5 text-[10px] font-medium rounded border transition-colors cursor-pointer ${
+                              text === preset
+                                ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]'
+                                : 'bg-white border-[#DFE2DF] text-[#667085] hover:bg-[#F0F1ED]'
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-[#202938] block mb-1">
+                        Font Family
+                      </label>
+                      <select
+                        value={fontFamily}
+                        onChange={(e) => setFontFamily(e.target.value)}
+                        className="w-full h-9 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none cursor-pointer"
+                      >
+                        {FONT_FAMILIES.map((f) => (
+                          <option key={f.name} value={f.value} style={{ fontFamily: f.value }}>
+                            {f.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <div className="flex justify-between text-xs font-medium text-[#667085] mb-1">
+                          <span>Font Size</span>
+                          <span className="text-[#3867C8] font-mono font-semibold">{fontSize}pt</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="14"
+                          max="90"
+                          step="2"
+                          value={fontSize}
+                          onChange={(e) => setFontSize(parseInt(e.target.value, 10))}
+                          className="w-full accent-[#3867C8] cursor-pointer"
+                        />
+                      </div>
+
+                      <div className="flex items-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setBold(!bold)}
+                          className={`h-9 px-3 rounded-lg border text-xs font-bold transition-all cursor-pointer flex-1 ${
+                            bold ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]' : 'bg-white border-[#DFE2DF] text-[#667085]'
+                          }`}
+                        >
+                          Bold
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setItalic(!italic)}
+                          className={`h-9 px-3 rounded-lg border text-xs italic font-serif transition-all cursor-pointer flex-1 ${
+                            italic ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]' : 'bg-white border-[#DFE2DF] text-[#667085]'
+                          }`}
+                        >
+                          Italic
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Color selection */}
+                    <div>
+                      <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                        Font Color
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          value={textColor}
+                          onChange={(e) => setTextColor(e.target.value)}
+                          className="w-8 h-8 rounded-lg border border-[#DFE2DF] cursor-pointer p-0.5 bg-white shrink-0"
+                        />
+                        <div className="flex flex-wrap gap-1.5 flex-1">
+                          {COLOR_SWATCHES.map((swatch) => (
+                            <button
+                              key={swatch.id}
+                              type="button"
+                              onClick={() => setTextColor(swatch.hex)}
+                              title={swatch.name}
+                              className={`w-6 h-6 rounded-full border transition-all cursor-pointer ${
+                                textColor.toLowerCase() === swatch.hex.toLowerCase()
+                                  ? 'ring-2 ring-[#3867C8] ring-offset-1 scale-110'
+                                  : 'border-[#DFE2DF] hover:scale-105'
+                              }`}
+                              style={{ backgroundColor: swatch.hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <input
-                    type="range"
-                    min="0.1"
-                    max="1.0"
-                    step="0.05"
-                    value={options.opacity}
-                    onChange={(e) => setOptions({ ...options, opacity: parseFloat(e.target.value) })}
-                    className="w-full accent-[#3867C8] cursor-pointer"
-                  />
-                </div>
+                ) : (
+                  /* Image / Logo Watermark Controls */
+                  <div className="space-y-3.5 pt-1">
+                    <div>
+                      <label className="text-xs font-semibold text-[#202938] block mb-1">
+                        Select Watermark Image / Logo
+                      </label>
+                      
+                      {imageDataUrl ? (
+                        <div className="bg-[#F0F1ED] border border-[#DFE2DF] rounded-xl p-3 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <img
+                              src={imageDataUrl}
+                              alt="Watermark Logo Preview"
+                              className="w-12 h-12 object-contain bg-white rounded-lg border border-[#DFE2DF] p-1 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-[#202938] truncate">
+                                {imageFile?.name || 'Watermark Logo'}
+                              </p>
+                              <p className="text-[11px] text-[#667085] uppercase font-mono">
+                                {imageMimeType.replace('image/', '')}
+                              </p>
+                            </div>
+                          </div>
 
-                <div>
-                  <div className="flex justify-between text-xs font-medium text-[#667085] mb-1.5">
-                    <span>Font Size</span>
-                    <span className="text-[#3867C8] font-mono font-semibold">{options.fontSize}pt</span>
+                          <label className="h-7 px-2.5 text-[11px] font-medium text-[#3867C8] bg-white border border-[#DFE2DF] hover:bg-[#EDF3FF] rounded-md flex items-center gap-1 cursor-pointer transition-colors">
+                            <Upload className="w-3 h-3" />
+                            <span>Change</span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={handleImageSelected}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      ) : (
+                        <label className="border-2 border-dashed border-[#DFE2DF] hover:border-[#3867C8] bg-[#F0F1ED] hover:bg-[#EDF3FF] rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors group text-center">
+                          <Upload className="w-6 h-6 text-[#667085] group-hover:text-[#3867C8]" />
+                          <div>
+                            <span className="text-xs font-semibold text-[#202938] group-hover:text-[#3867C8]">
+                              Upload PNG / JPG Logo
+                            </span>
+                            <p className="text-[11px] text-[#667085] mt-0.5">
+                              Supports transparent PNGs & high-res branding logos
+                            </p>
+                          </div>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            onChange={handleImageSelected}
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-xs font-medium text-[#667085]">Maintain Aspect Ratio</span>
+                      <button
+                        type="button"
+                        onClick={() => setLockAspectRatio(!lockAspectRatio)}
+                        className={`px-2.5 py-1 rounded-md border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                          lockAspectRatio
+                            ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]'
+                            : 'bg-white border-[#DFE2DF] text-[#667085]'
+                        }`}
+                      >
+                        {lockAspectRatio ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                        <span>{lockAspectRatio ? 'Locked' : 'Unlocked'}</span>
+                      </button>
+                    </div>
                   </div>
-                  <input
-                    type="range"
-                    min="18"
-                    max="80"
-                    step="2"
-                    value={options.fontSize}
-                    onChange={(e) => setOptions({ ...options, fontSize: parseInt(e.target.value, 10) })}
-                    className="w-full accent-[#3867C8] cursor-pointer"
-                  />
-                </div>
+                )}
               </div>
 
-              {/* Position and Color Selection */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              {/* Shared Options: Opacity, Angle, Presets, Target Pages */}
+              <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#667085]">
+                  <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
+                  <span>Position & Page Scope</span>
+                </div>
+
+                {/* Opacity & Rotation */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <div className="flex justify-between text-xs font-medium text-[#667085] mb-1">
+                      <span>Opacity</span>
+                      <span className="text-[#3867C8] font-mono font-semibold">{Math.round(opacity * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.05"
+                      max="1.0"
+                      step="0.05"
+                      value={opacity}
+                      onChange={(e) => setOpacity(parseFloat(e.target.value))}
+                      className="w-full accent-[#3867C8] cursor-pointer"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-medium text-[#667085] mb-1">
+                      <span>Rotation</span>
+                      <span className="text-[#3867C8] font-mono font-semibold">{rotation}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-180"
+                      max="180"
+                      step="5"
+                      value={rotation}
+                      onChange={(e) => setRotation(parseInt(e.target.value, 10))}
+                      className="w-full accent-[#3867C8] cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {/* Preset Location Buttons */}
                 <div>
                   <label className="text-xs font-semibold text-[#202938] block mb-1.5">
-                    Position & Angle
+                    Quick Position Presets
                   </label>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-4 gap-1.5">
                     {[
-                      { id: 'diagonal', label: 'Diagonal (-45°)' },
-                      { id: 'center', label: 'Center (0°)' },
+                      { id: 'diagonal', label: 'Diagonal' },
+                      { id: 'center', label: 'Center' },
                       { id: 'top', label: 'Top Header' },
                       { id: 'bottom', label: 'Bottom Footer' }
                     ].map((pos) => (
                       <button
                         key={pos.id}
                         type="button"
-                        onClick={() => setOptions({ ...options, position: pos.id as any })}
-                        className={`py-1.5 px-2 text-center text-xs font-medium rounded-md border transition-all cursor-pointer ${
-                          options.position === pos.id
-                            ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                            : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
-                        }`}
+                        onClick={() => applyPresetPosition(pos.id as any)}
+                        className="py-1.5 text-[11px] font-medium text-[#667085] bg-white hover:bg-[#EDF3FF] hover:text-[#3867C8] hover:border-[#3867C8] border border-[#DFE2DF] rounded-md transition-all cursor-pointer text-center"
                       >
                         {pos.label}
                       </button>
@@ -330,102 +859,257 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                   </div>
                 </div>
 
+                {/* Target Pages */}
                 <div>
                   <label className="text-xs font-semibold text-[#202938] block mb-1.5">
-                    Watermark Color
+                    Apply To Pages
                   </label>
-                  <div className="grid grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1.5 mb-2">
                     {[
-                      { id: 'slate', label: 'Slate', bg: '#475569' },
-                      { id: 'blue', label: 'Blue', bg: '#3867C8' },
-                      { id: 'red', label: 'Red', bg: '#DC2626' },
-                      { id: 'purple', label: 'Violet', bg: '#7C3AED' }
-                    ].map((c) => (
+                      { id: 'all', label: 'All Pages' },
+                      { id: 'first', label: 'First Page' },
+                      { id: 'odd', label: 'Odd Pages' },
+                      { id: 'even', label: 'Even Pages' },
+                      { id: 'custom', label: 'Custom' },
+                    ].map((scope) => (
                       <button
-                        key={c.id}
+                        key={scope.id}
                         type="button"
-                        onClick={() => setOptions({ ...options, color: c.id as any })}
-                        className={`py-1.5 rounded-md border flex flex-col items-center gap-1 transition-all cursor-pointer ${
-                          options.color === c.id
-                            ? 'border-[#3867C8] bg-[#EDF3FF] ring-1 ring-[#3867C8]'
-                            : 'border-[#DFE2DF] bg-white hover:bg-[#E8EDF5]'
+                        onClick={() => setTargetPages(scope.id as any)}
+                        className={`py-1.5 px-2 text-center text-xs font-medium rounded-md border transition-all cursor-pointer ${
+                          targetPages === scope.id
+                            ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
+                            : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#F0F1ED]'
                         }`}
                       >
-                        <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: c.bg }} />
-                        <span className="text-[10px] text-[#667085] font-medium">{c.label}</span>
+                        {scope.label}
                       </button>
                     ))}
                   </div>
+
+                  {targetPages === 'custom' && (
+                    <input
+                      type="text"
+                      value={customPagesText}
+                      onChange={(e) => setCustomPagesText(e.target.value)}
+                      placeholder="e.g. 1, 3, 5-8"
+                      className="w-full h-8 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-mono text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none"
+                    />
+                  )}
                 </div>
               </div>
+
+              {/* Action Button */}
+              <button
+                onClick={handleApply}
+                disabled={isProcessing || (watermarkType === 'text' && !text.trim()) || (watermarkType === 'image' && !imageDataUrl)}
+                className="w-full h-11 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-40 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+              >
+                {isProcessing ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Processing Document...</span>
+                  </>
+                ) : (
+                  <>
+                    <Droplet className="w-4 h-4" />
+                    <span>Apply Watermark to PDF</span>
+                  </>
+                )}
+              </button>
             </div>
 
-            {/* Right: Real-time Live Page Preview (5 cols) */}
-            <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-5 flex flex-col items-center justify-center shadow-2xs">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#667085] mb-4">
-                <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
-                <span>Live Interactive Sheet Preview</span>
-              </div>
+            {/* Right Column: Interactive Canvas Page Preview (7 cols) */}
+            <div className="lg:col-span-7 space-y-3">
+              
+              {/* Preview Bar Controls: Page Navigation & Zoom */}
+              <div className="bg-white border border-[#DFE2DF] rounded-xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-2xs">
+                {/* Page Navigation */}
+                <div className="flex items-center gap-2 text-xs">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage <= 1}
+                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] disabled:opacity-30 cursor-pointer"
+                    title="Previous Page"
+                  >
+                    <ChevronLeft className="w-4 h-4 text-[#202938]" />
+                  </button>
 
-              {/* Preview Sheet */}
-              <div className="relative w-52 aspect-[1/1.3] bg-[#E7E9E7] rounded-lg border border-[#DFE2DF] p-4 flex items-center justify-center overflow-hidden shadow-xs">
-                {/* Background placeholder text lines simulating document body */}
-                <div className="absolute inset-x-4 top-6 space-y-1.5 pointer-events-none opacity-25">
-                  <div className="h-1.5 w-3/4 bg-[#202938] rounded" />
-                  <div className="h-1.5 w-full bg-[#202938] rounded" />
-                  <div className="h-1.5 w-5/6 bg-[#202938] rounded" />
-                  <div className="h-1.5 w-4/6 bg-[#202938] rounded" />
-                  <div className="h-1.5 w-full bg-[#202938] rounded" />
-                  <div className="h-1.5 w-3/5 bg-[#202938] rounded" />
+                  <span className="font-medium text-[#202938] text-xs">
+                    Page <span className="font-semibold">{currentPage}</span> of {pageCount}
+                  </span>
+
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(pageCount, p + 1))}
+                    disabled={currentPage >= pageCount}
+                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] disabled:opacity-30 cursor-pointer"
+                    title="Next Page"
+                  >
+                    <ChevronRight className="w-4 h-4 text-[#202938]" />
+                  </button>
                 </div>
 
-                {/* Overlaid dynamic watermark */}
+                {/* Zoom controls */}
+                <div className="flex items-center gap-2 text-xs">
+                  <button
+                    onClick={() => setZoomScale((z) => Math.max(0.6, z - 0.15))}
+                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] cursor-pointer"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-3.5 h-3.5 text-[#202938]" />
+                  </button>
+
+                  <span className="font-mono text-[11px] text-[#667085] min-w-[40px] text-center">
+                    {Math.round(zoomScale * 100)}%
+                  </span>
+
+                  <button
+                    onClick={() => setZoomScale((z) => Math.min(2.0, z + 0.15))}
+                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] cursor-pointer"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5 text-[#202938]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Interactive PDF Page Preview Container */}
+              <div
+                className="bg-[#E7E9E7] border border-[#DFE2DF] rounded-xl p-6 flex items-center justify-center min-h-[520px] overflow-auto relative shadow-inner select-none"
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+              >
+                {isLoadingPages && (
+                  <div className="absolute inset-0 bg-white/70 backdrop-blur-2xs z-20 flex items-center justify-center gap-2 text-xs font-semibold text-[#3867C8]">
+                    <div className="w-4 h-4 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin" />
+                    <span>Loading Page {currentPage}...</span>
+                  </div>
+                )}
+
+                {/* PDF Canvas with Drag-and-Drop Watermark Overlay */}
                 <div
-                  className="font-bold select-none pointer-events-none text-center transition-all duration-150 tracking-wider"
+                  ref={previewContainerRef}
+                  className="relative bg-white shadow-lg rounded border border-[#DFE2DF] inline-block"
                   style={{
-                    color: colorStyles[options.color]?.text || '#334155',
-                    opacity: options.opacity,
-                    fontSize: `${Math.max(13, Math.round(options.fontSize * 0.42))}px`,
-                    transform: options.position === 'diagonal' ? 'rotate(-45deg)' : 'none',
-                    position: options.position === 'top' ? 'absolute' : options.position === 'bottom' ? 'absolute' : 'relative',
-                    top: options.position === 'top' ? '18px' : undefined,
-                    bottom: options.position === 'bottom' ? '18px' : undefined,
+                    transform: `scale(${zoomScale})`,
+                    transformOrigin: 'top center',
+                    transition: isDragging ? 'none' : 'transform 0.15s ease-out',
                   }}
                 >
-                  {options.text || 'WATERMARK'}
+                  {/* PDF Page Canvas */}
+                  <canvas ref={pageCanvasRef} className="block pointer-events-none" />
+
+                  {/* Drag-and-Drop Watermark Overlay Bounding Box */}
+                  <div
+                    onPointerDown={(e) => handlePointerDown(e, 'move')}
+                    className="absolute cursor-move border-2 border-[#3867C8] group rounded transition-colors"
+                    style={{
+                      left: `${normX * 100}%`,
+                      top: `${normY * 100}%`,
+                      width: `${normW * 100}%`,
+                      height: `${normH * 100}%`,
+                      transform: `rotate(${rotation}deg)`,
+                      transformOrigin: 'center center',
+                    }}
+                  >
+                    {/* Watermark Content Rendering inside box */}
+                    <div
+                      className="w-full h-full flex items-center justify-center overflow-hidden pointer-events-none p-1"
+                      style={{ opacity }}
+                    >
+                      {watermarkType === 'text' ? (
+                        <div
+                          className="text-center font-bold tracking-wider leading-tight w-full break-words select-none"
+                          style={{
+                            fontFamily,
+                            fontSize: `${fontSize * zoomScale * 0.75}px`,
+                            color: textColor,
+                            fontWeight: bold ? '700' : '400',
+                            fontStyle: italic ? 'italic' : 'normal',
+                          }}
+                        >
+                          {text || 'WATERMARK'}
+                        </div>
+                      ) : imageDataUrl ? (
+                        <img
+                          src={imageDataUrl}
+                          alt="Watermark Logo"
+                          className="max-w-full max-h-full object-contain pointer-events-none"
+                        />
+                      ) : (
+                        <div className="text-xs text-[#3867C8] font-semibold flex items-center gap-1 bg-white/80 px-2 py-1 rounded">
+                          <ImageIcon className="w-3.5 h-3.5" />
+                          <span>Upload Image Logo</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Rotation Handle Top Center */}
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'rotate')}
+                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#3867C8] text-white flex items-center justify-center cursor-grab active:cursor-grabbing shadow-sm hover:scale-110 transition-transform"
+                      title="Drag to Rotate Angle"
+                    >
+                      <RotateCw className="w-3 h-3" />
+                      {/* Connecting Line */}
+                      <div className="absolute top-5 left-1/2 -translate-x-1/2 w-0.5 h-2 bg-[#3867C8]" />
+                    </div>
+
+                    {/* Resize Corner Handles */}
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'nw')}
+                      className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nwse-resize shadow-xs"
+                    />
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'ne')}
+                      className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nesw-resize shadow-xs"
+                    />
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'se')}
+                      className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nwse-resize shadow-xs"
+                    />
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'sw')}
+                      className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nesw-resize shadow-xs"
+                    />
+
+                    {/* Resize Edge Handles */}
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'n')}
+                      className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#3867C8] rounded-xs cursor-ns-resize"
+                    />
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 's')}
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#3867C8] rounded-xs cursor-ns-resize"
+                    />
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'w')}
+                      className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#3867C8] rounded-xs cursor-ew-resize"
+                    />
+                    <div
+                      onPointerDown={(e) => handlePointerDown(e, 'e')}
+                      className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#3867C8] rounded-xs cursor-ew-resize"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <span className="text-[11px] text-[#667085] mt-3">
-                Will be stamped across all {pageCount} pages
-              </span>
+              {/* Helper Bar below Preview */}
+              <div className="flex items-center justify-between text-xs text-[#667085] px-1">
+                <div className="flex items-center gap-1.5">
+                  <Move className="w-3.5 h-3.5 text-[#3867C8]" />
+                  <span>Click and drag watermark box to position anywhere on page. Use top handle to rotate.</span>
+                </div>
+                <div className="tabular-nums font-mono text-[11px]">
+                  Pos: {Math.round(normX * 100)}%, {Math.round(normY * 100)}%
+                </div>
+              </div>
             </div>
-          </div>
-
-          {/* Action Trigger */}
-          <div className="flex justify-end pt-1">
-            <button
-              onClick={handleApply}
-              disabled={isProcessing || !options.text.trim()}
-              className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-40 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
-            >
-              {isProcessing ? (
-                <>
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Stamping Watermark...</span>
-                </>
-              ) : (
-                <>
-                  <Droplet className="w-4 h-4" />
-                  <span>Apply Watermark to PDF</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       )}
 
-      {/* Phase 3 SEO Content & Phase 4 Internal Linking */}
+      {/* SEO Content & Navigation */}
       <ToolSeoContent tool={toolData} onSelectTool={onSelectTool || (() => {})} />
     </div>
   );

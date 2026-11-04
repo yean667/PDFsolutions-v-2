@@ -444,13 +444,103 @@ export async function rotatePdfDocument(
  * Add Watermark to PDF
  */
 export interface WatermarkOptions {
-  text: string;
-  fontSize: number;
-  opacity: number; // 0.1 to 1.0
+  type?: 'text' | 'image';
+  text?: string;
+  fontFamily?: string;
+  fontSize?: number;
+  color?: string; // hex color e.g. "#DC2626" or "slate" | "red" | "blue" | "purple"
+  bold?: boolean;
+  italic?: boolean;
+
+  // Image watermark options
+  imageDataUrl?: string;
+  mimeType?: 'image/png' | 'image/jpeg';
+
+  // Normalized placement coordinates (0..1 relative to page bounds)
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+
+  opacity: number; // 0.0 to 1.0
   rotation: number; // in degrees e.g. -45, 0, 45, 90
-  position: 'center' | 'top' | 'bottom' | 'diagonal';
-  color: 'purple' | 'slate' | 'red' | 'blue';
-  targetPages: 'all' | 'first' | 'odd' | 'even';
+  position?: 'center' | 'top' | 'bottom' | 'diagonal' | 'custom';
+  targetPages: 'all' | 'first' | 'odd' | 'even' | 'custom';
+  customPages?: number[];
+}
+
+/**
+ * Render typed text watermark into a high-DPI transparent PNG canvas buffer
+ */
+async function renderTextWatermarkToPngBytes(
+  text: string,
+  widthPt: number,
+  heightPt: number,
+  fontFamily?: string,
+  fontSizePt?: number,
+  color?: string,
+  bold?: boolean,
+  italic?: boolean
+): Promise<Uint8Array | null> {
+  try {
+    if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
+      await (document as any).fonts.ready.catch(() => {});
+    }
+
+    const dpr = 4; // 288 DPI high resolution
+    const safeW = Math.max(16, Math.round(widthPt * dpr));
+    const safeH = Math.max(12, Math.round(heightPt * dpr));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = safeW;
+    canvas.height = safeH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.clearRect(0, 0, safeW, safeH);
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const fSize = Math.max(10, fontSizePt || 36);
+    const fontStyle = italic ? 'italic' : 'normal';
+    const fontWeight = bold ? '700' : '400';
+    const fontFam = fontFamily || 'Inter, sans-serif';
+
+    ctx.font = `${fontStyle} ${fontWeight} ${fSize}px ${fontFam}`;
+
+    let fillColor = color || '#334155';
+    if (color === 'slate') fillColor = '#334155';
+    if (color === 'blue') fillColor = '#2563EB';
+    if (color === 'red') fillColor = '#DC2626';
+    if (color === 'purple') fillColor = '#7C3AED';
+
+    ctx.fillStyle = fillColor;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+
+    const lines = (text || 'WATERMARK').split(/\r?\n/);
+    const lineHeight = fSize * 1.2;
+    const totalHeight = lines.length * lineHeight;
+    const startY = (heightPt - totalHeight) / 2 + lineHeight / 2;
+
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], widthPt / 2, startY + i * lineHeight);
+    }
+
+    ctx.restore();
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const base64 = dataUrl.split(',')[1];
+    const binaryStr = atob(base64);
+    const bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
+    }
+    return bytes;
+  } catch (err) {
+    console.error('Failed to render text watermark to PNG:', err);
+    return null;
+  }
 }
 
 export async function watermarkPdfDocument(
@@ -459,49 +549,168 @@ export async function watermarkPdfDocument(
 ): Promise<Uint8Array> {
   const safeData = buffer instanceof Uint8Array ? safeCloneUint8Array(buffer) : safeCloneArrayBuffer(buffer);
   const pdfDoc = await PDFDocument.load(safeData, { ignoreEncryption: true });
-  const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const pages = pdfDoc.getPages();
 
-  let colorRgb = rgb(0.388, 0.357, 1); // #635BFF default
-  if (options.color === 'slate') colorRgb = rgb(0.2, 0.2, 0.25);
-  if (options.color === 'red') colorRgb = rgb(0.9, 0.2, 0.2);
-  if (options.color === 'blue') colorRgb = rgb(0.2, 0.4, 0.9);
+  if (pages.length === 0) {
+    throw new Error('PDF document contains no pages.');
+  }
 
-  pages.forEach((page, index) => {
+  // Pre-decode image or render text
+  let cachedEmbeddedImg: any = null;
+
+  for (let index = 0; index < pages.length; index++) {
     const pageNum = index + 1;
-    if (options.targetPages === 'first' && pageNum !== 1) return;
-    if (options.targetPages === 'odd' && pageNum % 2 === 0) return;
-    if (options.targetPages === 'even' && pageNum % 2 !== 0) return;
 
-    const { width, height } = page.getSize();
-    const cleanText = sanitizeForWinAnsi(options.text, font);
-    const textWidth = safeWidthOfText(font, cleanText, options.fontSize);
-    const textHeight = font.heightAtSize(options.fontSize);
+    // Filter target pages
+    if (options.targetPages === 'first' && pageNum !== 1) continue;
+    if (options.targetPages === 'odd' && pageNum % 2 === 0) continue;
+    if (options.targetPages === 'even' && pageNum % 2 !== 0) continue;
+    if (options.targetPages === 'custom' && Array.isArray(options.customPages) && !options.customPages.includes(pageNum)) continue;
 
-    let x = width / 2 - textWidth / 2;
-    let y = height / 2 - textHeight / 2;
-    let angle = options.rotation;
+    const page = pages[index];
+
+    // Page visual dimensions and orientation
+    const baseBox = page.getCropBox() ?? page.getMediaBox();
+    const boxX = baseBox.x;
+    const boxY = baseBox.y;
+    const boxW = baseBox.width;
+    const boxH = baseBox.height;
+    const pageRotation = ((page.getRotation().angle % 360) + 360) % 360;
+    const isSideways = pageRotation === 90 || pageRotation === 270;
+    const visualW = isSideways ? boxH : boxW;
+    const visualH = isSideways ? boxW : boxH;
+
+    // Normalized bounds (0..1)
+    let normX = options.x ?? 0.15;
+    let normY = options.y ?? 0.4;
+    let normW = options.width ?? 0.7;
+    let normH = options.height ?? 0.2;
+    let rotationAngle = options.rotation ?? 0;
 
     if (options.position === 'top') {
-      y = height - 100;
+      normX = options.x ?? 0.15;
+      normY = options.y ?? 0.05;
+      normW = options.width ?? 0.7;
+      normH = options.height ?? 0.12;
+      rotationAngle = options.rotation ?? 0;
     } else if (options.position === 'bottom') {
-      y = 100;
-    } else if (options.position === 'diagonal') {
-      angle = -45;
-      x = width / 2;
-      y = height / 2;
+      normX = options.x ?? 0.15;
+      normY = options.y ?? 0.83;
+      normW = options.width ?? 0.7;
+      normH = options.height ?? 0.12;
+      rotationAngle = options.rotation ?? 0;
+    } else if (options.position === 'diagonal' && options.x === undefined) {
+      normX = 0.1;
+      normY = 0.35;
+      normW = 0.8;
+      normH = 0.3;
+      rotationAngle = options.rotation ?? -45;
     }
 
-    safeDrawText(page, cleanText, {
-      x,
-      y,
-      size: options.fontSize,
-      font,
-      color: colorRgb,
-      opacity: options.opacity,
-      rotate: degrees(angle),
-    });
-  });
+    const wPt = Math.max(10, normW * visualW);
+    const hPt = Math.max(10, normH * visualH);
+
+    // Embed content image
+    if (!cachedEmbeddedImg) {
+      if (options.type === 'image' && options.imageDataUrl) {
+        const trimmed = options.imageDataUrl.trim();
+        const isJpegHeader = /^data:image\/jpe?g/i.test(trimmed);
+        const base64Data = trimmed.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
+        const binaryStr = atob(base64Data);
+        const bytes = new Uint8Array(binaryStr.length);
+        for (let i = 0; i < binaryStr.length; i++) bytes[i] = binaryStr.charCodeAt(i);
+
+        const isPngMagic = bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+        cachedEmbeddedImg = (isPngMagic || (!isJpegHeader && options.mimeType === 'image/png'))
+          ? await pdfDoc.embedPng(bytes)
+          : await pdfDoc.embedJpg(bytes);
+      } else {
+        const textPng = await renderTextWatermarkToPngBytes(
+          options.text || 'WATERMARK',
+          wPt,
+          hPt,
+          options.fontFamily,
+          options.fontSize,
+          options.color,
+          options.bold,
+          options.italic
+        );
+        if (textPng) {
+          cachedEmbeddedImg = await pdfDoc.embedPng(textPng);
+        }
+      }
+    }
+
+    if (cachedEmbeddedImg) {
+      // Calculate rotated visual center in PDF point space
+      const cxVis = (normX + normW / 2) * visualW;
+      const cyVis = (normY + normH / 2) * visualH;
+
+      let cxPdf: number;
+      let cyPdf: number;
+
+      if (pageRotation === 90) {
+        cxPdf = boxX + cyVis;
+        cyPdf = boxY + cxVis;
+      } else if (pageRotation === 180) {
+        cxPdf = boxX + (boxW - cxVis);
+        cyPdf = boxY + cyVis;
+      } else if (pageRotation === 270) {
+        cxPdf = boxX + (boxW - cyVis);
+        cyPdf = boxY + (boxH - cxVis);
+      } else {
+        cxPdf = boxX + cxVis;
+        cyPdf = boxY + (boxH - cyVis);
+      }
+
+      const totalClockwiseDeg = rotationAngle + pageRotation;
+      const ccwDeg = -totalClockwiseDeg;
+      const rad = (ccwDeg * Math.PI) / 180;
+
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const drawX = cxPdf - ((wPt / 2) * cos - (hPt / 2) * sin);
+      const drawY = cyPdf - ((wPt / 2) * sin + (hPt / 2) * cos);
+
+      const clampedOpacity = Math.max(0.01, Math.min(1, options.opacity ?? 0.35));
+
+      page.drawImage(cachedEmbeddedImg, {
+        x: drawX,
+        y: drawY,
+        width: wPt,
+        height: hPt,
+        rotate: degrees(ccwDeg),
+        opacity: clampedOpacity,
+      });
+    } else {
+      // Fallback: draw vector text directly via pdf-lib if canvas image failed
+      const font = await pdfDoc.embedFont(options.bold ? StandardFonts.HelveticaBold : StandardFonts.Helvetica);
+      let colorRgb = rgb(0.2, 0.2, 0.25);
+      if (options.color === 'slate') colorRgb = rgb(0.2, 0.2, 0.25);
+      if (options.color === 'red') colorRgb = rgb(0.86, 0.15, 0.15);
+      if (options.color === 'blue') colorRgb = rgb(0.14, 0.38, 0.92);
+      if (options.color === 'purple') colorRgb = rgb(0.48, 0.22, 0.93);
+
+      const cleanText = sanitizeForWinAnsi(options.text || 'WATERMARK', font);
+      const fSize = options.fontSize || 36;
+      const textWidth = safeWidthOfText(font, cleanText, fSize);
+      const textHeight = font.heightAtSize(fSize);
+
+      const x = (normX + normW / 2) * visualW - textWidth / 2;
+      const y = visualH - ((normY + normH / 2) * visualH) - textHeight / 2;
+
+      safeDrawText(page, cleanText, {
+        x,
+        y,
+        size: fSize,
+        font,
+        color: colorRgb,
+        opacity: options.opacity ?? 0.35,
+        rotate: degrees(-rotationAngle),
+      });
+    }
+  }
 
   return await pdfDoc.save();
 }
