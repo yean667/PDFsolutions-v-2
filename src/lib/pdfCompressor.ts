@@ -23,6 +23,28 @@ import { formatBytes, validatePdfBytes } from './pdfUtils';
 
 export type CompressionLevel = 'extreme' | 'recommended' | 'less';
 
+export interface ImageOptimizationRecord {
+  objectRef: string;
+  originalWidth: number;
+  originalHeight: number;
+  optimizedWidth: number;
+  optimizedHeight: number;
+  originalBytes: number;
+  optimizedBytes: number;
+  filterUsed: string;
+}
+
+export interface CompressionDiagnostics {
+  originalSizeBytes: number;
+  outputSizeBytes: number;
+  compressionMethod: string;
+  imagesDetected: number;
+  imagesRecompressed: number;
+  imageDimensions: ImageOptimizationRecord[];
+  compressionErrors: string[];
+  processingDurationMs: number;
+}
+
 export interface CompressResult {
   outputBuffer: Uint8Array;
   originalSize: number;
@@ -31,6 +53,7 @@ export interface CompressResult {
   percentageReduced: number;
   alreadyOptimized: boolean;
   message: string;
+  diagnostics: CompressionDiagnostics;
 }
 
 interface LevelConfig {
@@ -1443,6 +1466,9 @@ async function optimizePdfInPlace(
   buffer: Uint8Array;
   foundImageCount: number;
   optimizedImageCount: number;
+  imageRecords: ImageOptimizationRecord[];
+  errors: string[];
+  objectStreamMode: string;
 }> {
   const pdfDoc = await PDFDocument.load(safeData.slice(0), {
     ignoreEncryption: true,
@@ -1487,6 +1513,8 @@ async function optimizePdfInPlace(
 
   let foundImageCount = 0;
   let optimizedImageCount = 0;
+  const imageRecords: ImageOptimizationRecord[] = [];
+  const errors: string[] = [];
 
   // 3. Inspect and optimize all indirect streams
   for (const [ref, obj] of context.enumerateIndirectObjects()) {
@@ -1732,10 +1760,22 @@ async function optimizePdfInPlace(
 
           context.assign(ref, PDFRawStream.of(obj.dict, bestStreamBytes));
           optimizedImageCount++;
+          imageRecords.push({
+            objectRef: refKey(ref),
+            originalWidth: width,
+            originalHeight: height,
+            optimizedWidth: targetW,
+            optimizedHeight: targetH,
+            originalBytes: oldBytesCount,
+            optimizedBytes: bestStreamBytes.byteLength,
+            filterUsed: bestFilterName,
+          });
         }
       }
-    } catch {
+    } catch (err: unknown) {
       // Keep original image XObject on any stream-specific error
+      const msg = err instanceof Error ? err.message : String(err);
+      errors.push(`Image ${refKey(ref)} (${width}x${height}): ${msg}`);
     }
   }
 
@@ -1749,15 +1789,16 @@ async function optimizePdfInPlace(
     pdfDoc.save({ useObjectStreams: false, addDefaultPage: false }),
   ]);
 
-  const bestInPlace =
-    withObjStreams.byteLength <= withoutObjStreams.byteLength
-      ? withObjStreams
-      : withoutObjStreams;
+  const useObjStreamWinner = withObjStreams.byteLength <= withoutObjStreams.byteLength;
+  const bestInPlace = useObjStreamWinner ? withObjStreams : withoutObjStreams;
 
   return {
     buffer: bestInPlace,
     foundImageCount,
     optimizedImageCount,
+    imageRecords,
+    errors,
+    objectStreamMode: useObjStreamWinner ? 'ObjectStreams-Enabled' : 'Standard-XRef',
   };
 }
 
@@ -1843,6 +1884,8 @@ export async function compressPdfEngine(
   buffer: ArrayBuffer | Uint8Array,
   level: CompressionLevel = 'recommended'
 ): Promise<CompressResult> {
+  const startTime = performance.now();
+
   const safeData =
     buffer instanceof Uint8Array
       ? safeCloneUint8Array(buffer)
@@ -1863,6 +1906,7 @@ export async function compressPdfEngine(
   // Pass 1: In-place image recompression, stream Flate compression, deduplication & GC
   const pass1 = await optimizePdfInPlace(safeData, config);
   let bestCandidate = pass1.buffer;
+  let compressionMethod = `In-Place XObject & Stream Optimizer (${pass1.objectStreamMode}, Level: ${level})`;
 
   // Pass 2: If the PDF has images (or very high byte density per page) and Pass 1 achieved < 12% savings,
   // try page-level visual optimization in browser environments.
@@ -1882,6 +1926,7 @@ export async function compressPdfEngine(
       const v2 = await validatePdfBytes(pass2Candidate);
       if (v2.valid && v2.pageCount === expectedPages) {
         bestCandidate = pass2Candidate;
+        compressionMethod = `Page Visual Rasterization Fallback (Scale: ${config.pageScale}x, Quality: ${Math.round(config.jpegQuality * 100)}%)`;
       }
     }
   }
@@ -1893,6 +1938,33 @@ export async function compressPdfEngine(
   }
 
   const outputSize = bestCandidate.byteLength;
+  const processingDurationMs = Math.max(1, Math.round(performance.now() - startTime));
+
+  const diagnostics: CompressionDiagnostics = {
+    originalSizeBytes: originalSize,
+    outputSizeBytes: outputSize,
+    compressionMethod,
+    imagesDetected: pass1.foundImageCount,
+    imagesRecompressed: pass1.optimizedImageCount,
+    imageDimensions: pass1.imageRecords,
+    compressionErrors: pass1.errors,
+    processingDurationMs,
+  };
+
+  console.info('[PDFCompressor Diagnostics]', {
+    originalFileSizeBytes: diagnostics.originalSizeBytes,
+    outputFileSizeBytes: diagnostics.outputSizeBytes,
+    bytesDifference: originalSize - outputSize,
+    compressionMethodUsed: diagnostics.compressionMethod,
+    imagesDetected: diagnostics.imagesDetected,
+    imagesRecompressed: diagnostics.imagesRecompressed,
+    imageDimensionsBeforeAndAfter: diagnostics.imageDimensions.map(
+      (img) =>
+        `Obj ${img.objectRef}: ${img.originalWidth}x${img.originalHeight} (${img.originalBytes} B) -> ${img.optimizedWidth}x${img.optimizedHeight} (${img.optimizedBytes} B, ${img.filterUsed})`
+    ),
+    compressionErrors: diagnostics.compressionErrors,
+    processingDurationMs: `${diagnostics.processingDurationMs} ms`,
+  });
 
   if (outputSize < originalSize) {
     const bytesSaved = originalSize - outputSize;
@@ -1909,11 +1981,12 @@ export async function compressPdfEngine(
       bytesSaved,
       percentageReduced,
       alreadyOptimized: false,
-      message: `Successfully reduced file size by ${percentageReduced}% (${formatBytes(bytesSaved)} saved).`,
+      message: `Successfully reduced file size by ${percentageReduced}% (${formatBytes(bytesSaved)} / ${bytesSaved.toLocaleString()} bytes saved).`,
+      diagnostics,
     };
   }
 
-  // Output is the same size or larger — report honestly
+  const isLarger = outputSize > originalSize;
   return {
     outputBuffer: bestCandidate,
     originalSize,
@@ -1921,6 +1994,9 @@ export async function compressPdfEngine(
     bytesSaved: 0,
     percentageReduced: 0,
     alreadyOptimized: true,
-    message: 'This PDF is already optimized. Further compression could not reduce its size.',
+    message: isLarger
+      ? `This PDF is already tightly optimized. Rewriting streams increased file size by ${(outputSize - originalSize).toLocaleString()} bytes; keep your original file.`
+      : 'This PDF is already optimized. Further compression could not reduce its size (0 bytes saved).',
+    diagnostics,
   };
 }

@@ -184,21 +184,67 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto my-5 p-4 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Original Size</span>
-                  <span className="text-sm font-mono font-medium text-[#667085] tabular-nums">{formatBytes(result.originalSize)}</span>
+                  <span className="text-sm font-mono font-medium text-[#667085] tabular-nums block">{formatBytes(result.originalSize)}</span>
+                  <span className="text-[10px] font-mono text-[#98A2B3] tabular-nums">{result.originalSize.toLocaleString()} B</span>
                 </div>
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Compressed Size</span>
-                  <span className="text-sm font-mono font-semibold text-[#202938] tabular-nums">{formatBytes(result.outputSize)}</span>
+                  <span className="text-sm font-mono font-semibold text-[#202938] tabular-nums block">{formatBytes(result.outputSize)}</span>
+                  <span className="text-[10px] font-mono text-[#98A2B3] tabular-nums">{result.outputSize.toLocaleString()} B</span>
                 </div>
                 <div className="pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Space Saved</span>
-                  <span className="text-sm font-mono font-semibold text-[#16845B] tabular-nums">{formatBytes(result.bytesSaved)}</span>
+                  <span className="text-sm font-mono font-semibold text-[#16845B] tabular-nums block">{formatBytes(result.bytesSaved)}</span>
+                  <span className="text-[10px] font-mono text-[#16845B] tabular-nums">{result.bytesSaved.toLocaleString()} B</span>
                 </div>
                 <div className="pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Saved (%)</span>
                   <span className="text-sm font-mono font-semibold text-[#16845B] tabular-nums">-{result.percentageReduced}%</span>
                 </div>
               </div>
+
+              {result.diagnostics && (
+                <div className="max-w-2xl mx-auto mb-5 p-3.5 bg-[#F8FAFC] border border-[#DFE2DF] rounded-xl text-left text-xs text-[#667085]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-[#DFE2DF]">
+                    <span className="font-semibold text-[#202938]">Compression Engine Diagnostics</span>
+                    <span className="font-mono text-[11px] text-[#667085]">
+                      Duration: {result.diagnostics.processingDurationMs} ms
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                    <div>
+                      <span className="text-[#98A2B3] block">Method Used</span>
+                      <span className="font-medium text-[#202938]">{result.diagnostics.compressionMethod}</span>
+                    </div>
+                    <div>
+                      <span className="text-[#98A2B3] block">Embedded Images</span>
+                      <span className="font-mono font-medium text-[#202938]">
+                        {result.diagnostics.imagesRecompressed} / {result.diagnostics.imagesDetected} recompressed
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#98A2B3] block">Byte Delta</span>
+                      <span className="font-mono font-medium text-[#16845B]">
+                        -{result.bytesSaved.toLocaleString()} bytes
+                      </span>
+                    </div>
+                  </div>
+                  {result.diagnostics.imageDimensions.length > 0 && (
+                    <div className="mt-2.5 pt-2 border-t border-[#DFE2DF] space-y-1 max-h-28 overflow-y-auto font-mono text-[10px]">
+                      {result.diagnostics.imageDimensions.map((img, idx) => (
+                        <div key={idx} className="flex items-center justify-between text-[#667085]">
+                          <span>
+                            Image #{idx + 1} (Obj {img.objectRef}): {img.originalWidth}×{img.originalHeight} → {img.optimizedWidth}×{img.optimizedHeight} ({img.filterUsed})
+                          </span>
+                          <span className="text-[#16845B]">
+                            {img.originalBytes.toLocaleString()} B → {img.optimizedBytes.toLocaleString()} B
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
                 <button
@@ -218,7 +264,7 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
               </div>
             </div>
           ) : (
-            /* Honest Screen When PDF Is Already Optimized */
+            /* Honest Screen When PDF Is Already Optimized (Same or Larger Size) */
             <div className="bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 shadow-sm text-center">
               <div className="w-11 h-11 mx-auto rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#D68A22] mb-3.5">
                 <AlertCircle className="w-6 h-6" strokeWidth={2} />
@@ -227,20 +273,42 @@ export function CompressTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                 PDF Is Already Optimized
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-[#667085] max-w-lg mx-auto">
-                This PDF is already optimized. Further compression could not reduce its size.
+                {result.outputSize > result.originalSize
+                  ? `This PDF is already optimized. Re-encoding streams increased the file size by ${(result.outputSize - result.originalSize).toLocaleString()} bytes, so we recommend keeping your original file.`
+                  : 'This PDF is already optimized. Further compression could not reduce its size.'}
               </p>
 
               {/* Size Comparison Card */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto my-5 p-4 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto my-5 p-4 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Original Size</span>
-                  <span className="text-sm font-mono font-semibold text-[#202938] tabular-nums">{formatBytes(result.originalSize)}</span>
+                  <span className="text-sm font-mono font-semibold text-[#202938] tabular-nums block">{formatBytes(result.originalSize)}</span>
+                  <span className="text-[10px] font-mono text-[#98A2B3] tabular-nums">{result.originalSize.toLocaleString()} B</span>
                 </div>
                 <div className="pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Resulting Size</span>
-                  <span className="text-sm font-mono font-medium text-[#667085] tabular-nums">{formatBytes(result.outputSize)}</span>
+                  <span className="text-sm font-mono font-medium text-[#667085] tabular-nums block">{formatBytes(result.outputSize)}</span>
+                  <span className="text-[10px] font-mono text-[#98A2B3] tabular-nums">{result.outputSize.toLocaleString()} B</span>
+                </div>
+                <div className="pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DFE2DF]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3] block mb-1">Savings</span>
+                  <span className="text-sm font-mono font-medium text-[#667085] tabular-nums block">0% (0 B)</span>
+                  <span className="text-[10px] font-mono text-[#98A2B3] tabular-nums">
+                    {result.outputSize > result.originalSize
+                      ? `+${(result.outputSize - result.originalSize).toLocaleString()} B larger`
+                      : '0 B difference'}
+                  </span>
                 </div>
               </div>
+
+              {result.diagnostics && (
+                <div className="max-w-lg mx-auto mb-5 p-3 bg-[#F8FAFC] border border-[#DFE2DF] rounded-xl text-left text-[11px] text-[#667085]">
+                  <div className="flex items-center justify-between">
+                    <span>Images Detected: <strong>{result.diagnostics.imagesDetected}</strong> (Recompressed: <strong>{result.diagnostics.imagesRecompressed}</strong>)</span>
+                    <span className="font-mono">{result.diagnostics.processingDurationMs} ms</span>
+                  </div>
+                </div>
+              )}
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
                 <button
