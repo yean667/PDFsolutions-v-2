@@ -239,46 +239,41 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
   const totalSize = items.reduce((sum, item) => sum + item.file.size, 0);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in">
-      {/* Breadcrumbs & Utility bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085]">
-          <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">Home</a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-          <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigateTools(); }} className="hover:text-[#202938] transition-colors">All Tools</a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-          <span className="text-[#202938] font-medium" aria-current="page">Merge PDF</span>
-        </nav>
-
-        <button
-          onClick={handleCopyLink}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DFE2DF] text-xs font-medium text-[#667085] hover:text-[#202938] hover:border-[#3867C8]/40 hover:bg-[#E8EDF5] transition-colors cursor-pointer shadow-2xs"
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in">
+      {/* Reference .back link & Share bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <a
+          href="/tools"
+          onClick={(e) => { e.preventDefault(); onNavigateTools(); }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
         >
-          {copiedUrl ? <Check className="w-3.5 h-3.5 text-[#16845B]" /> : <Copy className="w-3.5 h-3.5" />}
-          <span>{copiedUrl ? 'Link Copied' : 'Share Tool'}</span>
-        </button>
+          <span>← Back to all tools</span>
+        </a>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleCopyLink}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936] hover:bg-[#ffd84d] hover:border-[#ffd84d] transition-colors cursor-pointer"
+          >
+            {copiedUrl ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedUrl ? 'Link Copied' : 'Share Tool'}</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+            <span>100% Client-Side</span>
+          </div>
+        </div>
       </div>
 
-      {/* Header with single H1 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-        <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] shrink-0">
-            <Files className="w-5 h-5 text-[#3867C8]" strokeWidth={2} />
-          </div>
-          <div>
-            <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#202938] tracking-tight leading-tight">
-              {toolData.h1 || 'Merge PDF Files Online'}
-            </h1>
-            <p className="mt-1 text-sm text-[#667085] font-normal leading-relaxed">
-              Combine multiple PDF documents into a single, perfectly sequenced file in seconds.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#DFE2DF] text-xs text-[#202938] shadow-2xs shrink-0 self-start sm:self-center">
-          <ShieldCheck className="w-4 h-4 text-[#16845B]" strokeWidth={2} />
-          <span className="font-medium">Local Browser Processing</span>
-        </div>
+      {/* Reference .tp Header */}
+      <div className="mb-7">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+          {toolData.h1 || 'Merge PDF Files Online'}
+        </h1>
+        <p className="mt-2.5 text-[16px] text-[#56608a] max-w-[58ch] font-normal leading-[1.55]">
+          Combine multiple PDF documents into a single, perfectly sequenced file in seconds.
+        </p>
       </div>
 
       {error && (
@@ -288,7 +283,7 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
       )}
 
       {notification && (
-        <div className="mb-6 p-3.5 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/25 text-[#3867C8] flex items-center gap-2.5 text-xs sm:text-sm">
+        <div className="mb-6 p-3.5 rounded-lg bg-[#f6f7fb] border border-[#2f4bff]/25 text-[#2f4bff] flex items-center gap-2.5 text-xs sm:text-sm">
           <Info className="w-4 h-4 shrink-0" />
           <span>{notification}</span>
         </div>
@@ -333,8 +328,8 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
 
           {/* Merged Document Live Preview */}
           <div className="mt-6">
-            <h3 className="text-sm font-semibold text-[#202938] mb-2.5 flex items-center gap-2">
-              <Eye className="w-4 h-4 text-[#3867C8]" strokeWidth={2} />
+            <h3 className="text-sm font-semibold text-[#101936] mb-2.5 flex items-center gap-2">
+              <Eye className="w-4 h-4 text-[#2f4bff]" strokeWidth={2} />
               <span>Preview Merged Document</span>
             </h3>
             <PdfViewer data={mergedBuffer} title="PDFSolutions Merged Document" />
@@ -343,32 +338,32 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
       ) : (
         /* Reorderable Files List */
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#DFE2DF] shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#dde1f0] shadow-2xs">
             <div className="text-xs sm:text-sm">
-              <span className="font-semibold text-[#202938]">{items.length} files queued</span>
-              <span className="text-[#667085] ml-2">({totalPages} total pages · {formatBytes(totalSize)})</span>
-              <p className="text-[11px] text-[#667085] mt-0.5">Drag cards to arrange your desired document sequence.</p>
+              <span className="font-semibold text-[#101936]">{items.length} files queued</span>
+              <span className="text-[#56608a] ml-2">({totalPages} total pages · {formatBytes(totalSize)})</span>
+              <p className="text-[11px] text-[#56608a] mt-0.5">Drag cards to arrange your desired document sequence.</p>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex items-center gap-1 bg-[#F0F1ED] p-1 rounded-lg border border-[#DFE2DF]">
+              <div className="flex items-center gap-1 bg-[#f6f7fb] p-1 rounded-lg border border-[#dde1f0]">
                 <button
                   onClick={() => sortAlphabetical(true)}
-                  className="px-2 py-1 text-[11px] font-medium text-[#667085] hover:text-[#202938] hover:bg-white rounded transition-colors cursor-pointer"
+                  className="px-2 py-1 text-[11px] font-medium text-[#56608a] hover:text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
                   title="Sort A to Z"
                 >
                   A→Z
                 </button>
                 <button
                   onClick={() => sortAlphabetical(false)}
-                  className="px-2 py-1 text-[11px] font-medium text-[#667085] hover:text-[#202938] hover:bg-white rounded transition-colors cursor-pointer"
+                  className="px-2 py-1 text-[11px] font-medium text-[#56608a] hover:text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
                   title="Sort Z to A"
                 >
                   Z→A
                 </button>
                 <button
                   onClick={sortByPages}
-                  className="px-2 py-1 text-[11px] font-medium text-[#667085] hover:text-[#202938] hover:bg-white rounded transition-colors cursor-pointer"
+                  className="px-2 py-1 text-[11px] font-medium text-[#56608a] hover:text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
                   title="Sort by Page Count"
                 >
                   Pages
@@ -385,14 +380,14 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 text-xs font-medium bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] hover:border-[#3867C8]/30 text-[#202938] hover:text-[#3867C8] rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] hover:border-[#2f4bff]/30 text-[#101936] hover:text-[#2f4bff] rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-[#3867C8]" strokeWidth={2} />
+                <Plus className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2} />
                 <span>Add PDFs</span>
               </button>
               <button
                 onClick={handleReset}
-                className="px-2.5 py-1.5 text-xs font-medium text-[#667085] hover:text-[#D64545] rounded-lg transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 text-xs font-medium text-[#56608a] hover:text-[#D64545] rounded-lg transition-colors cursor-pointer"
               >
                 Clear All
               </button>
@@ -414,28 +409,28 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                   onDrop={(e) => handleDrop(index, e)}
                   className={`flex items-center justify-between p-3.5 bg-white border rounded-xl shadow-2xs transition-all cursor-move select-none ${
                     isDragTarget
-                      ? 'border-[#3867C8] ring-2 ring-[#3867C8]/25 bg-[#EDF3FF]/40'
-                      : 'border-[#DFE2DF] hover:border-[#3867C8]/40'
-                  } ${isBeingDragged ? 'opacity-40 scale-[0.99] border-dashed border-[#3867C8]' : ''}`}
+                      ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/25 bg-[#f6f7fb]/40'
+                      : 'border-[#dde1f0] hover:border-[#2f4bff]/40'
+                  } ${isBeingDragged ? 'opacity-40 scale-[0.99] border-dashed border-[#2f4bff]' : ''}`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
                     <div 
-                      className="text-[#98A2B3] hover:text-[#202938] cursor-grab active:cursor-grabbing p-0.5"
+                      className="text-[#56608a] hover:text-[#101936] cursor-grab active:cursor-grabbing p-0.5"
                       title="Drag to reorder"
                     >
                       <GripVertical className="w-4 h-4" />
                     </div>
-                    <div className="w-6 h-6 rounded-md bg-[#EDF3FF] text-[#3867C8] flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 tabular-nums">
+                    <div className="w-6 h-6 rounded-md bg-[#f6f7fb] text-[#2f4bff] flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 tabular-nums">
                       {index + 1}
                     </div>
-                    <div className="w-8 h-8 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shrink-0">
-                      <FileCheck className="w-4 h-4 text-[#3867C8]" strokeWidth={2} />
+                    <div className="w-8 h-8 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-center text-[#2f4bff] shrink-0">
+                      <FileCheck className="w-4 h-4 text-[#2f4bff]" strokeWidth={2} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-semibold text-[#202938] truncate max-w-sm sm:max-w-md">
+                      <p className="text-xs sm:text-sm font-semibold text-[#101936] truncate max-w-sm sm:max-w-md">
                         {item.file.name}
                       </p>
-                      <p className="text-[11px] text-[#667085] flex items-center gap-2 mt-0.5 font-mono">
+                      <p className="text-[11px] text-[#56608a] flex items-center gap-2 mt-0.5 font-mono">
                         <span className="tabular-nums font-medium">{formatBytes(item.file.size)}</span>
                         <span>·</span>
                         <span>{item.pages} {item.pages === 1 ? 'Page' : 'Pages'}</span>
@@ -449,7 +444,7 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                       onClick={(e) => { e.stopPropagation(); handleMoveUp(index); }}
                       disabled={index === 0}
                       title="Move up"
-                      className="p-1.5 rounded-lg text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-20 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 cursor-pointer"
                     >
                       <ArrowUp className="w-4 h-4" />
                     </button>
@@ -457,14 +452,14 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                       onClick={(e) => { e.stopPropagation(); handleMoveDown(index); }}
                       disabled={index === items.length - 1}
                       title="Move down"
-                      className="p-1.5 rounded-lg text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-20 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 cursor-pointer"
                     >
                       <ArrowDown className="w-4 h-4" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleRemove(item.id); }}
                       title="Remove from queue"
-                      className="p-1.5 rounded-lg text-[#667085] hover:text-[#D64545] hover:bg-red-50 cursor-pointer ml-1"
+                      className="p-1.5 rounded-lg text-[#56608a] hover:text-[#D64545] hover:bg-red-50 cursor-pointer ml-1"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -476,13 +471,13 @@ export function MergeTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
 
           {/* Merge Execution Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3">
-            <span className="text-xs text-[#667085]">
+            <span className="text-xs text-[#56608a]">
               Output will contain {totalPages} pages across {items.length} documents.
             </span>
             <button
               onClick={handleMerge}
               disabled={isProcessing || items.length < 2}
-              className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-50 text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+              className="w-full sm:w-auto h-10 px-6 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-50 text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
             >
               {isProcessing ? (
                 <>

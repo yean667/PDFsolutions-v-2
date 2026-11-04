@@ -242,46 +242,41 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
   const hasModifications = Object.values(rotations).some((angle) => angle !== 0);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in font-sans">
-      {/* Breadcrumbs & Share */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085]">
-          <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">Home</a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-          <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigateTools(); }} className="hover:text-[#202938] transition-colors">All Tools</a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-          <span className="text-[#202938] font-medium" aria-current="page">Rotate PDF</span>
-        </nav>
-
-        <button
-          onClick={handleCopyLink}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DFE2DF] text-xs font-medium text-[#667085] hover:text-[#202938] hover:border-[#3867C8]/40 hover:bg-[#E8EDF5] transition-colors cursor-pointer shadow-2xs"
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
+      {/* Reference .back link & Share */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <a
+          href="/tools"
+          onClick={(e) => { e.preventDefault(); onNavigateTools(); }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
         >
-          {copiedUrl ? <Check className="w-3.5 h-3.5 text-[#16845B]" /> : <Copy className="w-3.5 h-3.5" />}
-          <span>{copiedUrl ? 'Link Copied' : 'Share Tool'}</span>
-        </button>
+          <span>← Back to all tools</span>
+        </a>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleCopyLink}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936] hover:bg-[#ffd84d] hover:border-[#ffd84d] transition-colors cursor-pointer"
+          >
+            {copiedUrl ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedUrl ? 'Link Copied' : 'Share Tool'}</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+            <span>100% Client-Side</span>
+          </div>
+        </div>
       </div>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-        <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] shrink-0">
-            <RotateCw className="w-5 h-5 text-[#3867C8]" strokeWidth={2} />
-          </div>
-          <div>
-            <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#202938] tracking-tight leading-tight">
-              {toolData.h1 || 'Rotate PDF Online - Fix Upside Down Pages'}
-            </h1>
-            <p className="mt-1 text-sm text-[#667085] font-normal leading-relaxed">
-              Rotate specific pages or entire documents permanently. Preview orientation with live thumbnails.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#DFE2DF] text-xs text-[#202938] shadow-2xs shrink-0 self-start sm:self-center">
-          <ShieldCheck className="w-4 h-4 text-[#16845B]" strokeWidth={2} />
-          <span className="font-medium">Local Browser Processing</span>
-        </div>
+      {/* Reference .tp Header */}
+      <div className="mb-7">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+          {toolData.h1 || 'Rotate PDF Online - Fix Upside Down Pages'}
+        </h1>
+        <p className="mt-2.5 text-[16px] text-[#56608a] max-w-[58ch] font-normal leading-[1.55]">
+          Rotate specific pages or entire documents permanently. Preview orientation with live thumbnails.
+        </p>
       </div>
 
       {error && (
@@ -323,8 +318,8 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
 
           {/* Rotated Document Live Preview */}
           <div className="mt-6">
-            <h3 className="text-sm font-semibold text-[#202938] mb-2.5 flex items-center gap-2">
-              <Eye className="w-4 h-4 text-[#3867C8]" strokeWidth={2} />
+            <h3 className="text-sm font-semibold text-[#101936] mb-2.5 flex items-center gap-2">
+              <Eye className="w-4 h-4 text-[#2f4bff]" strokeWidth={2} />
               <span>Preview Rotated Document</span>
             </h3>
             <PdfViewer data={outputBuffer} title={`${file.name} (Rotated)`} />
@@ -333,16 +328,16 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       ) : (
         <div className="space-y-6">
           {/* File Bar & Batch Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#DFE2DF] shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#dde1f0] shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/15 flex items-center justify-center text-[#3867C8] shrink-0">
-                <FileCheck className="w-5 h-5 text-[#3867C8]" strokeWidth={2} />
+              <div className="w-9 h-9 rounded-lg bg-[#f6f7fb] border border-[#2f4bff]/15 flex items-center justify-center text-[#2f4bff] shrink-0">
+                <FileCheck className="w-5 h-5 text-[#2f4bff]" strokeWidth={2} />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#202938] truncate">
+                <h3 className="text-sm font-semibold text-[#101936] truncate">
                   {file.name}
                 </h3>
-                <p className="text-xs text-[#667085] flex items-center gap-2 mt-0.5 font-mono">
+                <p className="text-xs text-[#56608a] flex items-center gap-2 mt-0.5 font-mono">
                   <span className="tabular-nums font-medium">{formatBytes(file.size)}</span>
                   <span>·</span>
                   <span>{pageCount} total {pageCount === 1 ? 'page' : 'pages'}</span>
@@ -353,42 +348,42 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
             {/* Quick Batch Rotation Controls */}
             <div className="flex items-center gap-1.5 flex-wrap">
               {selectedPages.size > 0 ? (
-                <div className="flex items-center gap-1 bg-[#F0F1ED] p-1 rounded-lg border border-[#DFE2DF]">
+                <div className="flex items-center gap-1 bg-[#f6f7fb] p-1 rounded-lg border border-[#dde1f0]">
                   <button
                     onClick={() => rotateSelectedPages(90)}
-                    className="h-7 px-2.5 text-xs font-medium text-[#202938] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
+                    className="h-7 px-2.5 text-xs font-medium text-[#101936] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
                   >
-                    <RotateCw className="w-3.5 h-3.5 text-[#3867C8]" />
+                    <RotateCw className="w-3.5 h-3.5 text-[#2f4bff]" />
                     <span>Rotate Selected ({selectedPages.size})</span>
                   </button>
                   <button
                     onClick={deselectAllPages}
-                    className="h-7 px-2 text-xs font-medium text-[#667085] hover:text-[#202938] hover:bg-white rounded transition-colors cursor-pointer"
+                    className="h-7 px-2 text-xs font-medium text-[#56608a] hover:text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
                   >
                     Deselect
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-1 bg-[#F0F1ED] p-1 rounded-lg border border-[#DFE2DF]">
+                <div className="flex items-center gap-1 bg-[#f6f7fb] p-1 rounded-lg border border-[#dde1f0]">
                   <button
                     onClick={() => rotateAllPages(90)}
-                    className="h-7 px-2.5 text-xs font-medium text-[#202938] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
+                    className="h-7 px-2.5 text-xs font-medium text-[#101936] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
                     title="Rotate all pages +90 degrees"
                   >
-                    <RotateCw className="w-3.5 h-3.5 text-[#3867C8]" />
+                    <RotateCw className="w-3.5 h-3.5 text-[#2f4bff]" />
                     <span>All +90°</span>
                   </button>
                   <button
                     onClick={() => rotateAllPages(-90)}
-                    className="h-7 px-2.5 text-xs font-medium text-[#202938] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
+                    className="h-7 px-2.5 text-xs font-medium text-[#101936] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
                     title="Rotate all pages -90 degrees"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 text-[#3867C8]" />
+                    <RotateCcw className="w-3.5 h-3.5 text-[#2f4bff]" />
                     <span>All -90°</span>
                   </button>
                   <button
                     onClick={() => rotateAllPages(180)}
-                    className="h-7 px-2 text-xs font-medium text-[#202938] hover:bg-white rounded transition-colors cursor-pointer"
+                    className="h-7 px-2 text-xs font-medium text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
                     title="Rotate all pages 180 degrees"
                   >
                     180°
@@ -399,7 +394,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
               {hasModifications && (
                 <button
                   onClick={resetAllRotations}
-                  className="h-8 px-2.5 text-xs font-medium text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] rounded-lg border border-[#DFE2DF] flex items-center gap-1 transition-colors cursor-pointer"
+                  className="h-8 px-2.5 text-xs font-medium text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] rounded-lg border border-[#dde1f0] flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Undo2 className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -408,7 +403,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
 
               <button
                 onClick={handleReset}
-                className="h-8 px-2.5 text-xs font-medium text-[#667085] hover:text-[#D64545] rounded-lg transition-colors cursor-pointer"
+                className="h-8 px-2.5 text-xs font-medium text-[#56608a] hover:text-[#D64545] rounded-lg transition-colors cursor-pointer"
               >
                 Change File
               </button>
@@ -416,12 +411,12 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
           </div>
 
           {/* Sub toolbar */}
-          <div className="flex items-center justify-between text-xs text-[#667085] px-1">
+          <div className="flex items-center justify-between text-xs text-[#56608a] px-1">
             <div className="flex items-center gap-3">
               <span>Click rotate on any thumbnail card or select cards for batch rotation:</span>
               <button
                 onClick={selectedPages.size === pageCount ? deselectAllPages : selectAllPages}
-                className="font-medium text-[#3867C8] hover:underline cursor-pointer"
+                className="font-medium text-[#2f4bff] hover:underline cursor-pointer"
               >
                 {selectedPages.size === pageCount ? 'Deselect All' : 'Select All'}
               </button>
@@ -429,7 +424,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
 
             <button
               onClick={() => setShowDocPreview(!showDocPreview)}
-              className="font-medium text-[#3867C8] hover:underline flex items-center gap-1 cursor-pointer"
+              className="font-medium text-[#2f4bff] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>{showDocPreview ? 'Hide Full Viewer' : 'Open Full Viewer'}</span>
@@ -444,9 +439,9 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
 
           {/* Grid of Interactive Page Thumbnails */}
           {isRenderingThumbs ? (
-            <div className="py-20 text-center bg-white rounded-xl border border-[#DFE2DF]">
-              <div className="w-8 h-8 border-3 border-[#3867C8] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-xs font-medium text-[#202938]">Rendering document page thumbnails...</p>
+            <div className="py-20 text-center bg-white rounded-xl border border-[#dde1f0]">
+              <div className="w-8 h-8 border-3 border-[#2f4bff] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-xs font-medium text-[#101936]">Rendering document page thumbnails...</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
@@ -461,14 +456,14 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                     onClick={() => togglePageSelect(pageNum)}
                     className={`bg-white border rounded-xl p-2.5 flex flex-col justify-between shadow-2xs transition-all cursor-pointer select-none group ${
                       isSelected
-                        ? 'border-[#3867C8] ring-2 ring-[#3867C8]/25 bg-[#EDF3FF]/30'
+                        ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/25 bg-[#f6f7fb]/30'
                         : currentAngle !== 0
-                        ? 'border-[#3867C8]/60 bg-[#EDF3FF]/15'
-                        : 'border-[#DFE2DF] hover:border-[#3867C8]/40'
+                        ? 'border-[#2f4bff]/60 bg-[#f6f7fb]/15'
+                        : 'border-[#dde1f0] hover:border-[#2f4bff]/40'
                     }`}
                   >
                     {/* Thumbnail Canvas Frame */}
-                    <div className="relative aspect-[1/1.3] bg-[#E7E9E7] border border-[#DFE2DF] rounded-lg overflow-hidden flex items-center justify-center p-1 mb-2 shadow-2xs">
+                    <div className="relative aspect-[1/1.3] bg-[#dde1f0] border border-[#dde1f0] rounded-lg overflow-hidden flex items-center justify-center p-1 mb-2 shadow-2xs">
                       {thumb?.dataUrl ? (
                         <img
                           src={thumb.dataUrl}
@@ -478,21 +473,21 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                         />
                       ) : thumb?.loading ? (
                         <div className="w-full h-full animate-shimmer rounded flex items-center justify-center">
-                          <span className="text-[10px] font-mono text-[#69677D]">p. {pageNum}</span>
+                          <span className="text-[10px] font-mono text-[#56608a]">p. {pageNum}</span>
                         </div>
                       ) : (
-                        <span className="text-xs font-mono text-[#667085]">p. {pageNum}</span>
+                        <span className="text-xs font-mono text-[#56608a]">p. {pageNum}</span>
                       )}
 
                       {/* Header tags: page number + selection checkbox */}
                       <div className="absolute top-1.5 left-1.5 flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-[#202938]/80 text-white text-[10px] font-mono font-semibold">
+                        <span className="px-1.5 py-0.5 rounded bg-[#101936]/80 text-white text-[10px] font-mono font-semibold">
                           p. {pageNum}
                         </span>
                         <div
                           onClick={(e) => { e.stopPropagation(); togglePageSelect(pageNum); }}
                           className={`w-4 h-4 rounded flex items-center justify-center transition-colors ${
-                            isSelected ? 'bg-[#3867C8] text-white' : 'bg-white/80 text-[#667085]'
+                            isSelected ? 'bg-[#2f4bff] text-white' : 'bg-white/80 text-[#56608a]'
                           }`}
                         >
                           {isSelected ? <CheckSquare className="w-3 h-3" /> : <Square className="w-3 h-3" />}
@@ -500,29 +495,29 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                       </div>
 
                       {currentAngle !== 0 && (
-                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#3867C8] text-white text-[10px] font-mono font-medium shadow-xs">
+                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#2f4bff] text-white text-[10px] font-mono font-medium shadow-xs">
                           +{currentAngle}°
                         </span>
                       )}
                     </div>
 
                     {/* Rotation buttons */}
-                    <div className="flex items-center justify-between pt-1 border-t border-[#DFE2DF]">
+                    <div className="flex items-center justify-between pt-1 border-t border-[#dde1f0]">
                       <button
                         onClick={(e) => { e.stopPropagation(); rotateSinglePage(pageNum, -90); }}
-                        className="p-1 rounded text-[#667085] hover:text-[#3867C8] hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Rotate -90° (Counter-clockwise)"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
 
-                      <span className="text-[11px] font-mono font-medium text-[#202938]">
+                      <span className="text-[11px] font-mono font-medium text-[#101936]">
                         {currentAngle}°
                       </span>
 
                       <button
                         onClick={(e) => { e.stopPropagation(); rotateSinglePage(pageNum, 90); }}
-                        className="p-1 rounded text-[#667085] hover:text-[#3867C8] hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Rotate +90° (Clockwise)"
                       >
                         <RotateCw className="w-3.5 h-3.5" />
@@ -535,15 +530,15 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
           )}
 
           {/* Action Trigger */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#DFE2DF]">
-            <span className="text-xs text-[#667085]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#dde1f0]">
+            <span className="text-xs text-[#56608a]">
               {hasModifications ? 'Modified pages ready to save.' : 'Select rotation degrees above to apply.'}
             </span>
 
             <button
               onClick={handleSave}
               disabled={isProcessing || !hasModifications}
-              className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-50 text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+              className="w-full sm:w-auto h-10 px-6 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-50 text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
             >
               {isProcessing ? (
                 <>

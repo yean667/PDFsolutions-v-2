@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
-import { BLOG_POSTS, TOOLS } from '../data/toolsData';
-import { BlogPost } from '../types';
-import { ArrowLeft, ChevronRight, Clock, Calendar, User, ArrowRight, ShieldCheck, Bookmark, Share2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { BLOG_POSTS } from '../data/toolsData';
+import { ArrowLeft, ChevronRight, Clock, Calendar, User, ArrowRight, ShieldCheck, Bookmark, Share2, Check } from 'lucide-react';
 import { updateSeoTags, getCanonicalUrl } from '../lib/seoConfig';
 
 interface BlogViewProps {
@@ -13,6 +12,7 @@ interface BlogViewProps {
 
 export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTool }: BlogViewProps) {
   const activePost = currentSlug ? BLOG_POSTS.find((p) => p.slug === currentSlug) : null;
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // Sync SEO metadata when viewing article or blog listing
   useEffect(() => {
@@ -28,7 +28,6 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
         articleSection: activePost.category,
       });
 
-      // Inject BlogPosting JSON-LD
       const existingJsonLd = document.getElementById('blog-post-schema');
       if (existingJsonLd) existingJsonLd.remove();
 
@@ -84,51 +83,52 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
   const handleShare = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);
-      alert('Article link copied to clipboard!');
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
     }
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-in font-sans">
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
       {/* 1. Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-6 flex-wrap">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#56608a] mb-6 flex-wrap">
         <a 
           href="/" 
           onClick={(e) => { e.preventDefault(); onBackToHome(); }} 
-          className="hover:text-[#202938] transition-colors"
+          className="hover:text-[#101936] transition-colors"
         >
           Home
         </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
+        <ChevronRight className="w-3.5 h-3.5 text-[#56608a]" />
         {activePost ? (
           <>
             <a 
               href="/blog" 
               onClick={(e) => { e.preventDefault(); onNavigateBlog(); }} 
-              className="hover:text-[#202938] transition-colors"
+              className="hover:text-[#101936] transition-colors"
             >
               Blog
             </a>
-            <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-            <span className="text-[#202938] font-medium truncate max-w-xs sm:max-w-md" aria-current="page">
+            <ChevronRight className="w-3.5 h-3.5 text-[#56608a]" />
+            <span className="text-[#101936] font-semibold truncate max-w-xs sm:max-w-md" aria-current="page">
               {activePost.title}
             </span>
           </>
         ) : (
-          <span className="text-[#202938] font-medium" aria-current="page">Blog & Guides</span>
+          <span className="text-[#101936] font-semibold" aria-current="page">Blog &amp; Guides</span>
         )}
       </nav>
 
       {activePost ? (
         /* Full Article Reader Layout */
         <article className="space-y-8">
-          <div className="bg-white border border-[#DFE2DF] rounded-2xl p-6 sm:p-10 shadow-2xs">
+          <div className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-10">
             {/* Header info */}
-            <div className="flex items-center justify-between gap-4 mb-4">
+            <div className="flex items-center justify-between gap-4 mb-5">
               <a
                 href="/blog"
                 onClick={(e) => { e.preventDefault(); onNavigateBlog(); }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3867C8] hover:text-[#2E57AD] hover:underline"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#56608a] hover:text-[#101936]"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to All Articles</span>
@@ -136,16 +136,16 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
 
               <button
                 onClick={handleShare}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#667085] hover:text-[#202938] bg-[#F0F1ED] hover:bg-[#E8EDF5] rounded-md transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#101936] bg-[#f6f7fb] hover:bg-[#ffd84d] rounded-full transition-colors cursor-pointer"
                 title="Share this article"
               >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Share</span>
+                {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                <span>{copiedLink ? 'Link Copied' : 'Share'}</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#667085] mb-3 font-normal">
-              <span className="font-semibold text-[#3867C8] bg-[#EDF3FF] px-2.5 py-0.5 rounded-full">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#56608a] mb-3.5 font-normal">
+              <span className="font-bold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full">
                 {activePost.category}
               </span>
               <span className="flex items-center gap-1">
@@ -153,7 +153,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                 <span>{activePost.date}</span>
               </span>
               {activePost.updatedDate && (
-                <span className="text-[11px] text-[#98A2B3]">
+                <span className="text-[11px] text-[#56608a]">
                   (Updated {activePost.updatedDate})
                 </span>
               )}
@@ -164,31 +164,31 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
             </div>
 
             {/* Single Clear H1 */}
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#202938] leading-tight tracking-tight">
+            <h1 className="font-['Bricolage_Grotesque'] text-[28px] sm:text-[38px] lg:text-[42px] font-extrabold text-[#101936] leading-[1.08] tracking-[-0.025em]">
               {activePost.h1 || activePost.title}
             </h1>
 
             {/* Author Card */}
-            <div className="flex items-center gap-3 mt-4 pt-4 border-t border-[#DFE2DF] text-xs text-[#667085]">
-              <div className="w-8 h-8 rounded-full bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] font-semibold">
-                <User className="w-4 h-4 text-[#3867C8]" />
+            <div className="flex items-center gap-3 mt-5 pt-4 border-t border-[#dde1f0] text-xs text-[#56608a]">
+              <div className="w-9 h-9 rounded-full bg-[#ffd84d] flex items-center justify-center text-[#101936] font-bold">
+                <User className="w-4 h-4 text-[#101936]" />
               </div>
               <div>
-                <p className="font-semibold text-[#202938]">{activePost.author.name}</p>
-                <p className="text-[11px] text-[#98A2B3]">{activePost.author.role}</p>
+                <p className="font-bold text-[#101936]">{activePost.author.name}</p>
+                <p className="text-[11px] text-[#56608a]">{activePost.author.role}</p>
               </div>
             </div>
 
             {/* Excerpt Lead */}
-            <p className="mt-6 text-[15px] sm:text-base text-[#202938]/90 font-normal leading-relaxed italic bg-[#F0F1ED]/50 p-4 rounded-xl border border-[#DFE2DF]">
+            <p className="mt-6 text-[15px] sm:text-base text-[#101936] font-normal leading-relaxed bg-[#f6f7fb] p-5 rounded-[16px] border border-[#dde1f0]">
               {activePost.excerpt}
             </p>
 
             {/* Table of Contents for Long Articles */}
             {activePost.tableOfContents && activePost.tableOfContents.length > 0 && (
-              <div className="mt-8 p-5 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#667085] mb-3 flex items-center gap-1.5">
-                  <Bookmark className="w-3.5 h-3.5 text-[#3867C8]" />
+              <div className="mt-8 p-5 bg-[#f6f7fb] rounded-[16px] border border-[#dde1f0]">
+                <h2 className="font-['Bricolage_Grotesque'] text-xs font-bold uppercase tracking-wider text-[#101936] mb-3 flex items-center gap-1.5">
+                  <Bookmark className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>Table of Contents</span>
                 </h2>
                 <ul className="space-y-1.5 text-xs sm:text-sm">
@@ -196,9 +196,9 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                     <li key={item.id}>
                       <button
                         onClick={() => scrollToSection(item.id)}
-                        className="text-[#3867C8] hover:text-[#2E57AD] hover:underline text-left cursor-pointer flex items-center gap-2"
+                        className="text-[#2f4bff] hover:text-[#101936] hover:underline text-left cursor-pointer flex items-center gap-2 font-medium"
                       >
-                        <span className="font-mono text-[#98A2B3] text-[11px]">{idx + 1}.</span>
+                        <span className="font-mono text-[#56608a] text-[11px]">{idx + 1}.</span>
                         <span>{item.title}</span>
                       </button>
                     </li>
@@ -208,24 +208,24 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
             )}
 
             {/* Structured Article Sections */}
-            <div className="mt-8 space-y-8 text-sm sm:text-[15px] text-[#202938] leading-relaxed">
+            <div className="mt-8 space-y-8 text-sm sm:text-[15.5px] text-[#101936] leading-relaxed">
               {activePost.sections.map((section) => (
                 <section key={section.id} id={section.id} className="scroll-mt-20">
-                  <h2 className="text-xl sm:text-2xl font-semibold text-[#202938] tracking-tight mb-3">
+                  <h2 className="font-['Bricolage_Grotesque'] text-[22px] sm:text-[26px] font-bold text-[#101936] tracking-[-0.02em] mb-3">
                     {section.heading}
                   </h2>
-                  <div className="space-y-3.5 text-[#202938]/90">
+                  <div className="space-y-3.5 text-[#56608a]">
                     {section.paragraphs.map((p, pIdx) => (
-                      <p key={pIdx} className="leading-relaxed">
+                      <p key={pIdx} className="leading-[1.65]">
                         {p}
                       </p>
                     ))}
                   </div>
 
                   {section.tips && (
-                    <div className="mt-3.5 p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-lg text-xs sm:text-[13px] text-emerald-950">
-                      <span className="font-semibold block mb-1">Pro Tip:</span>
-                      <ul className="list-disc pl-4 space-y-1 text-emerald-900">
+                    <div className="mt-4 p-4 bg-[#ffd84d]/35 border border-[#ffd84d] rounded-[14px] text-xs sm:text-[13.5px] text-[#101936]">
+                      <span className="font-['Bricolage_Grotesque'] font-bold block mb-1">Pro Tip:</span>
+                      <ul className="list-disc pl-4 space-y-1">
                         {section.tips.map((t, tIdx) => (
                           <li key={tIdx}>{t}</li>
                         ))}
@@ -234,12 +234,12 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                   )}
 
                   {section.relatedToolSlug && (
-                    <div className="mt-4 p-4 rounded-xl bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-between gap-3">
+                    <div className="mt-5 p-4 sm:p-5 rounded-[16px] bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-between gap-3">
                       <div>
-                        <span className="text-[11px] font-semibold text-[#3867C8] uppercase tracking-wider block">
+                        <span className="text-[11px] font-bold text-[#2f4bff] uppercase tracking-wider block">
                           Try the Tool
                         </span>
-                        <p className="text-xs sm:text-sm font-semibold text-[#202938]">
+                        <p className="font-['Bricolage_Grotesque'] text-[16px] font-bold text-[#101936]">
                           {section.relatedToolName || 'Use this PDF Tool'}
                         </p>
                       </div>
@@ -249,7 +249,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                           e.preventDefault();
                           onSelectTool(section.relatedToolSlug!);
                         }}
-                        className="h-8 px-3.5 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                        className="btn-pill text-xs px-4 py-2 shrink-0 cursor-pointer"
                       >
                         <span>Open Tool</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -261,9 +261,9 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
             </div>
 
             {/* In-Browser Security Reassurance Badge */}
-            <div className="mt-10 p-5 rounded-xl bg-white border border-[#DFE2DF] flex items-center gap-3 shadow-2xs">
-              <ShieldCheck className="w-5 h-5 text-[#16845B] shrink-0" />
-              <p className="text-xs text-[#667085] leading-relaxed">
+            <div className="mt-10 p-5 rounded-[16px] bg-[#f6f7fb] border border-[#dde1f0] flex items-center gap-3">
+              <ShieldCheck className="w-5 h-5 text-[#2f4bff] shrink-0" />
+              <p className="text-xs text-[#56608a] leading-relaxed">
                 All tutorials and PDF utilities on PDFSolutions run client-side in your web browser. Documents are never transmitted to cloud servers.
               </p>
             </div>
@@ -271,11 +271,11 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
 
           {/* Related Articles Section */}
           {activePost.relatedArticleSlugs && activePost.relatedArticleSlugs.length > 0 && (
-            <div className="pt-6 border-t border-[#DFE2DF]">
-              <h2 className="text-lg font-semibold text-[#202938] mb-4 tracking-tight">
-                Related Articles & Tutorials
+            <div className="pt-6 border-t border-[#dde1f0]">
+              <h2 className="font-['Bricolage_Grotesque'] text-[22px] font-bold text-[#101936] mb-4 tracking-[-0.015em]">
+                Related Articles &amp; Tutorials
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
                 {activePost.relatedArticleSlugs.map((slug) => {
                   const relPost = BLOG_POSTS.find((p) => p.slug === slug);
                   if (!relPost) return null;
@@ -287,20 +287,20 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                         e.preventDefault();
                         onNavigateBlog(relPost.slug);
                       }}
-                      className="bg-white border border-[#DFE2DF] rounded-xl p-4 hover:border-[#3867C8]/50 transition-colors flex flex-col justify-between block group shadow-2xs"
+                      className="bg-white border border-[#dde1f0] rounded-[18px] p-5 hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between block group"
                     >
                       <div>
-                        <span className="text-[11px] font-semibold text-[#3867C8] block mb-1">
+                        <span className="inline-block text-[11px] font-bold text-[#101936] bg-[#ffd84d] px-2.5 py-0.5 rounded-full mb-2">
                           {relPost.category}
                         </span>
-                        <h3 className="text-sm font-semibold text-[#202938] group-hover:text-[#3867C8] transition-colors leading-snug">
+                        <h3 className="font-['Bricolage_Grotesque'] text-[16px] font-bold text-[#101936] leading-snug">
                           {relPost.title}
                         </h3>
-                        <p className="text-xs text-[#667085] mt-1.5 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-[#56608a] mt-1.5 line-clamp-2 leading-relaxed">
                           {relPost.excerpt}
                         </p>
                       </div>
-                      <span className="mt-3 text-xs font-medium text-[#3867C8] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                      <span className="mt-4 text-xs font-semibold text-[#2f4bff] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                         Read guide <ChevronRight className="w-3.5 h-3.5" />
                       </span>
                     </a>
@@ -314,20 +314,18 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
         /* Blog Index Listing */
         <div>
           <div className="max-w-2xl mb-8">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#667085] mb-2">
-              <span className="text-[#3867C8] font-semibold">Knowledge Base</span>
-              <span aria-hidden="true">·</span>
-              <span>Engineering, Tutorials & Document Security</span>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
+              <span>Knowledge Base · Engineering, Tutorials &amp; Document Security</span>
             </div>
-            <h1 className="text-[28px] sm:text-[36px] font-semibold text-[#202938] tracking-tight leading-tight">
-              PDFSolutions Guides & Insights
+            <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.06]">
+              PDFSolutions Guides &amp; Insights
             </h1>
-            <p className="mt-1.5 text-[15px] text-[#667085] font-normal leading-relaxed">
+            <p className="mt-2 text-[16px] text-[#56608a] font-normal leading-relaxed">
               Step-by-step tutorials on document merging, compression, formatting, OCR, and local in-browser security.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[14px]">
             {BLOG_POSTS.map((post) => (
               <a
                 key={post.id}
@@ -336,26 +334,26 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                   e.preventDefault();
                   onNavigateBlog(post.slug);
                 }}
-                className="bg-white border border-[#DFE2DF] rounded-xl p-5 hover:border-[#3867C8]/50 hover:shadow-md hover:shadow-[#3867C8]/5 transition-all duration-150 flex flex-col justify-between group block"
+                className="bg-white border border-[#dde1f0] rounded-[18px] p-6 hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between group block"
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs text-[#667085] mb-2.5 font-normal">
-                    <span className="font-semibold text-[#3867C8] bg-[#EDF3FF] px-2 py-0.5 rounded">
+                  <div className="flex items-center justify-between text-xs text-[#56608a] mb-3 font-normal">
+                    <span className="font-bold text-[#101936] bg-[#ffd84d] px-2.5 py-0.5 rounded-full">
                       {post.category}
                     </span>
-                    <span className="font-mono text-[11px] text-[#98A2B3]">{post.readTime}</span>
+                    <span className="font-mono text-[11px] text-[#56608a]">{post.readTime}</span>
                   </div>
-                  <h2 className="text-[15px] font-semibold text-[#202938] group-hover:text-[#3867C8] transition-colors leading-snug">
+                  <h2 className="font-['Bricolage_Grotesque'] text-[18px] font-bold text-[#101936] leading-snug tracking-[-0.015em]">
                     {post.title}
                   </h2>
-                  <p className="mt-2 text-[13px] text-[#667085] font-normal line-clamp-3 leading-relaxed">
+                  <p className="mt-2 text-[13.5px] text-[#56608a] font-normal line-clamp-3 leading-[1.45]">
                     {post.excerpt}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#DFE2DF] mt-4 flex items-center justify-between text-xs text-[#667085]">
+                <div className="pt-3.5 border-t border-[#dde1f0] mt-4 flex items-center justify-between text-xs text-[#56608a]">
                   <span>{post.date}</span>
-                  <span className="font-medium text-[#3867C8] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <span className="font-semibold text-[#2f4bff] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                     Read article <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>

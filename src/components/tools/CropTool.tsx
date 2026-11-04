@@ -750,20 +750,20 @@ export function CropTool() {
         />
 
         {/* Cropped Output Preview */}
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-3">
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 className="text-sm font-semibold text-[#202938]">
+              <h4 className="text-sm font-semibold text-[#101936]">
                 Cropped PDF Document Preview
               </h4>
-              <p className="text-xs text-[#667085]">
+              <p className="text-xs text-[#56608a]">
                 Verify the permanently adjusted PDF page boundaries before or after downloading.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setOutputBuffer(null)}
-              className="px-3 py-1.5 rounded-lg border border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] hover:bg-[#DCE8FF] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] hover:bg-[#f6f7fb] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Crop className="w-3.5 h-3.5" />
               <span>Adjust Crop Selection</span>
@@ -779,38 +779,38 @@ export function CropTool() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
       {/* Left Column: Interactive Mouse/Touch Crop Canvas */}
       <div className="lg:col-span-8 space-y-3">
-        <div className="bg-white border border-[#DFE2DF] rounded-xl overflow-hidden shadow-2xs">
+        <div className="bg-white border border-[#dde1f0] rounded-xl overflow-hidden shadow-2xs">
           {/* Interactive Crop Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#F0F1ED] border-b border-[#DFE2DF] text-xs select-none">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#f6f7fb] border-b border-[#dde1f0] text-xs select-none">
             {/* Document & Page Navigation */}
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5">
-                <div className="w-6 h-6 rounded-md bg-[#EDF3FF] flex items-center justify-center shrink-0">
-                  <FileText className="w-3.5 h-3.5 text-[#3867C8]" />
+                <div className="w-6 h-6 rounded-md bg-[#f6f7fb] flex items-center justify-center shrink-0">
+                  <FileText className="w-3.5 h-3.5 text-[#2f4bff]" />
                 </div>
-                <span className="font-semibold text-[#202938] truncate max-w-[140px] sm:max-w-[200px]">
+                <span className="font-semibold text-[#101936] truncate max-w-[140px] sm:max-w-[200px]">
                   {file.name}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 bg-white px-1.5 py-0.5 rounded-lg border border-[#DFE2DF]">
+              <div className="flex items-center gap-1 bg-white px-1.5 py-0.5 rounded-lg border border-[#dde1f0]">
                 <button
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage <= 1 || isLoadingDoc}
-                  className="p-1 rounded text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-30 cursor-pointer"
+                  className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer"
                   title="Previous Page"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-xs font-mono font-medium text-[#202938] px-1.5 tabular-nums">
+                <span className="text-xs font-mono font-medium text-[#101936] px-1.5 tabular-nums">
                   Page {currentPage} / {numPages || 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
                   disabled={currentPage >= numPages || isLoadingDoc}
-                  className="p-1 rounded text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-30 cursor-pointer"
+                  className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer"
                   title="Next Page"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -826,8 +826,8 @@ export function CropTool() {
                 disabled={!activeCrop}
                 className={`px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 ${
                   previewCroppedMode
-                    ? 'bg-[#3867C8] border-[#3867C8] text-white'
-                    : 'bg-white border-[#DFE2DF] text-[#202938] hover:bg-[#E8EDF5]'
+                    ? 'bg-[#2f4bff] border-[#2f4bff] text-white'
+                    : 'bg-white border-[#dde1f0] text-[#101936] hover:bg-[#f6f7fb]'
                 }`}
                 title="Preview how the cropped page will look"
               >
@@ -838,7 +838,7 @@ export function CropTool() {
                   </>
                 ) : (
                   <>
-                    <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+                    <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
                     <span>Preview Crop Result</span>
                   </>
                 )}
@@ -848,7 +848,7 @@ export function CropTool() {
                 <button
                   type="button"
                   onClick={handleClearSelection}
-                  className="px-2 py-1 rounded-lg bg-white border border-[#DFE2DF] text-red-600 hover:bg-red-50 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                  className="px-2 py-1 rounded-lg bg-white border border-[#dde1f0] text-red-600 hover:bg-red-50 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
                   title="Remove crop selection"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -861,19 +861,19 @@ export function CropTool() {
                   type="button"
                   onClick={handleZoomOut}
                   disabled={scale <= 0.4}
-                  className="p-1.5 rounded-lg bg-white border border-[#DFE2DF] text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-30 cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer"
                   title="Zoom Out"
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-2 py-1 rounded-lg bg-white border border-[#DFE2DF] text-[11px] font-mono text-[#202938] tabular-nums">
+                <span className="px-2 py-1 rounded-lg bg-white border border-[#dde1f0] text-[11px] font-mono text-[#101936] tabular-nums">
                   {Math.round(scale * 100)}%
                 </span>
                 <button
                   type="button"
                   onClick={handleZoomIn}
                   disabled={scale >= 2.5}
-                  className="p-1.5 rounded-lg bg-white border border-[#DFE2DF] text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-30 cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer"
                   title="Zoom In"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
@@ -881,7 +881,7 @@ export function CropTool() {
                 <button
                   type="button"
                   onClick={handleFitPage}
-                  className="p-1.5 rounded-lg bg-white border border-[#DFE2DF] text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] cursor-pointer"
                   title="Fit Page to View"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
@@ -892,8 +892,8 @@ export function CropTool() {
 
           {/* Multi-page Quick Selector Bar (when document has > 1 page) */}
           {numPages > 1 && (
-            <div className="flex items-center gap-1.5 px-3.5 py-2 bg-[#F8F9F7] border-b border-[#DFE2DF] overflow-x-auto">
-              <span className="text-[11px] font-semibold text-[#667085] shrink-0 mr-1">
+            <div className="flex items-center gap-1.5 px-3.5 py-2 bg-[#f6f7fb] border-b border-[#dde1f0] overflow-x-auto">
+              <span className="text-[11px] font-semibold text-[#56608a] shrink-0 mr-1">
                 Pages:
               </span>
               {Array.from({ length: numPages }, (_, i) => i + 1).map((pNum) => {
@@ -906,15 +906,15 @@ export function CropTool() {
                     onClick={() => setCurrentPage(pNum)}
                     className={`px-2.5 py-1 rounded-md text-xs font-mono flex items-center gap-1 shrink-0 border transition-all cursor-pointer ${
                       isSelectedPage
-                        ? 'bg-[#3867C8] text-white border-[#3867C8] font-semibold shadow-2xs'
-                        : 'bg-white text-[#202938] border-[#DFE2DF] hover:bg-[#EDF3FF] hover:border-[#3867C8]/40'
+                        ? 'bg-[#2f4bff] text-white border-[#2f4bff] font-semibold shadow-2xs'
+                        : 'bg-white text-[#101936] border-[#dde1f0] hover:bg-[#f6f7fb] hover:border-[#2f4bff]/40'
                     }`}
                   >
                     <span>p.{pNum}</span>
                     {scopeMode === 'individual' && hasCustomCrop && (
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isSelectedPage ? 'bg-white' : 'bg-[#3867C8]'
+                          isSelectedPage ? 'bg-white' : 'bg-[#2f4bff]'
                         }`}
                         title="Custom crop set for this page"
                       />
@@ -928,11 +928,11 @@ export function CropTool() {
           {/* Canvas Viewport Container */}
           <div
             ref={viewportContainerRef}
-            className="relative min-h-[480px] max-h-[640px] overflow-auto bg-[#E4E7E4] p-4 sm:p-8 flex items-center justify-center select-none"
+            className="relative min-h-[480px] max-h-[640px] overflow-auto bg-[#dde1f0] p-4 sm:p-8 flex items-center justify-center select-none"
           >
             {isLoadingDoc ? (
-              <div className="flex flex-col items-center gap-2 text-xs text-[#667085]">
-                <div className="w-6 h-6 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin" />
+              <div className="flex flex-col items-center gap-2 text-xs text-[#56608a]">
+                <div className="w-6 h-6 border-2 border-[#2f4bff] border-t-transparent rounded-full animate-spin" />
                 <span>Loading PDF page for interactive cropping...</span>
               </div>
             ) : (
@@ -940,7 +940,7 @@ export function CropTool() {
                 {/* Cropped Result Live Preview Canvas */}
                 {previewCroppedMode && activeCrop ? (
                   <div className="flex flex-col items-center gap-3">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#202938]/85 text-white text-xs font-medium shadow-xs">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101936]/85 text-white text-xs font-medium shadow-xs">
                       <Eye className="w-3.5 h-3.5 text-[#7BA4F8]" />
                       <span>
                         Cropped Result Preview — {cropPoints?.width} × {cropPoints?.height} pt
@@ -1012,7 +1012,7 @@ export function CropTool() {
                         {/* Interactive Crop Box */}
                         <div
                           onPointerDown={(e) => startInteraction(e, 'move')}
-                          className="absolute border-2 border-[#3867C8] shadow-[0_0_0_1px_rgba(255,255,255,0.85)_inset] cursor-move touch-none"
+                          className="absolute border-2 border-[#2f4bff] shadow-[0_0_0_1px_rgba(255,255,255,0.85)_inset] cursor-move touch-none"
                           style={{
                             left: `${activeCrop.x * 100}%`,
                             top: `${activeCrop.y * 100}%`,
@@ -1023,10 +1023,10 @@ export function CropTool() {
                           {/* Subtle Rule-of-Thirds Grid Lines while dragging/resizing */}
                           {activeDragMode !== 'none' && (
                             <div className="absolute inset-0 pointer-events-none">
-                              <div className="absolute left-1/3 top-0 bottom-0 border-l border-dashed border-[#3867C8]/60" />
-                              <div className="absolute left-2/3 top-0 bottom-0 border-l border-dashed border-[#3867C8]/60" />
-                              <div className="absolute top-1/3 left-0 right-0 border-t border-dashed border-[#3867C8]/60" />
-                              <div className="absolute top-2/3 left-0 right-0 border-t border-dashed border-[#3867C8]/60" />
+                              <div className="absolute left-1/3 top-0 bottom-0 border-l border-dashed border-[#2f4bff]/60" />
+                              <div className="absolute left-2/3 top-0 bottom-0 border-l border-dashed border-[#2f4bff]/60" />
+                              <div className="absolute top-1/3 left-0 right-0 border-t border-dashed border-[#2f4bff]/60" />
+                              <div className="absolute top-2/3 left-0 right-0 border-t border-dashed border-[#2f4bff]/60" />
                             </div>
                           )}
 
@@ -1035,7 +1035,7 @@ export function CropTool() {
                             <div
                               className={`absolute left-1.5 ${
                                 activeCrop.y > 0.07 ? '-top-7' : 'top-1.5'
-                              } px-2 py-0.5 rounded bg-[#202938]/90 text-white text-[11px] font-mono whitespace-nowrap pointer-events-none shadow-xs`}
+                              } px-2 py-0.5 rounded bg-[#101936]/90 text-white text-[11px] font-mono whitespace-nowrap pointer-events-none shadow-xs`}
                             >
                               {cropPoints.width} × {cropPoints.height} pt (
                               {(cropPoints.width / 72).toFixed(1)}&quot; ×{' '}
@@ -1046,44 +1046,44 @@ export function CropTool() {
                           {/* Corner Handles (NW, NE, SW, SE) */}
                           <div
                             onPointerDown={(e) => startInteraction(e, 'nw')}
-                            className="absolute -top-2 -left-2 w-4 h-4 bg-white border-2 border-[#3867C8] rounded-xs cursor-nwse-resize shadow-xs touch-none"
+                            className="absolute -top-2 -left-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nwse-resize shadow-xs touch-none"
                             title="Resize Top-Left"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'ne')}
-                            className="absolute -top-2 -right-2 w-4 h-4 bg-white border-2 border-[#3867C8] rounded-xs cursor-nesw-resize shadow-xs touch-none"
+                            className="absolute -top-2 -right-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nesw-resize shadow-xs touch-none"
                             title="Resize Top-Right"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'sw')}
-                            className="absolute -bottom-2 -left-2 w-4 h-4 bg-white border-2 border-[#3867C8] rounded-xs cursor-nesw-resize shadow-xs touch-none"
+                            className="absolute -bottom-2 -left-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nesw-resize shadow-xs touch-none"
                             title="Resize Bottom-Left"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'se')}
-                            className="absolute -bottom-2 -right-2 w-4 h-4 bg-white border-2 border-[#3867C8] rounded-xs cursor-nwse-resize shadow-xs touch-none"
+                            className="absolute -bottom-2 -right-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nwse-resize shadow-xs touch-none"
                             title="Resize Bottom-Right"
                           />
 
                           {/* Edge Handles (N, S, W, E) */}
                           <div
                             onPointerDown={(e) => startInteraction(e, 'n')}
-                            className="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-3.5 bg-white border-2 border-[#3867C8] rounded-xs cursor-ns-resize shadow-xs touch-none"
+                            className="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-3.5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ns-resize shadow-xs touch-none"
                             title="Resize Top Edge"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 's')}
-                            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-6 h-3.5 bg-white border-2 border-[#3867C8] rounded-xs cursor-ns-resize shadow-xs touch-none"
+                            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-6 h-3.5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ns-resize shadow-xs touch-none"
                             title="Resize Bottom Edge"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'w')}
-                            className="absolute top-1/2 -left-2 -translate-y-1/2 w-3.5 h-6 bg-white border-2 border-[#3867C8] rounded-xs cursor-ew-resize shadow-xs touch-none"
+                            className="absolute top-1/2 -left-2 -translate-y-1/2 w-3.5 h-6 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ew-resize shadow-xs touch-none"
                             title="Resize Left Edge"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'e')}
-                            className="absolute top-1/2 -right-2 -translate-y-1/2 w-3.5 h-6 bg-white border-2 border-[#3867C8] rounded-xs cursor-ew-resize shadow-xs touch-none"
+                            className="absolute top-1/2 -right-2 -translate-y-1/2 w-3.5 h-6 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ew-resize shadow-xs touch-none"
                             title="Resize Right Edge"
                           />
                         </div>
@@ -1093,7 +1093,7 @@ export function CropTool() {
 
                   {isRenderingPage && (
                     <div className="absolute inset-0 bg-white/40 flex items-center justify-center pointer-events-none">
-                      <div className="w-5 h-5 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin" />
+                      <div className="w-5 h-5 border-2 border-[#2f4bff] border-t-transparent rounded-full animate-spin" />
                     </div>
                   )}
                 </div>
@@ -1103,9 +1103,9 @@ export function CropTool() {
         </div>
 
         {/* Helper Footer Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#667085]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#56608a]">
           <div className="flex items-center gap-1.5">
-            <MousePointerClick className="w-3.5 h-3.5 text-[#3867C8]" />
+            <MousePointerClick className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>
               Click and drag on the page to draw a crop box · Drag inside to move · Drag handles to resize
             </span>
@@ -1117,14 +1117,14 @@ export function CropTool() {
       </div>
 
       {/* Right Column: Crop Scope, Coordinates & Export Controls */}
-      <div className="lg:col-span-4 bg-white border border-[#DFE2DF] rounded-xl p-5 space-y-5 shadow-2xs">
-        <div className="flex items-center justify-between border-b border-[#DFE2DF] pb-3">
+      <div className="lg:col-span-4 bg-white border border-[#dde1f0] rounded-xl p-5 space-y-5 shadow-2xs">
+        <div className="flex items-center justify-between border-b border-[#dde1f0] pb-3">
           <div>
-            <h3 className="text-base font-semibold text-[#202938] flex items-center gap-2">
-              <Crop className="w-4 h-4 text-[#3867C8]" />
+            <h3 className="text-base font-semibold text-[#101936] flex items-center gap-2">
+              <Crop className="w-4 h-4 text-[#2f4bff]" />
               <span>Crop Settings</span>
             </h3>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="text-xs text-[#56608a] mt-0.5">
               Draw crop area on the preview or refine exact dimensions below.
             </p>
           </div>
@@ -1132,8 +1132,8 @@ export function CropTool() {
 
         {/* 1. Page Selection Scope */}
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-[#202938] flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#3867C8]" />
+          <label className="text-xs font-semibold text-[#101936] flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Pages to Crop</span>
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -1149,8 +1149,8 @@ export function CropTool() {
                 onClick={() => setScopeMode(option.id as CropScopeMode)}
                 className={`py-2 px-2.5 rounded-lg border text-xs font-medium transition-all cursor-pointer text-left flex items-center justify-between ${
                   scopeMode === option.id
-                    ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                    : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#F4F6F9]'
+                    ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                    : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                 }`}
               >
                 <span className="truncate">{option.label}</span>
@@ -1161,8 +1161,8 @@ export function CropTool() {
 
           {/* Individual per-page mode helper */}
           {scopeMode === 'individual' && (
-            <div className="p-3 rounded-lg bg-[#F8F9F7] border border-[#DFE2DF] space-y-2 text-xs">
-              <div className="flex items-center justify-between text-[#202938]">
+            <div className="p-3 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] space-y-2 text-xs">
+              <div className="flex items-center justify-between text-[#101936]">
                 <span className="font-medium">
                   Pages with custom crop: {Object.keys(perPageCrops).length} / {numPages}
                 </span>
@@ -1170,14 +1170,14 @@ export function CropTool() {
                   <button
                     type="button"
                     onClick={handleCopyCurrentCropToAllPages}
-                    className="text-[#3867C8] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                    className="text-[#2f4bff] hover:underline font-medium flex items-center gap-1 cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                     <span>Copy to all</span>
                   </button>
                 )}
               </div>
-              <p className="text-[11px] text-[#667085]">
+              <p className="text-[11px] text-[#56608a]">
                 Switch pages using the toolbar above and draw a custom crop rectangle for each page you want to crop.
               </p>
             </div>
@@ -1185,9 +1185,9 @@ export function CropTool() {
 
           {/* Specific pages mode selector */}
           {scopeMode === 'selected' && (
-            <div className="p-3 rounded-lg bg-[#F8F9F7] border border-[#DFE2DF] space-y-2.5 text-xs">
+            <div className="p-3 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] space-y-2.5 text-xs">
               <div>
-                <label className="block text-[11px] font-semibold text-[#202938] mb-1">
+                <label className="block text-[11px] font-semibold text-[#101936] mb-1">
                   Page Range (e.g. 1, 3-5)
                 </label>
                 <input
@@ -1195,7 +1195,7 @@ export function CropTool() {
                   value={pageRangeText}
                   onChange={(e) => handlePageRangeTextChange(e.target.value)}
                   placeholder="1, 2, 4-6"
-                  className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#DFE2DF] rounded-md font-mono text-[#202938] focus:outline-none focus:border-[#3867C8]"
+                  className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#dde1f0] rounded-md font-mono text-[#101936] focus:outline-none focus:border-[#2f4bff]"
                 />
               </div>
               {numPages > 1 && (
@@ -1209,8 +1209,8 @@ export function CropTool() {
                         onClick={() => toggleSelectedPage(pNum)}
                         className={`px-2 py-1 rounded text-[11px] font-mono border cursor-pointer transition-colors ${
                           checked
-                            ? 'bg-[#3867C8] text-white border-[#3867C8]'
-                            : 'bg-white text-[#667085] border-[#DFE2DF] hover:bg-[#E8EDF5]'
+                            ? 'bg-[#2f4bff] text-white border-[#2f4bff]'
+                            : 'bg-white text-[#56608a] border-[#dde1f0] hover:bg-[#f6f7fb]'
                         }`}
                       >
                         p.{pNum}
@@ -1226,14 +1226,14 @@ export function CropTool() {
         {/* 2. Selection Reset & Quick Presets */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-[#202938]">
+            <label className="text-xs font-semibold text-[#101936]">
               Selection Actions & Presets
             </label>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleResetDefaultCrop}
-                className="text-[11px] text-[#3867C8] hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                className="text-[11px] text-[#2f4bff] hover:underline flex items-center gap-1 cursor-pointer font-medium"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset Box</span>
@@ -1255,21 +1255,21 @@ export function CropTool() {
             <button
               type="button"
               onClick={() => updateActiveCrop({ x: 0.05, y: 0.05, width: 0.9, height: 0.9 })}
-              className="py-1.5 px-2 bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] transition-colors cursor-pointer text-center"
+              className="py-1.5 px-2 bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] transition-colors cursor-pointer text-center"
             >
               5% Trim
             </button>
             <button
               type="button"
               onClick={() => updateActiveCrop({ x: 0.1, y: 0.1, width: 0.8, height: 0.8 })}
-              className="py-1.5 px-2 bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] transition-colors cursor-pointer text-center"
+              className="py-1.5 px-2 bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] transition-colors cursor-pointer text-center"
             >
               10% Trim
             </button>
             <button
               type="button"
               onClick={handleSelectFullPage}
-              className="py-1.5 px-2 bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] transition-colors cursor-pointer text-center"
+              className="py-1.5 px-2 bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] transition-colors cursor-pointer text-center"
             >
               Full Page
             </button>
@@ -1277,12 +1277,12 @@ export function CropTool() {
         </div>
 
         {/* 3. Synchronized Crop Coordinates (Points) */}
-        <div className="space-y-2.5 pt-1 border-t border-[#DFE2DF]">
+        <div className="space-y-2.5 pt-1 border-t border-[#dde1f0]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#202938]">
+            <span className="text-xs font-semibold text-[#101936]">
               Crop Box Coordinates (pt)
             </span>
-            <span className="text-[11px] font-mono text-[#667085]">
+            <span className="text-[11px] font-mono text-[#56608a]">
               1 inch = 72 pt
             </span>
           </div>
@@ -1290,7 +1290,7 @@ export function CropTool() {
           {cropPoints ? (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-[#667085] mb-1">
+                <label className="block text-[11px] text-[#56608a] mb-1">
                   Left Offset (X)
                 </label>
                 <input
@@ -1299,11 +1299,11 @@ export function CropTool() {
                   max={Math.round(pageSizePt.width - 15)}
                   value={cropPoints.x}
                   onChange={(e) => handlePointBoxChange('x', Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#F8F9F7] border border-[#DFE2DF] rounded-lg text-[#202938] focus:outline-none focus:border-[#3867C8]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-[#101936] focus:outline-none focus:border-[#2f4bff]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#667085] mb-1">
+                <label className="block text-[11px] text-[#56608a] mb-1">
                   Top Offset (Y)
                 </label>
                 <input
@@ -1312,11 +1312,11 @@ export function CropTool() {
                   max={Math.round(pageSizePt.height - 15)}
                   value={cropPoints.y}
                   onChange={(e) => handlePointBoxChange('y', Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#F8F9F7] border border-[#DFE2DF] rounded-lg text-[#202938] focus:outline-none focus:border-[#3867C8]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-[#101936] focus:outline-none focus:border-[#2f4bff]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#667085] mb-1">
+                <label className="block text-[11px] text-[#56608a] mb-1">
                   Crop Width
                 </label>
                 <input
@@ -1325,11 +1325,11 @@ export function CropTool() {
                   max={Math.round(pageSizePt.width - cropPoints.x)}
                   value={cropPoints.width}
                   onChange={(e) => handlePointBoxChange('width', Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#F8F9F7] border border-[#DFE2DF] rounded-lg text-[#202938] focus:outline-none focus:border-[#3867C8]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-[#101936] focus:outline-none focus:border-[#2f4bff]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#667085] mb-1">
+                <label className="block text-[11px] text-[#56608a] mb-1">
                   Crop Height
                 </label>
                 <input
@@ -1338,12 +1338,12 @@ export function CropTool() {
                   max={Math.round(pageSizePt.height - cropPoints.y)}
                   value={cropPoints.height}
                   onChange={(e) => handlePointBoxChange('height', Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#F8F9F7] border border-[#DFE2DF] rounded-lg text-[#202938] focus:outline-none focus:border-[#3867C8]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-[#101936] focus:outline-none focus:border-[#2f4bff]"
                 />
               </div>
             </div>
           ) : (
-            <div className="p-3 rounded-lg bg-[#F8F9F7] border border-dashed border-[#DFE2DF] text-center text-xs text-[#667085]">
+            <div className="p-3 rounded-lg bg-[#f6f7fb] border border-dashed border-[#dde1f0] text-center text-xs text-[#56608a]">
               No crop region selected on Page {currentPage}. Click and drag on the page preview to draw a selection.
             </div>
           )}
@@ -1361,7 +1361,7 @@ export function CropTool() {
           <button
             type="button"
             onClick={handleCropPdf}
-            className="w-full h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+            className="w-full h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
           >
             <Crop className="w-4 h-4" />
             <span>Crop PDF Document</span>
@@ -1370,7 +1370,7 @@ export function CropTool() {
           <button
             type="button"
             onClick={handleResetTool}
-            className="w-full py-2 text-xs font-medium text-[#667085] hover:text-[#202938] cursor-pointer transition-colors"
+            className="w-full py-2 text-xs font-medium text-[#56608a] hover:text-[#101936] cursor-pointer transition-colors"
           >
             Choose a different PDF file
           </button>

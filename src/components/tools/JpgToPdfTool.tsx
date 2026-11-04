@@ -244,46 +244,41 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in font-sans">
-      {/* Breadcrumbs & Share */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085]">
-          <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">Home</a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-          <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigateTools(); }} className="hover:text-[#202938] transition-colors">All Tools</a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-          <span className="text-[#202938] font-medium" aria-current="page">JPG to PDF</span>
-        </nav>
-
-        <button
-          onClick={handleCopyLink}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DFE2DF] text-xs font-medium text-[#667085] hover:text-[#202938] hover:border-[#3867C8]/40 hover:bg-[#E8EDF5] transition-colors cursor-pointer shadow-2xs"
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
+      {/* Reference .back link & Share */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <a
+          href="/tools"
+          onClick={(e) => { e.preventDefault(); onNavigateTools(); }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
         >
-          {copiedUrl ? <Check className="w-3.5 h-3.5 text-[#16845B]" /> : <Copy className="w-3.5 h-3.5" />}
-          <span>{copiedUrl ? 'Link Copied' : 'Share Tool'}</span>
-        </button>
+          <span>← Back to all tools</span>
+        </a>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleCopyLink}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936] hover:bg-[#ffd84d] hover:border-[#ffd84d] transition-colors cursor-pointer"
+          >
+            {copiedUrl ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedUrl ? 'Link Copied' : 'Share Tool'}</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+            <span>100% Client-Side</span>
+          </div>
+        </div>
       </div>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-        <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] shrink-0">
-            <FileImage className="w-5 h-5 text-[#3867C8]" strokeWidth={2} />
-          </div>
-          <div>
-            <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#202938] tracking-tight leading-tight">
-              {toolData.h1 || 'Convert JPG Images to PDF Online'}
-            </h1>
-            <p className="mt-1 text-sm text-[#667085] font-normal leading-relaxed">
-              Convert multiple photos and graphic files into a single, clean PDF document.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#DFE2DF] text-xs text-[#202938] shadow-2xs shrink-0 self-start sm:self-center">
-          <ShieldCheck className="w-4 h-4 text-[#16845B]" strokeWidth={2} />
-          <span className="font-medium">Local Browser Processing</span>
-        </div>
+      {/* Reference .tp Header */}
+      <div className="mb-7">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+          {toolData.h1 || 'Convert JPG Images to PDF Online'}
+        </h1>
+        <p className="mt-2.5 text-[16px] text-[#56608a] max-w-[58ch] font-normal leading-[1.55]">
+          Convert multiple photos and graphic files into a single, clean PDF document.
+        </p>
       </div>
 
       {error && (
@@ -293,7 +288,7 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
       )}
 
       {notification && (
-        <div className="mb-6 p-3.5 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/25 text-[#3867C8] flex items-center gap-2.5 text-xs sm:text-sm">
+        <div className="mb-6 p-3.5 rounded-lg bg-[#f6f7fb] border border-[#2f4bff]/25 text-[#2f4bff] flex items-center gap-2.5 text-xs sm:text-sm">
           <Info className="w-4 h-4 shrink-0" />
           <span>{notification}</span>
         </div>
@@ -338,8 +333,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
 
           {/* Generated Document Live Preview */}
           <div className="mt-6">
-            <h3 className="text-sm font-semibold text-[#202938] mb-2.5 flex items-center gap-2">
-              <Eye className="w-4 h-4 text-[#3867C8]" strokeWidth={2} />
+            <h3 className="text-sm font-semibold text-[#101936] mb-2.5 flex items-center gap-2">
+              <Eye className="w-4 h-4 text-[#2f4bff]" strokeWidth={2} />
               <span>Preview Generated Document</span>
             </h3>
             <PdfViewer data={outputPdf} title="PDFSolutions Converted Images" />
@@ -349,9 +344,9 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
         /* Image List + Options */
         <div className="space-y-6">
           {/* Top Bar with Add button */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#DFE2DF] shadow-2xs">
-            <div className="text-xs sm:text-sm text-[#667085]">
-              <strong className="text-[#202938] font-semibold">{images.length} {images.length === 1 ? 'image' : 'images'} queued</strong>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#dde1f0] shadow-2xs">
+            <div className="text-xs sm:text-sm text-[#56608a]">
+              <strong className="text-[#101936] font-semibold">{images.length} {images.length === 1 ? 'image' : 'images'} queued</strong>
               <span className="ml-2">· Drag cards to change page sequence</span>
             </div>
 
@@ -366,14 +361,14 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3.5 py-1.5 text-xs font-medium bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] text-[#202938] hover:text-[#3867C8] rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-medium bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] text-[#101936] hover:text-[#2f4bff] rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-[#3867C8]" strokeWidth={2} />
+                <Plus className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2} />
                 <span>Add More Images</span>
               </button>
               <button
                 onClick={handleReset}
-                className="px-2.5 py-1.5 text-xs font-medium text-[#667085] hover:text-[#D64545] rounded-lg transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 text-xs font-medium text-[#56608a] hover:text-[#D64545] rounded-lg transition-colors cursor-pointer"
               >
                 Clear All
               </button>
@@ -381,11 +376,11 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
           </div>
 
           {/* Options: Dimensions, Orientation, Margins */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white p-5 rounded-xl border border-[#DFE2DF] shadow-2xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white p-5 rounded-xl border border-[#dde1f0] shadow-2xs">
             {/* Paper Size */}
             <div>
-              <label className="text-xs font-semibold text-[#202938] flex items-center gap-1.5 mb-2">
-                <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
+              <label className="text-xs font-semibold text-[#101936] flex items-center gap-1.5 mb-2">
+                <Sliders className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Page Size</span>
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -399,8 +394,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                     onClick={() => setPaperFormat(item.id as any)}
                     className={`h-8 px-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       paperFormat === item.id
-                        ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] shadow-2xs'
-                        : 'border-[#DFE2DF] bg-white text-[#667085] hover:border-[#3867C8]/40 hover:bg-[#E8EDF5]'
+                        ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] shadow-2xs'
+                        : 'border-[#dde1f0] bg-white text-[#56608a] hover:border-[#2f4bff]/40 hover:bg-[#f6f7fb]'
                     }`}
                   >
                     {item.label}
@@ -411,8 +406,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
 
             {/* Orientation */}
             <div>
-              <label className="text-xs font-semibold text-[#202938] flex items-center gap-1.5 mb-2">
-                <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
+              <label className="text-xs font-semibold text-[#101936] flex items-center gap-1.5 mb-2">
+                <Sliders className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Orientation</span>
               </label>
               <div className="grid grid-cols-2 gap-1.5">
@@ -426,8 +421,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                     onClick={() => setOrientation(item.id as any)}
                     className={`h-8 px-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer disabled:opacity-40 ${
                       orientation === item.id && paperFormat !== 'fit'
-                        ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] shadow-2xs'
-                        : 'border-[#DFE2DF] bg-white text-[#667085] hover:border-[#3867C8]/40 hover:bg-[#E8EDF5]'
+                        ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] shadow-2xs'
+                        : 'border-[#dde1f0] bg-white text-[#56608a] hover:border-[#2f4bff]/40 hover:bg-[#f6f7fb]'
                     }`}
                   >
                     {item.label}
@@ -438,8 +433,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
 
             {/* Margins */}
             <div>
-              <label className="text-xs font-semibold text-[#202938] flex items-center gap-1.5 mb-2">
-                <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
+              <label className="text-xs font-semibold text-[#101936] flex items-center gap-1.5 mb-2">
+                <Sliders className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Margins</span>
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -453,8 +448,8 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                     onClick={() => setMargin(item.id as any)}
                     className={`h-8 px-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       margin === item.id
-                        ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] shadow-2xs'
-                        : 'border-[#DFE2DF] bg-white text-[#667085] hover:border-[#3867C8]/40 hover:bg-[#E8EDF5]'
+                        ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] shadow-2xs'
+                        : 'border-[#dde1f0] bg-white text-[#56608a] hover:border-[#2f4bff]/40 hover:bg-[#f6f7fb]'
                     }`}
                   >
                     {item.label}
@@ -480,39 +475,39 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                   onDrop={(e) => handleDrop(index, e)}
                   className={`bg-white border rounded-xl p-2.5 flex flex-col justify-between shadow-2xs transition-all cursor-move select-none group ${
                     isDragTarget
-                      ? 'border-[#3867C8] ring-2 ring-[#3867C8]/25 bg-[#EDF3FF]/40'
-                      : 'border-[#DFE2DF] hover:border-[#3867C8]/40'
-                  } ${isBeingDragged ? 'opacity-30 scale-95 border-dashed border-[#3867C8]' : ''}`}
+                      ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/25 bg-[#f6f7fb]/40'
+                      : 'border-[#dde1f0] hover:border-[#2f4bff]/40'
+                  } ${isBeingDragged ? 'opacity-30 scale-95 border-dashed border-[#2f4bff]' : ''}`}
                 >
-                  <div className="relative aspect-square rounded-lg overflow-hidden bg-[#E7E9E7] border border-[#DFE2DF] mb-2 flex items-center justify-center p-1 shadow-2xs">
+                  <div className="relative aspect-square rounded-lg overflow-hidden bg-[#dde1f0] border border-[#dde1f0] mb-2 flex items-center justify-center p-1 shadow-2xs">
                     <img
                       src={img.previewUrl}
                       alt={img.file.name}
                       className="max-h-full max-w-full object-contain pointer-events-none transition-transform duration-150"
                       style={{ transform: `rotate(${img.rotation}deg)` }}
                     />
-                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#202938]/80 text-white text-[10px] font-mono font-semibold">
+                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#101936]/80 text-white text-[10px] font-mono font-semibold">
                       #{index + 1}
                     </span>
 
                     <button
                       onClick={(e) => { e.stopPropagation(); rotateImage(index); }}
-                      className="absolute bottom-1.5 right-1.5 p-1 rounded-md bg-white/90 hover:bg-white text-[#202938] shadow-xs transition-colors cursor-pointer"
+                      className="absolute bottom-1.5 right-1.5 p-1 rounded-md bg-white/90 hover:bg-white text-[#101936] shadow-xs transition-colors cursor-pointer"
                       title="Rotate 90° clockwise"
                     >
-                      <RotateCw className="w-3.5 h-3.5 text-[#3867C8]" />
+                      <RotateCw className="w-3.5 h-3.5 text-[#2f4bff]" />
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 border-t border-[#DFE2DF]">
-                    <span className="text-xs font-semibold text-[#202938] truncate max-w-[85px] sm:max-w-[100px]">
+                  <div className="flex items-center justify-between pt-1 border-t border-[#dde1f0]">
+                    <span className="text-xs font-semibold text-[#101936] truncate max-w-[85px] sm:max-w-[100px]">
                       {img.file.name}
                     </span>
                     <div className="flex items-center gap-0.5">
                       <button
                         onClick={(e) => { e.stopPropagation(); moveImage(index, 'up'); }}
                         disabled={index === 0}
-                        className="p-1 rounded text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-20 cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 cursor-pointer"
                         title="Move Earlier"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -520,14 +515,14 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                       <button
                         onClick={(e) => { e.stopPropagation(); moveImage(index, 'down'); }}
                         disabled={index === images.length - 1}
-                        className="p-1 rounded text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-20 cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 cursor-pointer"
                         title="Move Later"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={(e) => { e.stopPropagation(); removeImage(img.id); }}
-                        className="p-1 rounded text-[#667085] hover:text-[#D64545] hover:bg-red-50 cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#D64545] hover:bg-red-50 cursor-pointer"
                         title="Remove Image"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -541,13 +536,13 @@ export function JpgToPdfTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
 
           {/* Action Trigger */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-            <span className="text-xs text-[#667085]">
+            <span className="text-xs text-[#56608a]">
               Output format: {paperFormat.toUpperCase()} ({orientation}) · {images.length} {images.length === 1 ? 'page' : 'pages'}
             </span>
             <button
               onClick={handleConvert}
               disabled={isProcessing || images.length === 0}
-              className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-50 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+              className="w-full sm:w-auto h-10 px-6 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-50 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
             >
               {isProcessing ? (
                 <>

@@ -148,10 +148,10 @@ export function FileDropzone({
             inputRef.current?.click();
           }
         }}
-        className={`group relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-200 ease-out select-none outline-none focus-visible:ring-2 focus-visible:ring-[#6756D9]/40 ${
+        className={`group relative border-2 border-dashed rounded-[20px] p-8 sm:p-11 text-center cursor-pointer transition-all duration-200 ease-out select-none outline-none focus-visible:ring-2 focus-visible:ring-[#2f4bff]/40 ${
           isDragging
-            ? 'border-[#6756D9] bg-[#EAE5FF]/75 scale-[1.008] shadow-[0_12px_30px_-8px_rgba(103,86,217,0.18)] ring-4 ring-[#6756D9]/10'
-            : 'border-[#E5E1F0] bg-white hover:border-[#6756D9]/60 hover:bg-[#F5F3FF]/85 hover:shadow-[0_8px_24px_-6px_rgba(103,86,217,0.10)] active:scale-[0.996]'
+            ? 'border-[#2f4bff] bg-white scale-[1.015] shadow-[0_20px_50px_-20px_rgba(47,75,255,0.35)]'
+            : 'border-[#dde1f0] bg-white hover:border-[#2f4bff] hover:shadow-[0_20px_50px_-20px_rgba(16,25,54,0.12)] active:scale-[0.997]'
         }`}
       >
         <input
@@ -163,35 +163,33 @@ export function FileDropzone({
           className="hidden"
         />
 
-        {/* Refined Upload Icon Container */}
+        {/* Upload Icon Container */}
         <div
-          className={`relative w-12 h-12 mx-auto rounded-2xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9] mb-4 shadow-2xs transition-all duration-200 ease-out ${
+          className={`relative w-12 h-12 mx-auto rounded-[12px] border flex items-center justify-center mb-4 transition-all duration-200 ease-out ${
             isDragging
-              ? 'scale-110 -translate-y-1 bg-[#6756D9] text-white shadow-md shadow-[#6756D9]/25'
-              : 'group-hover:scale-105 group-hover:-translate-y-0.5 group-hover:bg-[#E2DCFF]'
+              ? 'scale-110 -translate-y-1 bg-[#ffd84d] border-[#ffd84d] text-[#101936]'
+              : 'bg-[#f6f7fb] border-[#dde1f0] text-[#101936] group-hover:bg-[#ffd84d] group-hover:border-[#ffd84d]'
           }`}
         >
           <Upload
-            className={`w-5 h-5 transition-colors duration-200 ${
-              isDragging
-                ? 'text-white animate-upload-float'
-                : 'text-[#6756D9]'
+            className={`w-5 h-5 transition-colors duration-200 text-[#101936] ${
+              isDragging ? 'animate-upload-float' : ''
             }`}
             strokeWidth={2}
           />
         </div>
 
         {/* Primary Call to Action Button */}
-        <div className="inline-flex items-center justify-center h-10 px-5 bg-[#6756D9] group-hover:bg-[#5544C5] group-hover:-translate-y-0.5 group-active:translate-y-0 group-active:scale-[0.98] text-white font-medium text-sm rounded-xl mb-2 transition-all duration-180 shadow-xs group-hover:shadow-md group-hover:shadow-[#6756D9]/25">
+        <div className="btn-pill mb-2.5">
           {isDragging ? 'Drop file to upload' : label}
         </div>
 
-        <p className="text-xs text-[#69677D] font-normal transition-colors group-hover:text-[#242239]">
+        <p className="text-[14px] text-[#56608a] font-normal transition-colors group-hover:text-[#101936]">
           {isDragging ? 'Release mouse button to load into browser memory' : sublabel}
         </p>
 
         {helperText && (
-          <p className="text-[11px] text-[#89869C] mt-3 font-normal">
+          <p className="text-xs text-[#56608a]/80 mt-3 font-normal">
             {helperText}
           </p>
         )}

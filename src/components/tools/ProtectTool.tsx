@@ -127,20 +127,20 @@ export function ProtectTool() {
   const strength = getPasswordStrength();
 
   return (
-    <div className="max-w-md mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-7 shadow-2xs space-y-5 font-sans">
+    <div className="max-w-md mx-auto bg-white border border-[#dde1f0] rounded-xl p-6 sm:p-7 shadow-2xs space-y-5 font-sans">
       <div className="text-center">
-        <div className="w-10 h-10 rounded-xl bg-[#F0F1ED] border border-[#DFE2DF] text-[#3867C8] flex items-center justify-center mx-auto mb-3">
+        <div className="w-10 h-10 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] text-[#2f4bff] flex items-center justify-center mx-auto mb-3">
           <Lock className="w-4 h-4" />
         </div>
-        <h3 className="text-lg font-semibold text-[#202938]">
+        <h3 className="text-lg font-semibold text-[#101936]">
           Password Protect PDF
         </h3>
-        <p className="text-xs text-[#667085] mt-1 truncate px-2">{file.name}</p>
+        <p className="text-xs text-[#56608a] mt-1 truncate px-2">{file.name}</p>
       </div>
 
       <div className="space-y-3.5">
         <div>
-          <label className="text-xs font-semibold text-[#202938] block mb-1">
+          <label className="text-xs font-semibold text-[#101936] block mb-1">
             Set Opening Password
           </label>
           <div className="relative">
@@ -149,19 +149,19 @@ export function ProtectTool() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password..."
-              className="w-full h-10 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] outline-none focus:border-[#3867C8] focus:bg-white pr-9 transition-colors"
+              className="w-full h-10 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] outline-none focus:border-[#2f4bff] focus:bg-white pr-9 transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#202938] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#56608a] hover:text-[#101936] cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           {strength && (
             <div className="mt-1.5 flex items-center justify-between text-[11px]">
-              <div className="h-1 flex-1 bg-[#E7E9E7] rounded-full overflow-hidden mr-2">
+              <div className="h-1 flex-1 bg-[#dde1f0] rounded-full overflow-hidden mr-2">
                 <div className={`h-full ${strength.bg} ${strength.width} transition-all duration-200`} />
               </div>
               <span className={`font-medium ${strength.color}`}>{strength.label}</span>
@@ -170,7 +170,7 @@ export function ProtectTool() {
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[#202938] block mb-1">
+          <label className="text-xs font-semibold text-[#101936] block mb-1">
             Confirm Password
           </label>
           <input
@@ -178,33 +178,33 @@ export function ProtectTool() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Re-type password..."
-            className="w-full h-10 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] outline-none focus:border-[#3867C8] focus:bg-white transition-colors"
+            className="w-full h-10 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] outline-none focus:border-[#2f4bff] focus:bg-white transition-colors"
           />
         </div>
 
         {/* Permissions */}
-        <div className="pt-2 border-t border-[#DFE2DF] space-y-2">
-          <label className="text-xs font-semibold text-[#667085] block">
+        <div className="pt-2 border-t border-[#dde1f0] space-y-2">
+          <label className="text-xs font-semibold text-[#56608a] block">
             Permissions & Access Rules
           </label>
-          <div className="space-y-1.5 text-xs text-[#667085]">
+          <div className="space-y-1.5 text-xs text-[#56608a]">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={allowPrinting}
                 onChange={(e) => setAllowPrinting(e.target.checked)}
-                className="rounded accent-[#3867C8]"
+                className="rounded accent-[#2f4bff]"
               />
-              <span className="text-[#202938]">Allow document printing</span>
+              <span className="text-[#101936]">Allow document printing</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={allowCopying}
                 onChange={(e) => setAllowCopying(e.target.checked)}
-                className="rounded accent-[#3867C8]"
+                className="rounded accent-[#2f4bff]"
               />
-              <span className="text-[#202938]">Allow copying text and graphics</span>
+              <span className="text-[#101936]">Allow copying text and graphics</span>
             </label>
           </div>
         </div>
@@ -218,14 +218,14 @@ export function ProtectTool() {
         <div className="flex gap-2 pt-1">
           <button
             onClick={handleProtect}
-            className="flex-1 h-10 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+            className="flex-1 h-10 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Protect PDF</span>
           </button>
           <button
             onClick={handleReset}
-            className="h-10 px-4 bg-white hover:bg-[#E8EDF5] text-[#202938] border border-[#DFE2DF] rounded-lg text-xs font-medium cursor-pointer transition-colors"
+            className="h-10 px-4 bg-white hover:bg-[#f6f7fb] text-[#101936] border border-[#dde1f0] rounded-lg text-xs font-medium cursor-pointer transition-colors"
           >
             Cancel
           </button>

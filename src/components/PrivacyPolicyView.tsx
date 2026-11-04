@@ -1,59 +1,56 @@
-import { ShieldCheck, ChevronRight, Lock, CheckCircle2, Cpu } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 interface PrivacyPolicyViewProps {
   onBackToHome: () => void;
   onExploreTools: () => void;
 }
 
-export function PrivacyPolicyView({ onBackToHome, onExploreTools }: PrivacyPolicyViewProps) {
+export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 animate-fade-in font-sans">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-6">
-        <a href="/" onClick={(e) => { e.preventDefault(); onBackToHome(); }} className="hover:text-[#202938] transition-colors">
-          Home
-        </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <span className="text-[#202938] font-medium" aria-current="page">Privacy Policy</span>
-      </nav>
+    <div className="max-w-[920px] mx-auto px-4 sm:px-7 py-10 sm:py-14 animate-fade-in font-sans">
+      {/* Back link */}
+      <button
+        onClick={onBackToHome}
+        className="inline-flex items-center gap-1.5 text-[13px] text-[#56608a] hover:text-[#101936] font-medium mb-4 cursor-pointer transition-colors"
+      >
+        <span>← Back to all tools</span>
+      </button>
 
-      {/* Header with single clear H1 */}
+      {/* Header */}
       <div className="max-w-2xl mb-8">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#667085] mb-2">
-          <span className="text-[#3867C8] font-semibold">Legal & Compliance</span>
-          <span aria-hidden="true">·</span>
-          <span>Last Updated: November 2, 2026</span>
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
+          <span>Legal &amp; Compliance · Last Updated: November 2, 2026</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#202938] tracking-tight leading-tight">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.06]">
           Privacy Policy
         </h1>
-        <p className="mt-2 text-sm sm:text-base text-[#667085] leading-relaxed">
+        <p className="mt-2.5 text-[16px] text-[#56608a] leading-[1.6]">
           At PDFSolutions, our architectural principle is simple: we never see, collect, or store your documents.
         </p>
       </div>
 
-      <div className="bg-white border border-[#DFE2DF] rounded-2xl p-6 sm:p-10 shadow-2xs space-y-8 text-sm sm:text-[15px] text-[#202938] leading-relaxed">
+      <div className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-10 space-y-8 text-sm sm:text-[15px] text-[#101936] leading-relaxed">
         {/* Core Guarantee Card */}
-        <div className="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3.5">
-          <ShieldCheck className="w-6 h-6 text-[#16845B] shrink-0 mt-0.5" />
+        <div className="p-5 sm:p-6 rounded-[16px] bg-[#ffd84d] text-[#101936] flex items-start gap-3.5">
+          <ShieldCheck className="w-6 h-6 text-[#101936] shrink-0 mt-0.5" strokeWidth={2.2} />
           <div>
-            <h2 className="text-base font-semibold text-[#202938]">
+            <h2 className="font-['Bricolage_Grotesque'] text-[18px] font-bold text-[#101936]">
               The 100% Client-Side Processing Guarantee
             </h2>
-            <p className="mt-1 text-xs sm:text-[13px] text-emerald-950 leading-relaxed">
+            <p className="mt-1 text-xs sm:text-[13.5px] text-[#101936]/90 leading-relaxed">
               When you use any PDFSolutions tool (Merge, Split, Compress, Convert, Edit, Sign, Watermark, OCR, etc.), all file processing operations are executed locally within your web browser using WebAssembly. Your files are never uploaded over the internet.
             </p>
           </div>
         </div>
 
         <section>
-          <h2 className="text-lg font-semibold text-[#202938] mb-2.5">
+          <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             1. Information We Do Not Collect
           </h2>
-          <p className="text-xs sm:text-sm text-[#667085] leading-relaxed mb-3">
+          <p className="text-xs sm:text-sm text-[#56608a] leading-relaxed mb-3">
             Because our utilities operate entirely on the client side, we do NOT collect:
           </p>
-          <ul className="space-y-1.5 text-xs sm:text-sm text-[#202938] list-disc pl-5">
+          <ul className="space-y-1.5 text-xs sm:text-sm text-[#101936] list-disc pl-5">
             <li>Your PDF files or the contents of any uploaded documents.</li>
             <li>Images, text, form answers, digital signatures, or confidential records.</li>
             <li>Passwords entered into the Protect PDF or Unlock PDF tools.</li>
@@ -62,38 +59,38 @@ export function PrivacyPolicyView({ onBackToHome, onExploreTools }: PrivacyPolic
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-[#202938] mb-2.5">
-            2. Local Storage & Session Data
+          <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
+            2. Local Storage &amp; Session Data
           </h2>
-          <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
-            PDFSolutions may use standard browser <code className="px-1.5 py-0.5 bg-[#F0F1ED] rounded text-xs">localStorage</code> to remember non-sensitive user preferences, such as your recently used tool shortcuts. This data is strictly stored on your own device and is never synchronized to external servers.
+          <p className="text-xs sm:text-sm text-[#56608a] leading-relaxed">
+            PDFSolutions may use standard browser <code className="px-1.5 py-0.5 bg-[#f6f7fb] border border-[#dde1f0] rounded text-xs text-[#101936]">localStorage</code> to remember non-sensitive user preferences, such as your recently used tool shortcuts. This data is strictly stored on your own device and is never synchronized to external servers.
           </p>
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-[#202938] mb-2.5">
-            3. Third-Party Services & Analytics
+          <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
+            3. Third-Party Services &amp; Analytics
           </h2>
-          <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#56608a] leading-relaxed">
             We do not sell, rent, or share personal information with data brokers or advertising exchanges. Anonymous web server access logs (such as request timestamps and HTTP status codes) may be generated by standard cloud infrastructure for uptime monitoring and DDoS prevention.
           </p>
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-[#202938] mb-2.5">
-            4. Regulatory Compliance (GDPR, CCPA & HIPAA)
+          <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
+            4. Regulatory Compliance (GDPR, CCPA &amp; HIPAA)
           </h2>
-          <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#56608a] leading-relaxed">
             Because PDFSolutions acts solely as client-side software running inside your device browser and never receives, ingests, or stores your documents, your organization maintains full custody and compliance under international data privacy frameworks.
           </p>
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-[#202938] mb-2.5">
+          <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             5. Contact Information
           </h2>
-          <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
-            If you have questions regarding our privacy architecture or technical implementation, please email our security team at <span className="text-[#3867C8] font-mono font-medium">support@pdfsolutions.app</span> or submit an inquiry through our Contact page.
+          <p className="text-xs sm:text-sm text-[#56608a] leading-relaxed">
+            If you have questions regarding our privacy architecture or technical implementation, please email our security team at <span className="text-[#2f4bff] font-mono font-semibold">pdfsolution67@gmail.com</span> or submit an inquiry through our Contact page.
           </p>
         </section>
       </div>

@@ -148,12 +148,12 @@ export function ScanToPdfTool() {
   return (
     <div className="space-y-6 font-sans">
       {/* Top Controls Bar */}
-      <div className="p-4 sm:p-5 bg-white border border-[#DFE2DF] rounded-xl flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+      <div className="p-4 sm:p-5 bg-white border border-[#dde1f0] rounded-xl flex flex-wrap items-center justify-between gap-4 shadow-2xs">
         <div className="flex items-center gap-3">
           {!isCameraActive ? (
             <button
               onClick={startCamera}
-              className="px-4 h-10 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-xs sm:text-sm rounded-lg flex items-center gap-2 cursor-pointer transition-colors shadow-xs"
+              className="px-4 h-10 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-xs sm:text-sm rounded-lg flex items-center gap-2 cursor-pointer transition-colors shadow-xs"
             >
               <Camera className="w-4 h-4" />
               <span>Open Device Camera</span>
@@ -169,7 +169,7 @@ export function ScanToPdfTool() {
               </button>
               <button
                 onClick={stopCamera}
-                className="px-3 h-10 bg-white border border-[#DFE2DF] text-xs font-medium text-[#202938] hover:bg-[#E8EDF5] rounded-lg cursor-pointer transition-colors"
+                className="px-3 h-10 bg-white border border-[#dde1f0] text-xs font-medium text-[#101936] hover:bg-[#f6f7fb] rounded-lg cursor-pointer transition-colors"
               >
                 Close Camera
               </button>
@@ -177,15 +177,15 @@ export function ScanToPdfTool() {
           )}
 
           {/* Upload fallback button */}
-          <label className="px-4 h-10 bg-white border border-[#DFE2DF] hover:bg-[#E8EDF5] text-xs font-medium text-[#202938] rounded-lg flex items-center gap-2 cursor-pointer transition-colors">
-            <Image className="w-4 h-4 text-[#3867C8]" />
+          <label className="px-4 h-10 bg-white border border-[#dde1f0] hover:bg-[#f6f7fb] text-xs font-medium text-[#101936] rounded-lg flex items-center gap-2 cursor-pointer transition-colors">
+            <Image className="w-4 h-4 text-[#2f4bff]" />
             <span>Upload Photos</span>
             <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
           </label>
         </div>
 
         {/* Filter selection */}
-        <div className="flex items-center gap-1 bg-[#F0F1ED] p-1 rounded-lg border border-[#DFE2DF]">
+        <div className="flex items-center gap-1 bg-[#f6f7fb] p-1 rounded-lg border border-[#dde1f0]">
           {[
             { id: 'bw', label: 'B&W Scan' },
             { id: 'grayscale', label: 'Grayscale' },
@@ -196,8 +196,8 @@ export function ScanToPdfTool() {
               onClick={() => setSelectedFilter(f.id as any)}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                 selectedFilter === f.id
-                  ? 'bg-white text-[#3867C8] font-semibold shadow-2xs'
-                  : 'text-[#667085] hover:text-[#202938]'
+                  ? 'bg-white text-[#2f4bff] font-semibold shadow-2xs'
+                  : 'text-[#56608a] hover:text-[#101936]'
               }`}
             >
               {f.label}
@@ -208,14 +208,14 @@ export function ScanToPdfTool() {
 
       {/* Live Camera Viewport */}
       {isCameraActive && (
-        <div className="max-w-2xl mx-auto rounded-xl overflow-hidden border border-[#DFE2DF] shadow-md relative bg-black aspect-[4/3] flex items-center justify-center">
+        <div className="max-w-2xl mx-auto rounded-xl overflow-hidden border border-[#dde1f0] shadow-md relative bg-black aspect-[4/3] flex items-center justify-center">
           <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
             <button
               onClick={capturePhoto}
-              className="w-14 h-14 rounded-full bg-white text-[#3867C8] flex items-center justify-center shadow-lg ring-4 ring-white/50 cursor-pointer active:scale-95 transition-transform"
+              className="w-14 h-14 rounded-full bg-white text-[#2f4bff] flex items-center justify-center shadow-lg ring-4 ring-white/50 cursor-pointer active:scale-95 transition-transform"
             >
-              <div className="w-10 h-10 rounded-full border-2 border-[#3867C8] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full border-2 border-[#2f4bff] flex items-center justify-center">
                 <Camera className="w-5 h-5" />
               </div>
             </button>
@@ -232,13 +232,13 @@ export function ScanToPdfTool() {
       {/* Captured Pages Gallery */}
       {pages.length > 0 && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#DFE2DF] pb-2">
-            <h3 className="text-sm font-semibold text-[#202938]">
+          <div className="flex items-center justify-between border-b border-[#dde1f0] pb-2">
+            <h3 className="text-sm font-semibold text-[#101936]">
               Captured Pages ({pages.length})
             </h3>
             <button
               onClick={handleCompile}
-              className="px-4 h-9 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-xs rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-4 h-9 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-xs rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Compile into PDF</span>
@@ -249,9 +249,9 @@ export function ScanToPdfTool() {
             {pages.map((p, idx) => (
               <div
                 key={p.id}
-                className="bg-white border border-[#DFE2DF] rounded-xl p-2.5 shadow-2xs flex flex-col justify-between"
+                className="bg-white border border-[#dde1f0] rounded-xl p-2.5 shadow-2xs flex flex-col justify-between"
               >
-                <div className="relative aspect-[3/4] bg-[#E7E9E7] rounded-lg overflow-hidden flex items-center justify-center mb-2">
+                <div className="relative aspect-[3/4] bg-[#dde1f0] rounded-lg overflow-hidden flex items-center justify-center mb-2">
                   <img
                     src={p.dataUrl}
                     alt={`Scan ${idx + 1}`}
@@ -266,17 +266,17 @@ export function ScanToPdfTool() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-1 border-t border-[#DFE2DF]">
+                <div className="flex items-center justify-between pt-1 border-t border-[#dde1f0]">
                   <button
                     onClick={() => handleRotatePage(idx)}
-                    className="p-1 text-[#667085] hover:text-[#3867C8] cursor-pointer transition-colors"
+                    className="p-1 text-[#56608a] hover:text-[#2f4bff] cursor-pointer transition-colors"
                     title="Rotate"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => handleDeletePage(idx)}
-                    className="p-1 text-[#667085] hover:text-red-600 cursor-pointer transition-colors"
+                    className="p-1 text-[#56608a] hover:text-red-600 cursor-pointer transition-colors"
                     title="Remove"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

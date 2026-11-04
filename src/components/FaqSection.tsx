@@ -10,21 +10,19 @@ export function FaqSection() {
   };
 
   return (
-    <section className="py-14 sm:py-20 border-t border-[#E5E1F0] bg-[#F5F3FF]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-14 sm:py-20 border-t border-[#dde1f0] bg-[#f6f7fb]">
+      <div className="max-w-[820px] mx-auto px-4 sm:px-7">
         
         {/* Section Heading */}
-        <div className="text-center max-w-xl mx-auto mb-10">
-          <div className="flex items-center justify-center gap-2 text-xs font-medium text-[#69677D] mb-2">
-            <span>Knowledge Base</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-[#6756D9] font-semibold">Frequently Asked Questions</span>
+        <div className="mb-9">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
+            <span>Frequently Asked Questions</span>
           </div>
-          <h2 className="text-[24px] sm:text-[28px] font-semibold text-[#242239] tracking-tight">
-            Frequently Asked Questions
+          <h2 className="font-['Bricolage_Grotesque'] text-[28px] sm:text-[36px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.1]">
+            Common questions, answered.
           </h2>
-          <p className="mt-2 text-sm text-[#69677D] font-normal leading-relaxed">
-            Common questions regarding client-side processing, device memory, and format support.
+          <p className="mt-2 text-[15px] text-[#56608a] font-normal leading-relaxed">
+            Everything you need to know about client-side processing, device memory, and format support.
           </p>
         </div>
 
@@ -35,28 +33,28 @@ export function FaqSection() {
             return (
               <div
                 key={index}
-                className={`bg-white border rounded-2xl overflow-hidden transition-all duration-200 ${
+                className={`bg-white border rounded-[18px] overflow-hidden transition-all duration-200 ${
                   isOpen
-                    ? 'border-[#6756D9]/45 shadow-xs'
-                    : 'border-[#E5E1F0] shadow-2xs hover:border-[#6756D9]/30'
+                    ? 'border-[#2f4bff] shadow-[0_14px_30px_-18px_rgba(16,25,54,0.16)]'
+                    : 'border-[#dde1f0] hover:border-[#2f4bff]'
                 }`}
               >
                 <button
                   onClick={() => toggleItem(index)}
-                  className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#EFEDFA]/70 transition-colors duration-150"
+                  className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#f6f7fb]/60 transition-colors duration-150"
                   aria-expanded={isOpen}
                 >
-                  <span className={`text-[15px] font-semibold transition-colors duration-150 ${isOpen ? 'text-[#6756D9]' : 'text-[#242239]'}`}>
+                  <span className="font-['Bricolage_Grotesque'] text-[16px] sm:text-[17px] font-bold text-[#101936] tracking-[-0.01em]">
                     {faq.question}
                   </span>
-                  <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 ${isOpen ? 'rotate-180 bg-[#EAE5FF] text-[#6756D9]' : 'text-[#89869C]'}`}>
-                    <ChevronDown className="w-4 h-4" strokeWidth={2} />
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${isOpen ? 'rotate-180 bg-[#ffd84d] text-[#101936]' : 'bg-[#f6f7fb] text-[#56608a]'}`}>
+                    <ChevronDown className="w-4 h-4" strokeWidth={2.2} />
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-sm text-[#69677D] font-normal leading-relaxed border-t border-[#E5E1F0] animate-slide-down">
-                    <div className="pt-3">
+                  <div className="px-5 pb-5 pt-0 text-[14.5px] text-[#56608a] font-normal leading-[1.6] border-t border-[#dde1f0] animate-slide-down">
+                    <div className="pt-3.5">
                       {faq.answer}
                     </div>
                   </div>

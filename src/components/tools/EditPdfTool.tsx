@@ -32,7 +32,7 @@ export function EditPdfTool() {
   // Annotation properties
   const [textInput, setTextInput] = useState('Approved Note');
   const [fontSize, setFontSize] = useState(14);
-  const [color, setColor] = useState('#202938');
+  const [color, setColor] = useState('#101936');
   const [highlightColor, setHighlightColor] = useState('#FACC15');
   const [targetPage, setTargetPage] = useState(1);
   const [pageCount, setPageCount] = useState(1);
@@ -341,9 +341,9 @@ export function EditPdfTool() {
           ]}
         />
 
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs">
-          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Edited PDF Preview</span>
           </h3>
           <PdfViewer data={outputBuffer} title={`edited-${file.name}`} />
@@ -358,15 +358,15 @@ export function EditPdfTool() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
       {/* Left: Interactive Live Annotation Preview Canvas */}
       <div className="lg:col-span-7">
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-3">
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs space-y-3">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#DFE2DF]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#dde1f0]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#202938] flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+              <span className="text-xs font-semibold text-[#101936] flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Interactive Page Canvas</span>
               </span>
-              <span className="text-[11px] text-[#667085] bg-[#F0F1ED] px-2 py-0.5 rounded-md border border-[#DFE2DF]">
+              <span className="text-[11px] text-[#56608a] bg-[#f6f7fb] px-2 py-0.5 rounded-md border border-[#dde1f0]">
                 Click anywhere on page to place · Drag to reposition
               </span>
             </div>
@@ -377,18 +377,18 @@ export function EditPdfTool() {
                   type="button"
                   onClick={() => setTargetPage((p) => Math.max(1, p - 1))}
                   disabled={targetPage <= 1}
-                  className="w-7 h-7 rounded-lg border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                  className="w-7 h-7 rounded-lg border border-[#dde1f0] bg-[#f6f7fb] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center justify-center text-[#101936] cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-xs font-mono font-medium text-[#202938] px-1.5">
+                <span className="text-xs font-mono font-medium text-[#101936] px-1.5">
                   Page {targetPage} / {pageCount}
                 </span>
                 <button
                   type="button"
                   onClick={() => setTargetPage((p) => Math.min(pageCount, p + 1))}
                   disabled={targetPage >= pageCount}
-                  className="w-7 h-7 rounded-lg border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                  className="w-7 h-7 rounded-lg border border-[#dde1f0] bg-[#f6f7fb] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center justify-center text-[#101936] cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -397,11 +397,11 @@ export function EditPdfTool() {
           </div>
 
           {/* Interactive Page Container */}
-          <div className="bg-[#F0F1ED] rounded-xl p-3 sm:p-4 border border-[#DFE2DF] flex items-center justify-center overflow-auto">
+          <div className="bg-[#f6f7fb] rounded-xl p-3 sm:p-4 border border-[#dde1f0] flex items-center justify-center overflow-auto">
             <div
               ref={previewContainerRef}
               onClick={handlePageClick}
-              className="relative w-full max-w-[540px] bg-white shadow-sm border border-[#DFE2DF] select-none cursor-crosshair overflow-hidden"
+              className="relative w-full max-w-[540px] bg-white shadow-sm border border-[#dde1f0] select-none cursor-crosshair overflow-hidden"
               style={{ aspectRatio: `${pageSizePt.width} / ${pageSizePt.height}` }}
             >
               {pageImageUrl ? (
@@ -411,10 +411,10 @@ export function EditPdfTool() {
                   className="w-full h-full object-contain pointer-events-none select-none"
                 />
               ) : (
-                <div className="w-full h-full min-h-[420px] flex flex-col items-center justify-center text-xs text-[#667085]">
+                <div className="w-full h-full min-h-[420px] flex flex-col items-center justify-center text-xs text-[#56608a]">
                   {isRenderingPage ? (
                     <>
-                      <div className="w-6 h-6 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin mb-2" />
+                      <div className="w-6 h-6 border-2 border-[#2f4bff] border-t-transparent rounded-full animate-spin mb-2" />
                       <span>Rendering page {targetPage}...</span>
                     </>
                   ) : (
@@ -454,12 +454,12 @@ export function EditPdfTool() {
                       }}
                       className={`absolute px-1.5 py-0.5 rounded cursor-move whitespace-nowrap font-sans font-medium flex items-center gap-1 transition-shadow ${
                         isSelected
-                          ? 'ring-2 ring-[#3867C8] bg-white/90 shadow-xs'
-                          : 'hover:ring-1 hover:ring-[#3867C8]/60 bg-white/60'
+                          ? 'ring-2 ring-[#2f4bff] bg-white/90 shadow-xs'
+                          : 'hover:ring-1 hover:ring-[#2f4bff]/60 bg-white/60'
                       }`}
                       title="Drag to move text annotation"
                     >
-                      <Move className="w-2.5 h-2.5 text-[#3867C8] opacity-70 shrink-0" />
+                      <Move className="w-2.5 h-2.5 text-[#2f4bff] opacity-70 shrink-0" />
                       <span>{ann.text}</span>
                     </div>
                   );
@@ -497,7 +497,7 @@ export function EditPdfTool() {
                       borderStyle: ann.type === 'rectangle' ? 'solid' : undefined,
                     }}
                     className={`absolute cursor-move rounded-xs ${
-                      isSelected ? 'ring-2 ring-[#3867C8]' : 'hover:ring-1 hover:ring-[#3867C8]/60'
+                      isSelected ? 'ring-2 ring-[#2f4bff]' : 'hover:ring-1 hover:ring-[#2f4bff]/60'
                     }`}
                     title="Drag to reposition annotation"
                   />
@@ -509,13 +509,13 @@ export function EditPdfTool() {
       </div>
 
       {/* Right: Annotation Editor Panel */}
-      <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-5 space-y-4 shadow-2xs">
+      <div className="lg:col-span-5 bg-white border border-[#dde1f0] rounded-xl p-5 space-y-4 shadow-2xs">
         <div>
-          <h3 className="text-sm font-semibold text-[#202938] flex items-center gap-2">
-            <PenTool className="w-4 h-4 text-[#3867C8]" />
+          <h3 className="text-sm font-semibold text-[#101936] flex items-center gap-2">
+            <PenTool className="w-4 h-4 text-[#2f4bff]" />
             <span>PDF Annotation Tools</span>
           </h3>
-          <p className="text-xs text-[#667085] mt-0.5">
+          <p className="text-xs text-[#56608a] mt-0.5">
             Select a tool below, then click directly on the PDF preview (or click Add) and drag to position.
           </p>
         </div>
@@ -527,8 +527,8 @@ export function EditPdfTool() {
             onClick={() => setActiveTool('text')}
             className={`py-2 px-2 rounded-lg border flex flex-col items-center gap-1 text-xs font-medium cursor-pointer transition-all ${
               activeTool === 'text'
-                ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
             }`}
           >
             <Type className="w-3.5 h-3.5" />
@@ -540,8 +540,8 @@ export function EditPdfTool() {
             onClick={() => setActiveTool('highlight')}
             className={`py-2 px-2 rounded-lg border flex flex-col items-center gap-1 text-xs font-medium cursor-pointer transition-all ${
               activeTool === 'highlight'
-                ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
             }`}
           >
             <Highlighter className="w-3.5 h-3.5" />
@@ -553,8 +553,8 @@ export function EditPdfTool() {
             onClick={() => setActiveTool('rectangle')}
             className={`py-2 px-2 rounded-lg border flex flex-col items-center gap-1 text-xs font-medium cursor-pointer transition-all ${
               activeTool === 'rectangle'
-                ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
             }`}
           >
             <Square className="w-3.5 h-3.5" />
@@ -564,9 +564,9 @@ export function EditPdfTool() {
 
         {/* Tool specific options */}
         {activeTool === 'text' && (
-          <div className="space-y-2.5 p-3.5 bg-[#F0F1ED] rounded-lg border border-[#DFE2DF]">
+          <div className="space-y-2.5 p-3.5 bg-[#f6f7fb] rounded-lg border border-[#dde1f0]">
             <div>
-              <label className="text-xs font-semibold text-[#202938] block mb-1">
+              <label className="text-xs font-semibold text-[#101936] block mb-1">
                 Text Content
               </label>
               <input
@@ -581,13 +581,13 @@ export function EditPdfTool() {
                     );
                   }
                 }}
-                className="w-full h-9 px-3 bg-white border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] outline-none focus:border-[#3867C8]"
+                className="w-full h-9 px-3 bg-white border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] outline-none focus:border-[#2f4bff]"
                 placeholder="Enter text to stamp on page..."
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-[#667085] block mb-1">Font Size ({fontSize}pt)</label>
+                <label className="text-xs font-medium text-[#56608a] block mb-1">Font Size ({fontSize}pt)</label>
                 <input
                   type="range"
                   min="8"
@@ -602,13 +602,13 @@ export function EditPdfTool() {
                       );
                     }
                   }}
-                  className="w-full accent-[#3867C8] cursor-pointer"
+                  className="w-full accent-[#2f4bff] cursor-pointer"
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#667085] block mb-1">Text Color</label>
+                <label className="text-xs font-medium text-[#56608a] block mb-1">Text Color</label>
                 <div className="flex gap-1.5 pt-0.5">
-                  {['#202938', '#3867C8', '#DC2626', '#059669'].map((c) => (
+                  {['#101936', '#2f4bff', '#DC2626', '#059669'].map((c) => (
                     <button
                       key={c}
                       type="button"
@@ -620,7 +620,7 @@ export function EditPdfTool() {
                           );
                         }
                       }}
-                      className={`w-5 h-5 rounded-full border-2 cursor-pointer ${color === c ? 'border-[#3867C8] ring-1 ring-[#3867C8]' : 'border-transparent'}`}
+                      className={`w-5 h-5 rounded-full border-2 cursor-pointer ${color === c ? 'border-[#2f4bff] ring-1 ring-[#2f4bff]' : 'border-transparent'}`}
                       style={{ backgroundColor: c }}
                     />
                   ))}
@@ -631,8 +631,8 @@ export function EditPdfTool() {
         )}
 
         {activeTool === 'highlight' && (
-          <div className="p-3.5 bg-[#F0F1ED] rounded-lg border border-[#DFE2DF]">
-            <label className="text-xs font-semibold text-[#202938] block mb-2">Highlighter Color</label>
+          <div className="p-3.5 bg-[#f6f7fb] rounded-lg border border-[#dde1f0]">
+            <label className="text-xs font-semibold text-[#101936] block mb-2">Highlighter Color</label>
             <div className="flex gap-2">
               {[
                 { name: 'Yellow', color: '#FACC15' },
@@ -645,9 +645,9 @@ export function EditPdfTool() {
                   type="button"
                   onClick={() => setHighlightColor(hl.color)}
                   className={`flex-1 py-1 px-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                    highlightColor === hl.color ? 'ring-1 ring-[#3867C8] border-[#3867C8] font-semibold' : 'border-[#DFE2DF] bg-white'
+                    highlightColor === hl.color ? 'ring-1 ring-[#2f4bff] border-[#2f4bff] font-semibold' : 'border-[#dde1f0] bg-white'
                   }`}
-                  style={{ backgroundColor: `${hl.color}35`, color: '#202938' }}
+                  style={{ backgroundColor: `${hl.color}35`, color: '#101936' }}
                 >
                   {hl.name}
                 </button>
@@ -657,15 +657,15 @@ export function EditPdfTool() {
         )}
 
         {activeTool === 'rectangle' && (
-          <div className="p-3.5 bg-[#F0F1ED] rounded-lg border border-[#DFE2DF]">
-            <label className="text-xs font-semibold text-[#202938] block mb-2">Border Color</label>
+          <div className="p-3.5 bg-[#f6f7fb] rounded-lg border border-[#dde1f0]">
+            <label className="text-xs font-semibold text-[#101936] block mb-2">Border Color</label>
             <div className="flex gap-2">
-              {['#202938', '#3867C8', '#DC2626', '#059669'].map((c) => (
+              {['#101936', '#2f4bff', '#DC2626', '#059669'].map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
-                  className={`flex-1 py-1.5 rounded-lg border cursor-pointer flex items-center justify-center gap-1 ${color === c ? 'border-[#3867C8] bg-white' : 'border-[#DFE2DF]'}`}
+                  className={`flex-1 py-1.5 rounded-lg border cursor-pointer flex items-center justify-center gap-1 ${color === c ? 'border-[#2f4bff] bg-white' : 'border-[#dde1f0]'}`}
                 >
                   <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: c }} />
                 </button>
@@ -676,7 +676,7 @@ export function EditPdfTool() {
 
         <button
           onClick={() => addAnnotationAt()}
-          className="w-full h-9 bg-[#EDF3FF] hover:bg-[#3867C8] text-[#3867C8] hover:text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="w-full h-9 bg-[#f6f7fb] hover:bg-[#2f4bff] text-[#2f4bff] hover:text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add {activeTool === 'text' ? 'Text Box' : activeTool === 'highlight' ? 'Highlight Bar' : 'Rectangle'} to Page {targetPage}</span>
@@ -685,7 +685,7 @@ export function EditPdfTool() {
         {/* Applied annotations list */}
         {annotations.length > 0 && (
           <div>
-            <h4 className="text-xs font-semibold text-[#202938] mb-1.5 flex items-center justify-between">
+            <h4 className="text-xs font-semibold text-[#101936] mb-1.5 flex items-center justify-between">
               <span>Applied Elements ({annotations.length})</span>
               <button onClick={() => { setAnnotations([]); setSelectedAnnId(null); }} className="text-red-600 hover:underline font-normal text-xs cursor-pointer">
                 Clear all
@@ -701,11 +701,11 @@ export function EditPdfTool() {
                   }}
                   className={`flex items-center justify-between p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                     selectedAnnId === ann.id
-                      ? 'bg-[#EDF3FF] border-[#3867C8]'
-                      : 'bg-[#F0F1ED] border-[#DFE2DF] hover:bg-white'
+                      ? 'bg-[#f6f7fb] border-[#2f4bff]'
+                      : 'bg-[#f6f7fb] border-[#dde1f0] hover:bg-white'
                   }`}
                 >
-                  <span className="font-medium text-[#202938] truncate max-w-[210px]">
+                  <span className="font-medium text-[#101936] truncate max-w-[210px]">
                     p.{ann.pageNumber} · {ann.type === 'text' ? `"${ann.text}"` : ann.type === 'highlight' ? 'Highlight Bar' : 'Rectangle'} ({ann.x}, {ann.y})
                   </span>
                   <button
@@ -713,7 +713,7 @@ export function EditPdfTool() {
                       e.stopPropagation();
                       removeAnnotation(ann.id);
                     }}
-                    className="text-[#667085] hover:text-red-600 cursor-pointer"
+                    className="text-[#56608a] hover:text-red-600 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -731,7 +731,7 @@ export function EditPdfTool() {
 
         <button
           onClick={handleSaveEdits}
-          className="w-full h-10 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+          className="w-full h-10 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Save Changes & Export PDF</span>

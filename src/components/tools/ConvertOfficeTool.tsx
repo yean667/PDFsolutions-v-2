@@ -87,7 +87,7 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
       mime: 'text/markdown',
       desc: 'Extract clean headings, paragraphs, and tables into GitHub-flavored Markdown (.md)',
       icon: FileCode,
-      accentColor: '#3867C8',
+      accentColor: '#2f4bff',
     },
   }[targetFormat];
 
@@ -246,22 +246,22 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
         {/* Live preview for Markdown */}
         {markdownContent && (
-          <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs">
-            <div className="flex items-center justify-between mb-4 border-b border-[#DFE2DF] pb-3">
-              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-[#3867C8]" />
+          <div className="max-w-3xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-6 shadow-2xs">
+            <div className="flex items-center justify-between mb-4 border-b border-[#dde1f0] pb-3">
+              <h4 className="text-sm font-semibold text-[#101936] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#2f4bff]" />
                 <span>Extracted Markdown Preview</span>
               </h4>
               <button
                 type="button"
                 onClick={handleCopyMarkdown}
-                className="px-3 py-1.5 rounded-lg bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] text-xs font-medium text-[#202938] flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] text-xs font-medium text-[#101936] flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 {copiedMd ? <Check className="w-3.5 h-3.5 text-[#16845B]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedMd ? 'Copied to Clipboard' : 'Copy Text'}</span>
               </button>
             </div>
-            <pre className="text-xs font-mono text-[#202938] whitespace-pre-wrap max-h-96 overflow-y-auto p-4 bg-[#F0F1ED] rounded-lg border border-[#DFE2DF]">
+            <pre className="text-xs font-mono text-[#101936] whitespace-pre-wrap max-h-96 overflow-y-auto p-4 bg-[#f6f7fb] rounded-lg border border-[#dde1f0]">
               {markdownContent}
             </pre>
           </div>
@@ -269,20 +269,20 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
         {/* Live preview for Word (.docx) */}
         {targetFormat === 'word' && extractedPages && extractedPages.length > 0 && (
-          <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs">
-            <div className="flex items-center justify-between mb-4 border-b border-[#DFE2DF] pb-3">
-              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-[#3867C8]" />
+          <div className="max-w-3xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-6 shadow-2xs">
+            <div className="flex items-center justify-between mb-4 border-b border-[#dde1f0] pb-3">
+              <h4 className="text-sm font-semibold text-[#101936] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#2f4bff]" />
                 <span>Extracted Word Document Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Page' : 'Pages'})</span>
               </h4>
-              <span className="text-xs font-mono text-[#667085]">{baseName}.docx</span>
+              <span className="text-xs font-mono text-[#56608a]">{baseName}.docx</span>
             </div>
-            <div className="max-h-96 overflow-y-auto p-5 bg-[#F9FAFB] rounded-xl border border-[#DFE2DF] space-y-4">
+            <div className="max-h-96 overflow-y-auto p-5 bg-[#f6f7fb] rounded-xl border border-[#dde1f0] space-y-4">
               {extractedPages.map((pg) => {
                 const lines = getPageLines(pg);
                 return (
-                  <div key={pg.pageNumber} className="bg-white p-4 rounded-lg border border-[#DFE2DF] space-y-2">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#667085] border-b border-[#DFE2DF] pb-1">
+                  <div key={pg.pageNumber} className="bg-white p-4 rounded-lg border border-[#dde1f0] space-y-2">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#56608a] border-b border-[#dde1f0] pb-1">
                       Page {pg.pageNumber}
                     </div>
                     {lines.length > 0 ? (
@@ -291,17 +291,17 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
                           key={idx}
                           className={
                             line.fontSize >= 18
-                              ? 'text-base font-bold text-[#202938]'
+                              ? 'text-base font-bold text-[#101936]'
                               : line.fontSize >= 14
-                              ? 'text-sm font-semibold text-[#202938]'
-                              : 'text-xs text-[#344054] leading-relaxed'
+                              ? 'text-sm font-semibold text-[#101936]'
+                              : 'text-xs text-[#56608a] leading-relaxed'
                           }
                         >
                           {line.text}
                         </p>
                       ))
                     ) : (
-                      <p className="text-xs text-[#667085] italic">No selectable text on this page.</p>
+                      <p className="text-xs text-[#56608a] italic">No selectable text on this page.</p>
                     )}
                   </div>
                 );
@@ -312,13 +312,13 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
         {/* Live preview for PowerPoint (.pptx) */}
         {targetFormat === 'powerpoint' && extractedPages && extractedPages.length > 0 && (
-          <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs">
-            <div className="flex items-center justify-between mb-4 border-b border-[#DFE2DF] pb-3">
-              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-[#3867C8]" />
+          <div className="max-w-3xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-6 shadow-2xs">
+            <div className="flex items-center justify-between mb-4 border-b border-[#dde1f0] pb-3">
+              <h4 className="text-sm font-semibold text-[#101936] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#2f4bff]" />
                 <span>Generated Slide Deck Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Slide' : 'Slides'})</span>
               </h4>
-              <span className="text-xs font-mono text-[#667085]">{baseName}.pptx</span>
+              <span className="text-xs font-mono text-[#56608a]">{baseName}.pptx</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-96 overflow-y-auto p-1">
               {extractedPages.map((pg) => {
@@ -328,17 +328,17 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
                 return (
                   <div
                     key={pg.pageNumber}
-                    className="aspect-[16/9] bg-[#F8F9FF] border border-[#DFE2DF] rounded-xl p-4 flex flex-col justify-between shadow-2xs"
+                    className="aspect-[16/9] bg-[#f6f7fb] border border-[#dde1f0] rounded-xl p-4 flex flex-col justify-between shadow-2xs"
                   >
                     <div>
-                      <span className="inline-block px-2 py-0.5 rounded bg-[#EDF3FF] text-[#3867C8] text-[10px] font-mono font-semibold mb-1.5">
+                      <span className="inline-block px-2 py-0.5 rounded bg-[#f6f7fb] text-[#2f4bff] text-[10px] font-mono font-semibold mb-1.5">
                         Slide {pg.pageNumber}
                       </span>
-                      <h5 className="text-xs sm:text-sm font-bold text-[#202938] line-clamp-1 mb-1.5">
+                      <h5 className="text-xs sm:text-sm font-bold text-[#101936] line-clamp-1 mb-1.5">
                         {slideTitle}
                       </h5>
                       {bullets.length > 0 ? (
-                        <ul className="space-y-1 text-[11px] text-[#475467] list-disc list-inside">
+                        <ul className="space-y-1 text-[11px] text-[#56608a] list-disc list-inside">
                           {bullets.map((b, i) => (
                             <li key={i} className="truncate">
                               {b}
@@ -346,10 +346,10 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-[11px] text-[#667085] italic">Full-slide visual layout embedded</p>
+                        <p className="text-[11px] text-[#56608a] italic">Full-slide visual layout embedded</p>
                       )}
                     </div>
-                    <div className="text-right text-[10px] font-mono text-[#98A2B3]">
+                    <div className="text-right text-[10px] font-mono text-[#56608a]">
                       {pg.pageNumber} / {extractedPages.length}
                     </div>
                   </div>
@@ -361,13 +361,13 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
         {/* Live preview for Excel (.xlsx) */}
         {targetFormat === 'excel' && extractedPages && extractedPages.length > 0 && activePageData && (
-          <div className="max-w-3xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between border-b border-[#DFE2DF] pb-3">
-              <h4 className="text-sm font-semibold text-[#202938] flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-[#3867C8]" />
+          <div className="max-w-3xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-6 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between border-b border-[#dde1f0] pb-3">
+              <h4 className="text-sm font-semibold text-[#101936] flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#2f4bff]" />
                 <span>Extracted Spreadsheet Preview</span>
               </h4>
-              <span className="text-xs font-mono text-[#667085]">{baseName}.xlsx</span>
+              <span className="text-xs font-mono text-[#56608a]">{baseName}.xlsx</span>
             </div>
 
             {extractedPages.length > 1 && (
@@ -379,8 +379,8 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
                     onClick={() => setActivePreviewPage(idx)}
                     className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
                       idx === activePreviewPage
-                        ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                        : 'border-[#DFE2DF] bg-[#F0F1ED] text-[#667085] hover:bg-white'
+                        ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                        : 'border-[#dde1f0] bg-[#f6f7fb] text-[#56608a] hover:bg-white'
                     }`}
                   >
                     Sheet: Page {pg.pageNumber}
@@ -389,12 +389,12 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
               </div>
             )}
 
-            <div className="max-h-80 overflow-auto border border-[#DFE2DF] rounded-xl bg-white">
+            <div className="max-h-80 overflow-auto border border-[#dde1f0] rounded-xl bg-white">
               {(() => {
                 const rows = getExcelRows(activePageData);
                 if (rows.length === 0) {
                   return (
-                    <div className="py-8 text-center text-xs text-[#667085]">
+                    <div className="py-8 text-center text-xs text-[#56608a]">
                       No structured rows found on Page {activePageData.pageNumber}.
                     </div>
                   );
@@ -408,19 +408,19 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
                           key={rIdx}
                           className={
                             rIdx === 0
-                              ? 'bg-[#EDF3FF] font-semibold text-[#202938] sticky top-0'
+                              ? 'bg-[#f6f7fb] font-semibold text-[#101936] sticky top-0'
                               : rIdx % 2 === 1
-                              ? 'bg-[#F9FAFB]'
+                              ? 'bg-[#f6f7fb]'
                               : 'bg-white'
                           }
                         >
-                          <td className="border border-[#DFE2DF] px-2 py-1 text-[10px] font-mono text-[#667085] bg-[#F0F1ED] text-center w-8">
+                          <td className="border border-[#dde1f0] px-2 py-1 text-[10px] font-mono text-[#56608a] bg-[#f6f7fb] text-center w-8">
                             {rIdx + 1}
                           </td>
                           {Array.from({ length: maxCols }, (_, cIdx) => (
                             <td
                               key={cIdx}
-                              className="border border-[#DFE2DF] px-2.5 py-1.5 text-[#202938] max-w-[180px] truncate"
+                              className="border border-[#dde1f0] px-2.5 py-1.5 text-[#101936] max-w-[180px] truncate"
                             >
                               {r[cIdx] ?? ''}
                             </td>
@@ -444,13 +444,13 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
       {/* Left: Document Preview */}
       <div className="lg:col-span-7">
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-3 shadow-2xs">
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-3 shadow-2xs">
           <PdfViewer data={buffer} title={file.name} />
         </div>
       </div>
 
       {/* Right: Conversion Settings */}
-      <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-6 space-y-6 shadow-2xs">
+      <div className="lg:col-span-5 bg-white border border-[#dde1f0] rounded-xl p-6 space-y-6 shadow-2xs">
         <div className="flex items-center gap-3">
           <div 
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
@@ -459,16 +459,16 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
             <IconComp className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-[#202938]">
+            <h3 className="text-base font-semibold text-[#101936]">
               {formatConfig.name}
             </h3>
-            <p className="text-xs text-[#667085] mt-0.5">{formatConfig.desc}</p>
+            <p className="text-xs text-[#56608a] mt-0.5">{formatConfig.desc}</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#F0F1ED] border border-[#DFE2DF] space-y-2 text-xs text-[#667085]">
-          <p className="font-semibold text-[#202938]">Conversion Details</p>
-          <p>• Output Format: <span className="font-mono text-[#3867C8] font-medium">.{formatConfig.ext}</span></p>
+        <div className="p-4 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] space-y-2 text-xs text-[#56608a]">
+          <p className="font-semibold text-[#101936]">Conversion Details</p>
+          <p>• Output Format: <span className="font-mono text-[#2f4bff] font-medium">.{formatConfig.ext}</span></p>
           <p>• Retains paragraphs, headings, and formatting</p>
           <p>• 100% private in-browser generation</p>
         </div>
@@ -481,7 +481,7 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
         <button
           onClick={handleConvert}
-          className="w-full h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+          className="w-full h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
         >
           <Download className="w-4 h-4" />
           <span>Convert to {formatConfig.ext.toUpperCase()}</span>

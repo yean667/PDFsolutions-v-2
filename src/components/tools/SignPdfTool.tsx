@@ -641,7 +641,7 @@ export function SignPdfTool() {
 
     // Subtle baseline guide
     ctx.save();
-    ctx.strokeStyle = '#E5E1F0';
+    ctx.strokeStyle = '#dde1f0';
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -1313,36 +1313,36 @@ export function SignPdfTool() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans select-none">
       {/* Left / Main Workspace: Interactive PDF Preview Canvas (7 cols on lg) */}
-      <div className="lg:col-span-7 xl:col-span-8 flex flex-col bg-white border border-[#E5E1F0] rounded-2xl overflow-hidden shadow-xs">
+      <div className="lg:col-span-7 xl:col-span-8 flex flex-col bg-white border border-[#dde1f0] rounded-2xl overflow-hidden shadow-xs">
         {/* Top Canvas Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#F5F3FF] border-b border-[#E5E1F0] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#f6f7fb] border-b border-[#dde1f0] text-xs">
           {/* Document Info & Page Switcher */}
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#EAE5FF] flex items-center justify-center shrink-0">
-              <FileText className="w-3.5 h-3.5 text-[#6756D9]" />
+            <div className="w-7 h-7 rounded-lg bg-[#f6f7fb] flex items-center justify-center shrink-0">
+              <FileText className="w-3.5 h-3.5 text-[#2f4bff]" />
             </div>
-            <span className="font-semibold text-[#242239] truncate max-w-[150px] sm:max-w-[210px]">
+            <span className="font-semibold text-[#101936] truncate max-w-[150px] sm:max-w-[210px]">
               {file.name}
             </span>
 
-            <div className="flex items-center gap-1 bg-white px-1.5 py-0.5 rounded-lg border border-[#E5E1F0] ml-1">
+            <div className="flex items-center gap-1 bg-white px-1.5 py-0.5 rounded-lg border border-[#dde1f0] ml-1">
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1 || isLoadingDoc}
-                className="p-1 rounded text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 cursor-pointer transition-colors"
+                className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer transition-colors"
                 title="Previous Page"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <span className="text-xs font-mono font-semibold text-[#242239] px-1.5 tabular-nums">
+              <span className="text-xs font-mono font-semibold text-[#101936] px-1.5 tabular-nums">
                 Page {currentPage} / {numPages || 1}
               </span>
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
                 disabled={currentPage >= numPages || isLoadingDoc}
-                className="p-1 rounded text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 cursor-pointer transition-colors"
+                className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer transition-colors"
                 title="Next Page"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1356,7 +1356,7 @@ export function SignPdfTool() {
               type="button"
               onClick={handleZoomOut}
               disabled={scale <= 0.45}
-              className="p-1.5 rounded-lg bg-white border border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer transition-colors"
               title="Zoom Out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
@@ -1364,7 +1364,7 @@ export function SignPdfTool() {
             <button
               type="button"
               onClick={() => setScale(1.0)}
-              className="px-2 py-1 rounded-lg bg-white border border-[#E5E1F0] text-[11px] font-mono font-medium text-[#242239] hover:bg-[#EFEDFA] cursor-pointer transition-colors"
+              className="px-2 py-1 rounded-lg bg-white border border-[#dde1f0] text-[11px] font-mono font-medium text-[#101936] hover:bg-[#f6f7fb] cursor-pointer transition-colors"
               title="Reset Zoom to 100%"
             >
               {Math.round(scale * 100)}%
@@ -1373,7 +1373,7 @@ export function SignPdfTool() {
               type="button"
               onClick={handleZoomIn}
               disabled={scale >= 2.5}
-              className="p-1.5 rounded-lg bg-white border border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer transition-colors"
               title="Zoom In"
             >
               <ZoomIn className="w-3.5 h-3.5" />
@@ -1381,7 +1381,7 @@ export function SignPdfTool() {
             <button
               type="button"
               onClick={handleFitWidth}
-              className="p-1.5 rounded-lg bg-white border border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] cursor-pointer transition-colors"
               title="Fit to Width"
             >
               <Maximize2 className="w-3.5 h-3.5" />
@@ -1390,14 +1390,14 @@ export function SignPdfTool() {
         </div>
 
         {/* Instruction Subbar */}
-        <div className="px-4 py-2 bg-white border-b border-[#E5E1F0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#69677D]">
+        <div className="px-4 py-2 bg-white border-b border-[#dde1f0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#56608a]">
           <div className="flex items-center gap-1.5">
-            <Move className="w-3.5 h-3.5 text-[#6756D9]" />
+            <Move className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>
               Drag any signature, text, or logo on the page · Grab handles to resize or rotate
             </span>
           </div>
-          <span className="font-mono text-[#6756D9] font-medium">
+          <span className="font-mono text-[#2f4bff] font-medium">
             {currentPageElements.length} {currentPageElements.length === 1 ? 'item' : 'items'} on Page {currentPage}
           </span>
         </div>
@@ -1406,7 +1406,7 @@ export function SignPdfTool() {
         <div
           ref={viewportContainerRef}
           onMouseDown={() => setSelectedId(null)}
-          className="relative flex-1 min-h-[520px] max-h-[740px] overflow-auto bg-[#EFEDFA] p-4 sm:p-8 flex items-start justify-center"
+          className="relative flex-1 min-h-[520px] max-h-[740px] overflow-auto bg-[#f6f7fb] p-4 sm:p-8 flex items-start justify-center"
         >
           {isLoadingDoc ? (
             <div className="my-auto">
@@ -1420,11 +1420,11 @@ export function SignPdfTool() {
             <div className="my-auto text-center p-6 max-w-sm text-xs text-red-600 bg-white border border-red-200 rounded-xl shadow-xs">
               <AlertTriangle className="w-6 h-6 mx-auto mb-2 text-red-500" />
               <p className="font-semibold mb-1">Preview Unavailable</p>
-              <p className="text-[#69677D]">{loadError}</p>
+              <p className="text-[#56608a]">{loadError}</p>
             </div>
           ) : (
             <div
-              className="relative inline-block bg-white shadow-[0_10px_30px_rgba(36,34,57,0.14),0_2px_6px_rgba(36,34,57,0.06)] border border-[#E5E1F0] rounded-xs"
+              className="relative inline-block bg-white shadow-[0_10px_30px_rgba(36,34,57,0.14),0_2px_6px_rgba(36,34,57,0.06)] border border-[#dde1f0] rounded-xs"
               style={{
                 width: `${canvasDisplaySize.width}px`,
                 height: `${canvasDisplaySize.height}px`,
@@ -1467,8 +1467,8 @@ export function SignPdfTool() {
                       }}
                       className={`group cursor-move touch-none transition-shadow ${
                         isSelected
-                          ? 'ring-2 ring-[#6756D9] bg-[#6756D9]/[0.04] shadow-sm'
-                          : 'hover:ring-1 hover:ring-[#6756D9]/60 hover:bg-[#6756D9]/[0.02]'
+                          ? 'ring-2 ring-[#2f4bff] bg-[#2f4bff]/[0.04] shadow-sm'
+                          : 'hover:ring-1 hover:ring-[#2f4bff]/60 hover:bg-[#2f4bff]/[0.02]'
                       }`}
                     >
                       {/* Element Visual Content */}
@@ -1521,16 +1521,16 @@ export function SignPdfTool() {
                               onMouseDown={(e) => startElementInteraction(e, el, 'rotate')}
                               onTouchStart={(e) => startElementInteraction(e, el, 'rotate')}
                               title="Drag to rotate"
-                              className="w-6 h-6 rounded-full bg-white border-2 border-[#6756D9] text-[#6756D9] shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing hover:bg-[#6756D9] hover:text-white transition-colors"
+                              className="w-6 h-6 rounded-full bg-white border-2 border-[#2f4bff] text-[#2f4bff] shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing hover:bg-[#2f4bff] hover:text-white transition-colors"
                             >
                               <RotateCw className="w-3 h-3" />
                             </div>
-                            <div className="w-0.5 h-2 bg-[#6756D9]" />
+                            <div className="w-0.5 h-2 bg-[#2f4bff]" />
                           </div>
 
                           {/* Live Rotation Degree Pill while rotating */}
                           {activeHandle === 'rotate' && (
-                            <div className="absolute left-1/2 -top-14 -translate-x-1/2 px-2 py-0.5 rounded bg-[#242239] text-white text-[10px] font-mono whitespace-nowrap shadow-md">
+                            <div className="absolute left-1/2 -top-14 -translate-x-1/2 px-2 py-0.5 rounded bg-[#101936] text-white text-[10px] font-mono whitespace-nowrap shadow-md">
                               {el.rotation}°
                             </div>
                           )}
@@ -1550,7 +1550,7 @@ export function SignPdfTool() {
                               onTouchStart={(e) => startElementInteraction(e, el, h.id)}
                               className={`absolute ${h.pos} w-6 h-6 flex items-center justify-center z-20`}
                             >
-                              <div className="w-3.5 h-3.5 rounded-full bg-white border-2 border-[#6756D9] shadow-xs hover:scale-110 transition-transform" />
+                              <div className="w-3.5 h-3.5 rounded-full bg-white border-2 border-[#2f4bff] shadow-xs hover:scale-110 transition-transform" />
                             </div>
                           ))}
 
@@ -1560,28 +1560,28 @@ export function SignPdfTool() {
                             onTouchStart={(e) => startElementInteraction(e, el, 'n')}
                             className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-7 h-5 flex items-center justify-center cursor-ns-resize z-20"
                           >
-                            <div className="w-4 h-1.5 rounded-full bg-white border border-[#6756D9] shadow-2xs" />
+                            <div className="w-4 h-1.5 rounded-full bg-white border border-[#2f4bff] shadow-2xs" />
                           </div>
                           <div
                             onMouseDown={(e) => startElementInteraction(e, el, 's')}
                             onTouchStart={(e) => startElementInteraction(e, el, 's')}
                             className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-7 h-5 flex items-center justify-center cursor-ns-resize z-20"
                           >
-                            <div className="w-4 h-1.5 rounded-full bg-white border border-[#6756D9] shadow-2xs" />
+                            <div className="w-4 h-1.5 rounded-full bg-white border border-[#2f4bff] shadow-2xs" />
                           </div>
                           <div
                             onMouseDown={(e) => startElementInteraction(e, el, 'w')}
                             onTouchStart={(e) => startElementInteraction(e, el, 'w')}
                             className="absolute top-1/2 -left-2.5 -translate-y-1/2 w-5 h-7 flex items-center justify-center cursor-ew-resize z-20"
                           >
-                            <div className="w-1.5 h-4 rounded-full bg-white border border-[#6756D9] shadow-2xs" />
+                            <div className="w-1.5 h-4 rounded-full bg-white border border-[#2f4bff] shadow-2xs" />
                           </div>
                           <div
                             onMouseDown={(e) => startElementInteraction(e, el, 'e')}
                             onTouchStart={(e) => startElementInteraction(e, el, 'e')}
                             className="absolute top-1/2 -right-2.5 -translate-y-1/2 w-5 h-7 flex items-center justify-center cursor-ew-resize z-20"
                           >
-                            <div className="w-1.5 h-4 rounded-full bg-white border border-[#6756D9] shadow-2xs" />
+                            <div className="w-1.5 h-4 rounded-full bg-white border border-[#2f4bff] shadow-2xs" />
                           </div>
 
                           {/* Floating Quick Action Bar below element */}
@@ -1591,7 +1591,7 @@ export function SignPdfTool() {
                             style={{
                               transform: `rotate(${-(el.rotation || 0)}deg)`,
                             }}
-                            className="absolute left-1/2 -bottom-11 -translate-x-1/2 flex items-center gap-1 bg-[#242239] text-white px-2 py-1 rounded-lg shadow-lg text-[11px] whitespace-nowrap z-40"
+                            className="absolute left-1/2 -bottom-11 -translate-x-1/2 flex items-center gap-1 bg-[#101936] text-white px-2 py-1 rounded-lg shadow-lg text-[11px] whitespace-nowrap z-40"
                           >
                             <button
                               type="button"
@@ -1624,7 +1624,7 @@ export function SignPdfTool() {
                               }
                               className={`px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
                                 el.pageScope === 'all'
-                                  ? 'bg-[#6756D9] text-white'
+                                  ? 'bg-[#2f4bff] text-white'
                                   : 'hover:bg-white/15 text-white/85'
                               }`}
                               title="Toggle Apply to All Pages"
@@ -1661,28 +1661,28 @@ export function SignPdfTool() {
       {/* Right Studio Panel: Signature Creation + Contextual Element Properties (5 cols on lg) */}
       <div className="lg:col-span-5 xl:col-span-4 space-y-4">
         {/* Card 1: Create or Edit Signature / Text / Logo */}
-        <div className="bg-white border border-[#E5E1F0] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+        <div className="bg-white border border-[#dde1f0] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-[#242239] flex items-center gap-2">
-                <FileSignature className="w-4 h-4 text-[#6756D9]" />
+              <h3 className="text-sm font-bold text-[#101936] flex items-center gap-2">
+                <FileSignature className="w-4 h-4 text-[#2f4bff]" />
                 <span>Signature & Stamp Studio</span>
               </h3>
-              <p className="text-[11px] text-[#69677D] mt-0.5">
+              <p className="text-[11px] text-[#56608a] mt-0.5">
                 Type cursive, draw by hand, or upload a PNG/JPG logo
               </p>
             </div>
           </div>
 
           {/* Mode Tabs: Type | Draw | Upload */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F5F3FF] border border-[#E5E1F0] rounded-xl">
+          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#f6f7fb] border border-[#dde1f0] rounded-xl">
             <button
               type="button"
               onClick={() => setSignMode('type')}
               className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-all ${
                 signMode === 'type'
-                  ? 'bg-[#6756D9] text-white shadow-2xs'
-                  : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EAE5FF]/60'
+                  ? 'bg-[#2f4bff] text-white shadow-2xs'
+                  : 'text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb]/60'
               }`}
             >
               <Type className="w-3.5 h-3.5" />
@@ -1693,8 +1693,8 @@ export function SignPdfTool() {
               onClick={() => setSignMode('draw')}
               className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-all ${
                 signMode === 'draw'
-                  ? 'bg-[#6756D9] text-white shadow-2xs'
-                  : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EAE5FF]/60'
+                  ? 'bg-[#2f4bff] text-white shadow-2xs'
+                  : 'text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb]/60'
               }`}
             >
               <PenTool className="w-3.5 h-3.5" />
@@ -1705,8 +1705,8 @@ export function SignPdfTool() {
               onClick={() => setSignMode('upload')}
               className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-all ${
                 signMode === 'upload'
-                  ? 'bg-[#6756D9] text-white shadow-2xs'
-                  : 'text-[#69677D] hover:text-[#242239] hover:bg-[#EAE5FF]/60'
+                  ? 'bg-[#2f4bff] text-white shadow-2xs'
+                  : 'text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb]/60'
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
@@ -1720,7 +1720,7 @@ export function SignPdfTool() {
               {/* Signature Text Input */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-[11px] font-semibold text-[#242239]">
+                  <label className="text-[11px] font-semibold text-[#101936]">
                     Signature or Custom Text
                   </label>
                   <div className="flex items-center gap-1">
@@ -1735,7 +1735,7 @@ export function SignPdfTool() {
                           }),
                         })
                       }
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-[#F5F3FF] text-[#6756D9] hover:bg-[#EAE5FF] font-medium cursor-pointer"
+                      className="text-[10px] px-1.5 py-0.5 rounded bg-[#f6f7fb] text-[#2f4bff] hover:bg-[#f6f7fb] font-medium cursor-pointer"
                     >
                       + Today's Date
                     </button>
@@ -1746,13 +1746,13 @@ export function SignPdfTool() {
                   value={typedText}
                   onChange={(e) => handleTypePropChange({ text: e.target.value })}
                   placeholder="Type your signature or text..."
-                  className="w-full h-9 px-3 bg-[#F5F3FF] border border-[#E5E1F0] rounded-xl text-xs font-medium text-[#242239] outline-none focus:border-[#6756D9] focus:bg-white transition-colors"
+                  className="w-full h-9 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-xl text-xs font-medium text-[#101936] outline-none focus:border-[#2f4bff] focus:bg-white transition-colors"
                 />
               </div>
 
               {/* Font Family Grid (Cursive, Handwritten, Serif, Sans) */}
               <div>
-                <label className="text-[11px] font-semibold text-[#242239] block mb-1.5">
+                <label className="text-[11px] font-semibold text-[#101936] block mb-1.5">
                   Font Style
                 </label>
                 <div className="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
@@ -1765,22 +1765,22 @@ export function SignPdfTool() {
                         onClick={() => handleTypePropChange({ fontFamily: font.fontFamily })}
                         className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
                           isActive
-                            ? 'border-[#6756D9] bg-[#F5F3FF] ring-1 ring-[#6756D9]/30'
-                            : 'border-[#E5E1F0] bg-white hover:border-[#6756D9]/40 hover:bg-[#F5F3FF]/50'
+                            ? 'border-[#2f4bff] bg-[#f6f7fb] ring-1 ring-[#2f4bff]/30'
+                            : 'border-[#dde1f0] bg-white hover:border-[#2f4bff]/40 hover:bg-[#f6f7fb]/50'
                         }`}
                       >
                         <div
-                          className="text-base truncate leading-tight text-[#242239]"
+                          className="text-base truncate leading-tight text-[#101936]"
                           style={{
                             fontFamily: font.fontFamily,
-                            color: isActive ? textColor : '#242239',
+                            color: isActive ? textColor : '#101936',
                           }}
                         >
                           {typedText.trim() || 'Alex Mercer'}
                         </div>
-                        <div className="text-[9px] text-[#89869C] mt-0.5 flex items-center justify-between">
+                        <div className="text-[9px] text-[#56608a] mt-0.5 flex items-center justify-between">
                           <span>{font.label}</span>
-                          <span className="text-[#6756D9] font-medium">{font.category}</span>
+                          <span className="text-[#2f4bff] font-medium">{font.category}</span>
                         </div>
                       </button>
                     );
@@ -1791,7 +1791,7 @@ export function SignPdfTool() {
               {/* Font Size, Bold/Italic, and Alignment */}
               <div className="grid grid-cols-12 gap-2 items-end">
                 <div className="col-span-5">
-                  <label className="text-[11px] font-semibold text-[#242239] block mb-1">
+                  <label className="text-[11px] font-semibold text-[#101936] block mb-1">
                     Font Size ({textFontSize}pt)
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -1801,7 +1801,7 @@ export function SignPdfTool() {
                       max={84}
                       value={textFontSize}
                       onChange={(e) => handleTypePropChange({ fontSize: Number(e.target.value) })}
-                      className="w-full accent-[#6756D9] cursor-pointer"
+                      className="w-full accent-[#2f4bff] cursor-pointer"
                     />
                   </div>
                 </div>
@@ -1813,8 +1813,8 @@ export function SignPdfTool() {
                     onClick={() => handleTypePropChange({ bold: !textBold })}
                     className={`flex-1 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
                       textBold
-                        ? 'bg-[#6756D9] border-[#6756D9] text-white'
-                        : 'bg-white border-[#E5E1F0] text-[#69677D] hover:bg-[#F5F3FF]'
+                        ? 'bg-[#2f4bff] border-[#2f4bff] text-white'
+                        : 'bg-white border-[#dde1f0] text-[#56608a] hover:bg-[#f6f7fb]'
                     }`}
                     title="Bold"
                   >
@@ -1825,8 +1825,8 @@ export function SignPdfTool() {
                     onClick={() => handleTypePropChange({ italic: !textItalic })}
                     className={`flex-1 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
                       textItalic
-                        ? 'bg-[#6756D9] border-[#6756D9] text-white'
-                        : 'bg-white border-[#E5E1F0] text-[#69677D] hover:bg-[#F5F3FF]'
+                        ? 'bg-[#2f4bff] border-[#2f4bff] text-white'
+                        : 'bg-white border-[#dde1f0] text-[#56608a] hover:bg-[#f6f7fb]'
                     }`}
                     title="Italic"
                   >
@@ -1852,8 +1852,8 @@ export function SignPdfTool() {
                         onClick={() => handleTypePropChange({ textAlign: item.align })}
                         className={`flex-1 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
                           active
-                            ? 'bg-[#6756D9] border-[#6756D9] text-white'
-                            : 'bg-white border-[#E5E1F0] text-[#69677D] hover:bg-[#F5F3FF]'
+                            ? 'bg-[#2f4bff] border-[#2f4bff] text-white'
+                            : 'bg-white border-[#dde1f0] text-[#56608a] hover:bg-[#f6f7fb]'
                         }`}
                         title={item.label}
                       >
@@ -1866,7 +1866,7 @@ export function SignPdfTool() {
 
               {/* Text Color Picker + Presets */}
               <div>
-                <label className="text-[11px] font-semibold text-[#242239] block mb-1.5">
+                <label className="text-[11px] font-semibold text-[#101936] block mb-1.5">
                   Text Color
                 </label>
                 <div className="flex items-center justify-between gap-2">
@@ -1879,14 +1879,14 @@ export function SignPdfTool() {
                         title={preset.label}
                         className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
                           textColor.toLowerCase() === preset.value.toLowerCase()
-                            ? 'scale-110 ring-2 ring-[#6756D9] ring-offset-1 border-white'
+                            ? 'scale-110 ring-2 ring-[#2f4bff] ring-offset-1 border-white'
                             : 'border-black/15 hover:scale-105'
                         }`}
                         style={{ backgroundColor: preset.value }}
                       />
                     ))}
                   </div>
-                  <label className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5F3FF] border border-[#E5E1F0] text-[11px] font-mono text-[#242239] cursor-pointer hover:border-[#6756D9]">
+                  <label className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] text-[11px] font-mono text-[#101936] cursor-pointer hover:border-[#2f4bff]">
                     <input
                       type="color"
                       value={textColor}
@@ -1902,7 +1902,7 @@ export function SignPdfTool() {
               <button
                 type="button"
                 onClick={handleAddTypedElementToPage}
-                className="w-full h-9 rounded-xl bg-[#EAE5FF] hover:bg-[#DDD5FF] text-[#6756D9] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="w-full h-9 rounded-xl bg-[#f6f7fb] hover:bg-[#f6f7fb] text-[#2f4bff] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Typed Signature to Page {currentPage}</span>
@@ -1913,7 +1913,7 @@ export function SignPdfTool() {
           {/* ==================== DRAW MODE ==================== */}
           {signMode === 'draw' && (
             <div className="space-y-3.5">
-              <div className="relative border border-[#E5E1F0] rounded-xl bg-[#F5F3FF] p-1 overflow-hidden">
+              <div className="relative border border-[#dde1f0] rounded-xl bg-[#f6f7fb] p-1 overflow-hidden">
                 <canvas
                   ref={drawPadRef}
                   width={440}
@@ -1928,7 +1928,7 @@ export function SignPdfTool() {
                   className="w-full h-36 bg-white rounded-lg cursor-crosshair touch-none"
                 />
                 {drawStrokes.length === 0 && (
-                  <div className="absolute inset-0 pointer-events-none flex items-center justify-center text-xs text-[#89869C]">
+                  <div className="absolute inset-0 pointer-events-none flex items-center justify-center text-xs text-[#56608a]">
                     Sign here with mouse or touch
                   </div>
                 )}
@@ -1939,7 +1939,7 @@ export function SignPdfTool() {
                   type="button"
                   onClick={handleUndoStroke}
                   disabled={drawStrokes.length === 0}
-                  className="text-[#69677D] hover:text-[#242239] disabled:opacity-35 font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-[#56608a] hover:text-[#101936] disabled:opacity-35 font-medium flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Undo2 className="w-3.5 h-3.5" />
                   <span>Undo Stroke</span>
@@ -1948,7 +1948,7 @@ export function SignPdfTool() {
                   type="button"
                   onClick={handleClearPad}
                   disabled={drawStrokes.length === 0}
-                  className="text-[#69677D] hover:text-red-600 disabled:opacity-35 font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-[#56608a] hover:text-red-600 disabled:opacity-35 font-medium flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Clear Pad</span>
@@ -1956,9 +1956,9 @@ export function SignPdfTool() {
               </div>
 
               {/* Ink Color & Stroke Width */}
-              <div className="space-y-2.5 pt-1 border-t border-[#E5E1F0]">
+              <div className="space-y-2.5 pt-1 border-t border-[#dde1f0]">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-[#242239]">Ink Color</label>
+                  <label className="text-[11px] font-semibold text-[#101936]">Ink Color</label>
                   <div className="flex items-center gap-1.5">
                     {INK_COLOR_PRESETS.map((preset) => (
                       <button
@@ -1971,7 +1971,7 @@ export function SignPdfTool() {
                         title={preset.label}
                         className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
                           strokeColor.toLowerCase() === preset.value.toLowerCase()
-                            ? 'scale-110 ring-2 ring-[#6756D9] ring-offset-1 border-white'
+                            ? 'scale-110 ring-2 ring-[#2f4bff] ring-offset-1 border-white'
                             : 'border-black/15 hover:scale-105'
                         }`}
                         style={{ backgroundColor: preset.value }}
@@ -1992,8 +1992,8 @@ export function SignPdfTool() {
 
                 <div>
                   <div className="flex items-center justify-between text-[11px] mb-1">
-                    <span className="font-semibold text-[#242239]">Stroke Thickness</span>
-                    <span className="font-mono text-[#69677D]">{strokeWidth}px</span>
+                    <span className="font-semibold text-[#101936]">Stroke Thickness</span>
+                    <span className="font-mono text-[#56608a]">{strokeWidth}px</span>
                   </div>
                   <input
                     type="range"
@@ -2006,7 +2006,7 @@ export function SignPdfTool() {
                       setStrokeWidth(val);
                       syncDrawStrokesToActiveElement(drawStrokes, strokeColor, val);
                     }}
-                    className="w-full accent-[#6756D9] cursor-pointer"
+                    className="w-full accent-[#2f4bff] cursor-pointer"
                   />
                 </div>
               </div>
@@ -2014,7 +2014,7 @@ export function SignPdfTool() {
               <button
                 type="button"
                 onClick={handleAddDrawnSignatureToPage}
-                className="w-full h-9 rounded-xl bg-[#EAE5FF] hover:bg-[#DDD5FF] text-[#6756D9] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="w-full h-9 rounded-xl bg-[#f6f7fb] hover:bg-[#f6f7fb] text-[#2f4bff] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Drawn Signature to Page {currentPage}</span>
@@ -2025,12 +2025,12 @@ export function SignPdfTool() {
           {/* ==================== UPLOAD MODE ==================== */}
           {signMode === 'upload' && (
             <div className="space-y-3">
-              <label className="block p-5 rounded-xl border-2 border-dashed border-[#D5CEEB] bg-[#F5F3FF] text-center cursor-pointer hover:border-[#6756D9] hover:bg-[#EAE5FF]/40 transition-colors">
-                <Upload className="w-6 h-6 text-[#6756D9] mx-auto mb-1.5" />
-                <span className="text-xs font-semibold text-[#242239] block">
+              <label className="block p-5 rounded-xl border-2 border-dashed border-[#dde1f0] bg-[#f6f7fb] text-center cursor-pointer hover:border-[#2f4bff] hover:bg-[#f6f7fb]/40 transition-colors">
+                <Upload className="w-6 h-6 text-[#2f4bff] mx-auto mb-1.5" />
+                <span className="text-xs font-semibold text-[#101936] block">
                   Upload Signature, Stamp, or Logo
                 </span>
-                <span className="text-[11px] text-[#69677D] mt-0.5 block">
+                <span className="text-[11px] text-[#56608a] mt-0.5 block">
                   Supports PNG (transparent) & JPG · Preserves aspect ratio
                 </span>
                 <input
@@ -2042,9 +2042,9 @@ export function SignPdfTool() {
               </label>
 
               {uploadedPreviewUrl && (
-                <div className="p-3 bg-[#F5F3FF] rounded-xl border border-[#E5E1F0] flex items-center justify-between gap-3">
+                <div className="p-3 bg-[#f6f7fb] rounded-xl border border-[#dde1f0] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-14 h-10 bg-white rounded-lg border border-[#E5E1F0] p-1 flex items-center justify-center shrink-0">
+                    <div className="w-14 h-10 bg-white rounded-lg border border-[#dde1f0] p-1 flex items-center justify-center shrink-0">
                       <img
                         src={uploadedPreviewUrl}
                         alt="Uploaded preview"
@@ -2052,10 +2052,10 @@ export function SignPdfTool() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#242239] truncate">
+                      <p className="text-xs font-semibold text-[#101936] truncate">
                         {uploadedFileName || 'Uploaded image'}
                       </p>
-                      <p className="text-[10px] text-[#69677D]">Placed on PDF preview</p>
+                      <p className="text-[10px] text-[#56608a]">Placed on PDF preview</p>
                     </div>
                   </div>
                   <button
@@ -2090,7 +2090,7 @@ export function SignPdfTool() {
                       setElements((prev) => [...prev, newEl]);
                       setSelectedId(newEl.id);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#6756D9] text-white text-[11px] font-semibold hover:bg-[#5646C4] cursor-pointer shrink-0"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#2f4bff] text-white text-[11px] font-semibold hover:bg-[#2f4bff] cursor-pointer shrink-0"
                   >
                     + Add Again
                   </button>
@@ -2102,11 +2102,11 @@ export function SignPdfTool() {
 
         {/* Card 2: Selected Element Inspector (Rotation, Opacity, Aspect Lock, Page Scope) */}
         {selectedElement && (
-          <div className="bg-white border border-[#E5E1F0] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs">
+          <div className="bg-white border border-[#dde1f0] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#6756D9]" />
-                <h4 className="text-xs font-bold text-[#242239] uppercase tracking-wider">
+                <Sliders className="w-4 h-4 text-[#2f4bff]" />
+                <h4 className="text-xs font-bold text-[#101936] uppercase tracking-wider">
                   Selected Element Settings
                 </h4>
               </div>
@@ -2114,7 +2114,7 @@ export function SignPdfTool() {
                 <button
                   type="button"
                   onClick={handleDuplicateSelected}
-                  className="p-1.5 rounded-lg bg-[#F5F3FF] text-[#6756D9] hover:bg-[#EAE5FF] cursor-pointer transition-colors"
+                  className="p-1.5 rounded-lg bg-[#f6f7fb] text-[#2f4bff] hover:bg-[#f6f7fb] cursor-pointer transition-colors"
                   title="Duplicate Selected Element"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -2133,8 +2133,8 @@ export function SignPdfTool() {
             {/* Opacity Slider (0% - 100%) */}
             <div>
               <div className="flex items-center justify-between text-[11px] mb-1">
-                <span className="font-semibold text-[#242239]">Opacity</span>
-                <span className="font-mono text-[#6756D9] font-semibold">
+                <span className="font-semibold text-[#101936]">Opacity</span>
+                <span className="font-mono text-[#2f4bff] font-semibold">
                   {Math.round((selectedElement.opacity ?? 1) * 100)}%
                 </span>
               </div>
@@ -2150,14 +2150,14 @@ export function SignPdfTool() {
                     opacity: val,
                   }));
                 }}
-                className="w-full accent-[#6756D9] cursor-pointer"
+                className="w-full accent-[#2f4bff] cursor-pointer"
               />
             </div>
 
             {/* Rotation Slider & Quick Rotate Buttons */}
             <div>
               <div className="flex items-center justify-between text-[11px] mb-1">
-                <span className="font-semibold text-[#242239]">Rotation Angle</span>
+                <span className="font-semibold text-[#101936]">Rotation Angle</span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -2167,7 +2167,7 @@ export function SignPdfTool() {
                         rotation: ((el.rotation || 0) - 90 + 540) % 360 - 180,
                       }))
                     }
-                    className="px-1.5 py-0.5 rounded bg-[#F5F3FF] text-[#69677D] hover:text-[#242239] text-[10px] font-mono cursor-pointer"
+                    className="px-1.5 py-0.5 rounded bg-[#f6f7fb] text-[#56608a] hover:text-[#101936] text-[10px] font-mono cursor-pointer"
                   >
                     -90°
                   </button>
@@ -2179,7 +2179,7 @@ export function SignPdfTool() {
                         rotation: 0,
                       }))
                     }
-                    className="px-1.5 py-0.5 rounded bg-[#F5F3FF] text-[#6756D9] font-semibold text-[10px] font-mono cursor-pointer"
+                    className="px-1.5 py-0.5 rounded bg-[#f6f7fb] text-[#2f4bff] font-semibold text-[10px] font-mono cursor-pointer"
                   >
                     {selectedElement.rotation || 0}°
                   </button>
@@ -2191,7 +2191,7 @@ export function SignPdfTool() {
                         rotation: ((el.rotation || 0) + 90 + 540) % 360 - 180,
                       }))
                     }
-                    className="px-1.5 py-0.5 rounded bg-[#F5F3FF] text-[#69677D] hover:text-[#242239] text-[10px] font-mono cursor-pointer"
+                    className="px-1.5 py-0.5 rounded bg-[#f6f7fb] text-[#56608a] hover:text-[#101936] text-[10px] font-mono cursor-pointer"
                   >
                     +90°
                   </button>
@@ -2209,13 +2209,13 @@ export function SignPdfTool() {
                     rotation: deg,
                   }));
                 }}
-                className="w-full accent-[#6756D9] cursor-pointer"
+                className="w-full accent-[#2f4bff] cursor-pointer"
               />
             </div>
 
             {/* Aspect Ratio Lock Toggle */}
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] font-semibold text-[#242239]">
+              <span className="text-[11px] font-semibold text-[#101936]">
                 Preserve Aspect Ratio on Resize
               </span>
               <button
@@ -2230,8 +2230,8 @@ export function SignPdfTool() {
                 }
                 className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
                   selectedElement.lockAspectRatio
-                    ? 'bg-[#EAE5FF] border-[#6756D9]/40 text-[#6756D9]'
-                    : 'bg-white border-[#E5E1F0] text-[#69677D]'
+                    ? 'bg-[#f6f7fb] border-[#2f4bff]/40 text-[#2f4bff]'
+                    : 'bg-white border-[#dde1f0] text-[#56608a]'
                 }`}
               >
                 {selectedElement.lockAspectRatio ? (
@@ -2249,9 +2249,9 @@ export function SignPdfTool() {
             </div>
 
             {/* Page Scope Selector: Current Page | All Pages | Specific Pages */}
-            <div className="pt-2 border-t border-[#E5E1F0] space-y-2">
-              <label className="text-[11px] font-semibold text-[#242239] flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#6756D9]" />
+            <div className="pt-2 border-t border-[#dde1f0] space-y-2">
+              <label className="text-[11px] font-semibold text-[#101936] flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Apply Element to Pages</span>
               </label>
 
@@ -2278,8 +2278,8 @@ export function SignPdfTool() {
                     }
                     className={`py-1.5 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer transition-all ${
                       selectedElement.pageScope === opt.id
-                        ? 'border-[#6756D9] bg-[#F5F3FF] text-[#6756D9]'
-                        : 'border-[#E5E1F0] bg-white text-[#69677D] hover:bg-[#F5F3FF]/50'
+                        ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff]'
+                        : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]/50'
                     }`}
                   >
                     {opt.label}
@@ -2304,7 +2304,7 @@ export function SignPdfTool() {
                       }
                     }}
                     placeholder="e.g. 1, 3-5"
-                    className="w-full h-8 px-2.5 bg-[#F5F3FF] border border-[#E5E1F0] rounded-lg text-xs font-mono text-[#242239] outline-none focus:border-[#6756D9]"
+                    className="w-full h-8 px-2.5 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-mono text-[#101936] outline-none focus:border-[#2f4bff]"
                   />
                   {numPages > 1 && numPages <= 24 && (
                     <div className="flex flex-wrap gap-1">
@@ -2327,8 +2327,8 @@ export function SignPdfTool() {
                             }}
                             className={`w-6 h-6 rounded text-[10px] font-mono font-semibold border cursor-pointer transition-colors ${
                               included
-                                ? 'bg-[#6756D9] border-[#6756D9] text-white'
-                                : 'bg-white border-[#E5E1F0] text-[#69677D] hover:bg-[#F5F3FF]'
+                                ? 'bg-[#2f4bff] border-[#2f4bff] text-white'
+                                : 'bg-white border-[#dde1f0] text-[#56608a] hover:bg-[#f6f7fb]'
                             }`}
                           >
                             {p}
@@ -2344,10 +2344,10 @@ export function SignPdfTool() {
         )}
 
         {/* Card 3: Placed Elements List & Export Button */}
-        <div className="bg-white border border-[#E5E1F0] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs">
+        <div className="bg-white border border-[#dde1f0] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs">
           {elements.length > 0 && (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#69677D]">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#56608a]">
                 <span>Placed Elements ({elements.length})</span>
                 <span>Click to select</span>
               </div>
@@ -2387,13 +2387,13 @@ export function SignPdfTool() {
                       }}
                       className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
                         isSel
-                          ? 'border-[#6756D9] bg-[#F5F3FF] text-[#242239] font-semibold'
-                          : 'border-[#E5E1F0] bg-white text-[#69677D] hover:bg-[#F5F3FF]/50'
+                          ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#101936] font-semibold'
+                          : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]/50'
                       }`}
                     >
                       <span className="truncate">{label}</span>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#EAE5FF] text-[#6756D9]">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f6f7fb] text-[#2f4bff]">
                           {scopeBadge}
                         </span>
                         <button
@@ -2403,7 +2403,7 @@ export function SignPdfTool() {
                             setElements((prev) => prev.filter((item) => item.id !== el.id));
                             if (selectedId === el.id) setSelectedId(null);
                           }}
-                          className="text-[#89869C] hover:text-red-600 p-0.5 cursor-pointer"
+                          className="text-[#56608a] hover:text-red-600 p-0.5 cursor-pointer"
                           title="Remove"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -2425,7 +2425,7 @@ export function SignPdfTool() {
           <button
             type="button"
             onClick={handleExportSignedPdf}
-            className="w-full h-11 bg-[#6756D9] hover:bg-[#5646C4] text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
+            className="w-full h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
           >
             <FileSignature className="w-4 h-4" />
             <span>Sign Document & Export PDF</span>

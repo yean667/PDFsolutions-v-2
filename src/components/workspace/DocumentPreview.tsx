@@ -75,7 +75,6 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
     large: 0.42,
   };
 
-  // Observe visibility so offscreen pages in large PDFs render progressively on scroll
   useEffect(() => {
     if (shouldRender) return;
     const el = cardRef.current;
@@ -105,7 +104,6 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
     async function renderPage() {
       try {
         setRenderError(false);
-        // Stagger beyond the first 4 pages slightly so main thread stays responsive
         if (meta.pageNum > 4) {
           await new Promise<void>((r) =>
             setTimeout(r, Math.min((meta.pageNum - 4) * 12, 120))
@@ -178,16 +176,16 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
     <div
       ref={cardRef}
       onClick={onInspect}
-      className={`group relative flex flex-col items-center p-2 rounded-xl border bg-white cursor-pointer transition-all duration-150 select-none ${
+      className={`group relative flex flex-col items-center p-2.5 rounded-[14px] border bg-white cursor-pointer transition-all duration-150 select-none ${
         sizeClasses[size]
       } ${
         isSelected
-          ? 'border-[#6756D9] ring-2 ring-[#6756D9]/20 bg-[#EAE5FF]/35 shadow-xs'
-          : 'border-[#E5E1F0] hover:border-[#6756D9]/50 hover:-translate-y-0.5 hover:shadow-xs'
+          ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/20 bg-[#f6f7fb]'
+          : 'border-[#dde1f0] hover:border-[#2f4bff] hover:-translate-y-0.5'
       }`}
     >
       {/* Thumbnail Canvas Frame */}
-      <div className="relative w-full aspect-[1/1.33] bg-[#F5F3FF] rounded-lg border border-[#E5E1F0] flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-[#6756D9]/30 transition-colors">
+      <div className="relative w-full aspect-[1/1.33] bg-[#f6f7fb] rounded-[10px] border border-[#dde1f0] flex items-center justify-center overflow-hidden group-hover:border-[#2f4bff]/40 transition-colors">
         <canvas
           ref={canvasRef}
           className={`max-w-full max-h-full object-contain transition-opacity duration-200 ${
@@ -195,32 +193,31 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
           }`}
         />
 
-        {/* Progressive Shimmer Skeleton Placeholder */}
         {!rendered && !renderError && (
           <div className="absolute inset-0 animate-shimmer flex flex-col justify-between p-2.5">
-            <div className="h-1.5 w-1/3 rounded bg-[#6756D9]/15" />
+            <div className="h-1.5 w-1/3 rounded bg-[#dde1f0]" />
             <div className="space-y-1.5 my-auto">
-              <div className="h-1.5 w-full rounded bg-[#6756D9]/12" />
-              <div className="h-1.5 w-4/5 rounded bg-[#6756D9]/12" />
-              <div className="h-1.5 w-2/3 rounded bg-[#6756D9]/12" />
+              <div className="h-1.5 w-full rounded bg-[#dde1f0]" />
+              <div className="h-1.5 w-4/5 rounded bg-[#dde1f0]" />
+              <div className="h-1.5 w-2/3 rounded bg-[#dde1f0]" />
             </div>
-            <span className="text-[10px] font-mono text-[#69677D] self-center">
+            <span className="text-[10px] font-mono text-[#56608a] self-center">
               p. {meta.pageNum}
             </span>
           </div>
         )}
 
         {renderError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center text-[10px] text-amber-600">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center text-[10px] text-[#d6336c]">
             <AlertTriangle className="w-3.5 h-3.5 mx-auto mb-1" />
             <span>Error</span>
           </div>
         )}
 
         {/* Hover overlay button */}
-        <div className="absolute inset-0 bg-[#242239]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-1.5 backdrop-blur-[0.5px]">
-          <span className="px-2.5 py-1 rounded-lg bg-white text-[#242239] text-[11px] font-medium shadow-xs flex items-center gap-1 transform scale-95 group-hover:scale-100 transition-transform duration-200">
-            <Eye className="w-3 h-3 text-[#6756D9]" />
+        <div className="absolute inset-0 bg-[#101936]/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-1.5 backdrop-blur-[0.5px]">
+          <span className="px-2.5 py-1 rounded-full bg-[#ffd84d] text-[#101936] text-[11px] font-bold flex items-center gap-1 transform scale-95 group-hover:scale-100 transition-transform duration-200">
+            <Eye className="w-3 h-3 text-[#101936]" />
             Inspect
           </span>
         </div>
@@ -228,10 +225,10 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
 
       {/* Page meta footer */}
       <div className="mt-2 w-full flex items-center justify-between text-[11px] px-0.5">
-        <span className="font-semibold text-[#242239] font-mono text-[11px]">
+        <span className="font-bold text-[#101936] font-mono text-[11px]">
           Page {meta.pageNum}
         </span>
-        <span className="text-[10px] text-[#89869C] font-mono tabular-nums">
+        <span className="text-[10px] text-[#56608a] font-mono tabular-nums">
           {dims.w}×{dims.h}
         </span>
       </div>
@@ -313,7 +310,6 @@ function PageInspectorModal({
     };
   }, [renderPage]);
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -328,16 +324,16 @@ function PageInspectorModal({
   }, [numPages, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#242239]/55 backdrop-blur-xs flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in">
-      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E5E1F0] animate-scale-in">
+    <div className="fixed inset-0 z-50 bg-[#101936]/55 backdrop-blur-xs flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in">
+      <div className="bg-white rounded-[22px] w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#dde1f0] animate-scale-in">
         {/* Modal Top Bar */}
-        <div className="px-5 py-3.5 border-b border-[#E5E1F0] flex items-center justify-between gap-3 bg-[#F5F3FF]">
+        <div className="px-5 py-3.5 border-b border-[#dde1f0] flex items-center justify-between gap-3 bg-[#f6f7fb]">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm text-[#242239]">
+            <span className="font-['Bricolage_Grotesque'] font-bold text-sm text-[#101936]">
               Page Inspector
             </span>
-            <span className="text-[#89869C]">·</span>
-            <span className="text-xs text-[#69677D] font-mono">
+            <span className="text-[#56608a]">·</span>
+            <span className="text-xs text-[#56608a] font-mono">
               Page {currentPage} of {numPages}
             </span>
           </div>
@@ -347,38 +343,38 @@ function PageInspectorModal({
             <button
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage <= 1}
-              className="p-1.5 rounded-lg border border-[#E5E1F0] bg-white hover:bg-[#EFEDFA] disabled:opacity-40 text-[#242239] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] disabled:opacity-40 text-[#101936] transition-colors cursor-pointer"
               title="Previous Page (Left Arrow)"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-xs font-mono font-medium px-2 text-[#242239]">
+            <span className="text-xs font-mono font-semibold px-2 text-[#101936]">
               {currentPage} / {numPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(p + 1, numPages))}
               disabled={currentPage >= numPages}
-              className="p-1.5 rounded-lg border border-[#E5E1F0] bg-white hover:bg-[#EFEDFA] disabled:opacity-40 text-[#242239] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] disabled:opacity-40 text-[#101936] transition-colors cursor-pointer"
               title="Next Page (Right Arrow)"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
 
-            <div className="h-4 w-px bg-[#E5E1F0] mx-1" />
+            <div className="h-4 w-px bg-[#dde1f0] mx-1" />
 
             <button
               onClick={() => setZoom((z) => Math.max(0.5, z - 0.2))}
-              className="p-1.5 rounded-lg border border-[#E5E1F0] bg-white hover:bg-[#EFEDFA] text-[#242239] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] text-[#101936] transition-colors cursor-pointer"
               title="Zoom Out"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="text-xs font-mono px-1.5 text-[#69677D]">
+            <span className="text-xs font-mono px-1.5 text-[#56608a]">
               {Math.round(zoom * 100)}%
             </span>
             <button
               onClick={() => setZoom((z) => Math.min(2.5, z + 0.2))}
-              className="p-1.5 rounded-lg border border-[#E5E1F0] bg-white hover:bg-[#EFEDFA] text-[#242239] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] text-[#101936] transition-colors cursor-pointer"
               title="Zoom In"
             >
               <ZoomIn className="w-4 h-4" />
@@ -386,17 +382,17 @@ function PageInspectorModal({
 
             <button
               onClick={() => setRotation((r) => (r + 90) % 360)}
-              className="p-1.5 rounded-lg border border-[#E5E1F0] bg-white hover:bg-[#EFEDFA] text-[#242239] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] text-[#101936] transition-colors cursor-pointer"
               title="Rotate Page"
             >
               <RotateCw className="w-4 h-4" />
             </button>
 
-            <div className="h-4 w-px bg-[#E5E1F0] mx-1" />
+            <div className="h-4 w-px bg-[#dde1f0] mx-1" />
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] transition-colors cursor-pointer"
               title="Close (Esc)"
             >
               <X className="w-5 h-5" />
@@ -405,8 +401,8 @@ function PageInspectorModal({
         </div>
 
         {/* Modal Body Canvas */}
-        <div className="flex-1 overflow-auto p-6 bg-[#EFEDFA] flex items-center justify-center relative min-h-[380px]">
-          <div className="relative inline-block rounded border border-[#E5E1F0] bg-white shadow-xl">
+        <div className="flex-1 overflow-auto p-6 bg-[#f6f7fb] flex items-center justify-center relative min-h-[380px]">
+          <div className="relative inline-block rounded-[8px] border border-[#dde1f0] bg-white shadow-xl">
             <canvas ref={canvasRef} className="block" />
             {isRendering && (
               <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center">
@@ -443,7 +439,6 @@ export function DocumentPreview({
   const pdfDocRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
   const isMountedRef = useRef<boolean>(true);
 
-  // Fast, non-blocking PDF loading with PDF.js
   useEffect(() => {
     isMountedRef.current = true;
     let active = true;
@@ -482,7 +477,6 @@ export function DocumentPreview({
         pdfDocRef.current = doc;
         setNumPages(doc.numPages);
 
-        // Fetch ONLY Page 1 dimensions upfront so preview unlocks immediately
         let defaultW = 595;
         let defaultH = 842;
         try {
@@ -534,27 +528,27 @@ export function DocumentPreview({
 
   return (
     <div
-      className={`bg-white border border-[#E5E1F0] rounded-2xl shadow-2xs overflow-hidden transition-all duration-150 ${className}`}
+      className={`bg-white border border-[#dde1f0] rounded-[22px] overflow-hidden transition-all duration-150 ${className}`}
     >
       {/* Top Header / Metadata Bar */}
-      <div className="px-4 sm:px-6 py-3.5 bg-[#F5F3FF] border-b border-[#E5E1F0] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-3.5 bg-[#f6f7fb] border-b border-[#dde1f0] flex flex-wrap items-center justify-between gap-3">
         {/* Left: Document Info */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center shrink-0 text-[#6756D9]">
-            <FileText className="w-4 h-4 text-[#6756D9]" strokeWidth={2} />
+          <div className="w-9 h-9 rounded-[10px] bg-[#ffd84d] flex items-center justify-center shrink-0 text-[#101936]">
+            <FileText className="w-4 h-4 text-[#101936]" strokeWidth={2} />
           </div>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-semibold text-[#242239] truncate max-w-[200px] sm:max-w-xs md:max-w-md">
+              <h3 className="font-['Bricolage_Grotesque'] text-sm font-bold text-[#101936] truncate max-w-[200px] sm:max-w-xs md:max-w-md">
                 {documentName}
               </h3>
-              <span className="text-[10px] font-semibold text-[#6756D9] bg-[#EAE5FF] px-2 py-0.5 rounded-full uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-[#101936] bg-[#ffd84d] px-2 py-0.5 rounded-full uppercase tracking-wider">
                 PDF
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-[#69677D] mt-0.5">
+            <div className="flex items-center gap-2 text-xs text-[#56608a] mt-0.5">
               <span>
                 {numPages > 0
                   ? `${numPages} ${numPages === 1 ? 'page' : 'pages'}`
@@ -569,8 +563,8 @@ export function DocumentPreview({
               <span aria-hidden="true" className="hidden sm:inline">
                 ·
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[#16845B]">
-                <ShieldCheck className="w-3 h-3 text-[#16845B]" />
+              <span className="hidden sm:inline-flex items-center gap-1 text-[#2f4bff] font-medium">
+                <ShieldCheck className="w-3 h-3 text-[#2f4bff]" />
                 PDF.js In-Browser Sandbox
               </span>
             </div>
@@ -579,14 +573,13 @@ export function DocumentPreview({
 
         {/* Right: Viewport Controls */}
         <div className="flex items-center gap-1.5">
-          {/* View Mode Toggle (Grid vs Filmstrip) */}
-          <div className="flex items-center bg-white border border-[#E5E1F0] rounded-lg p-0.5 shadow-2xs">
+          <div className="flex items-center bg-white border border-[#dde1f0] rounded-full p-0.5">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+              className={`p-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-[#EAE5FF] text-[#6756D9]'
-                  : 'text-[#69677D] hover:text-[#242239]'
+                  ? 'bg-[#101936] text-[#f6f7fb]'
+                  : 'text-[#56608a] hover:text-[#101936]'
               }`}
               title="Grid View"
             >
@@ -594,10 +587,10 @@ export function DocumentPreview({
             </button>
             <button
               onClick={() => setViewMode('filmstrip')}
-              className={`p-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+              className={`p-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'filmstrip'
-                  ? 'bg-[#EAE5FF] text-[#6756D9]'
-                  : 'text-[#69677D] hover:text-[#242239]'
+                  ? 'bg-[#101936] text-[#f6f7fb]'
+                  : 'text-[#56608a] hover:text-[#101936]'
               }`}
               title="Filmstrip View"
             >
@@ -605,49 +598,42 @@ export function DocumentPreview({
             </button>
           </div>
 
-          {/* Thumbnail Size Selector (Compact / Normal / Large) */}
-          <div className="hidden md:flex items-center bg-white border border-[#E5E1F0] rounded-lg p-0.5 text-xs text-[#69677D]">
+          <div className="hidden md:flex items-center bg-white border border-[#dde1f0] rounded-full p-0.5 text-xs text-[#56608a]">
             <button
               onClick={() => setThumbSize('compact')}
-              className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                 thumbSize === 'compact'
-                  ? 'bg-[#EAE5FF] text-[#6756D9]'
-                  : 'hover:text-[#242239]'
+                  ? 'bg-[#101936] text-[#f6f7fb]'
+                  : 'hover:text-[#101936]'
               }`}
             >
               S
             </button>
             <button
               onClick={() => setThumbSize('normal')}
-              className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                 thumbSize === 'normal'
-                  ? 'bg-[#EAE5FF] text-[#6756D9]'
-                  : 'hover:text-[#242239]'
+                  ? 'bg-[#101936] text-[#f6f7fb]'
+                  : 'hover:text-[#101936]'
               }`}
             >
               M
             </button>
             <button
               onClick={() => setThumbSize('large')}
-              className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                 thumbSize === 'large'
-                  ? 'bg-[#EAE5FF] text-[#6756D9]'
-                  : 'hover:text-[#242239]'
+                  ? 'bg-[#101936] text-[#f6f7fb]'
+                  : 'hover:text-[#101936]'
               }`}
             >
               L
             </button>
           </div>
 
-          {/* Collapse/Expand Toggle */}
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="px-2.5 py-1.5 rounded-lg border border-[#E5E1F0] bg-white hover:bg-[#EFEDFA] text-xs font-medium text-[#242239] flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
-            title={
-              isCollapsed
-                ? 'Expand thumbnail preview'
-                : 'Collapse thumbnail preview'
-            }
+            className="px-3 py-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] text-xs font-semibold text-[#101936] flex items-center gap-1 transition-colors cursor-pointer"
           >
             <span>{isCollapsed ? 'Show Thumbnails' : 'Hide'}</span>
             {isCollapsed ? (
@@ -657,11 +643,10 @@ export function DocumentPreview({
             )}
           </button>
 
-          {/* Close / Dismiss */}
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#69677D] hover:text-[#D64545] hover:bg-[#EFEDFA] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full text-[#56608a] hover:text-[#d6336c] hover:bg-white transition-colors cursor-pointer"
               title="Remove or change file"
             >
               <X className="w-4 h-4" />
@@ -682,27 +667,25 @@ export function DocumentPreview({
               />
             </div>
           ) : loadError ? (
-            <div className="p-6 text-center max-w-md mx-auto bg-amber-50/60 border border-amber-200/80 rounded-xl text-xs text-amber-800">
-              <AlertTriangle className="w-5 h-5 mx-auto mb-2 text-amber-600" />
-              <p className="font-semibold text-sm mb-1">Preview Notice</p>
-              <p className="text-amber-700 leading-relaxed">{loadError}</p>
+            <div className="p-6 text-center max-w-md mx-auto bg-[#ffd84d]/30 border border-[#ffd84d] rounded-[16px] text-xs text-[#101936]">
+              <AlertTriangle className="w-5 h-5 mx-auto mb-2 text-[#101936]" />
+              <p className="font-['Bricolage_Grotesque'] font-bold text-sm mb-1">Preview Notice</p>
+              <p className="text-[#56608a] leading-relaxed">{loadError}</p>
             </div>
           ) : (
             <div>
-              {/* Header Sub-bar: Instructions & Quick Stats */}
-              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#69677D] pb-3 border-b border-[#E5E1F0]">
+              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#56608a] pb-3 border-b border-[#dde1f0]">
                 <div className="flex items-center gap-2">
-                  <Layers className="w-3.5 h-3.5 text-[#6756D9]" />
+                  <Layers className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>
                     Click any thumbnail to inspect high-resolution page content before processing.
                   </span>
                 </div>
-                <div className="text-[11px] font-mono text-[#89869C]">
+                <div className="text-[11px] font-mono text-[#56608a]">
                   {numPages} page thumbnail{numPages === 1 ? '' : 's'} ready
                 </div>
               </div>
 
-              {/* View Mode: Grid */}
               {viewMode === 'grid' && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 max-h-[460px] overflow-y-auto p-1 scrollbar-thin">
                   {pagesMeta.map((meta) => (
@@ -722,7 +705,6 @@ export function DocumentPreview({
                 </div>
               )}
 
-              {/* View Mode: Horizontal Filmstrip */}
               {viewMode === 'filmstrip' && (
                 <div className="flex items-center gap-3.5 overflow-x-auto pb-3 pt-1 px-1 scrollbar-thin">
                   {pagesMeta.map((meta) => (
@@ -747,7 +729,6 @@ export function DocumentPreview({
         </div>
       )}
 
-      {/* High-Resolution Page Inspector Lightbox Modal */}
       {inspectedPage !== null && pdfDocRef.current && (
         <PageInspectorModal
           pdfDoc={pdfDocRef.current}

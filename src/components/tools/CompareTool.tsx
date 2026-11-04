@@ -73,31 +73,31 @@ export function CompareTool() {
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Document A (Original) */}
-            <div className="bg-white border-2 border-dashed border-[#DFE2DF] rounded-xl p-8 text-center shadow-2xs hover:border-[#3867C8]/50 transition-colors">
-              <div className="w-12 h-12 rounded-xl bg-[#EDF3FF] text-[#3867C8] flex items-center justify-center mx-auto mb-4 border border-[#3867C8]/20">
+            <div className="bg-white border-2 border-dashed border-[#dde1f0] rounded-xl p-8 text-center shadow-2xs hover:border-[#2f4bff]/50 transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-[#f6f7fb] text-[#2f4bff] flex items-center justify-center mx-auto mb-4 border border-[#2f4bff]/20">
                 <FileText className="w-6 h-6" />
               </div>
-              <h3 className="font-semibold text-sm text-[#202938] mb-1">
+              <h3 className="font-semibold text-sm text-[#101936] mb-1">
                 Document A (Original)
               </h3>
-              <p className="text-xs text-[#667085] mb-4 truncate px-2">
+              <p className="text-xs text-[#56608a] mb-4 truncate px-2">
                 {fileA ? fileA.name : 'Select the base document'}
               </p>
-              <label className="inline-block px-4 py-2 bg-[#EDF3FF] hover:bg-[#3867C8] text-[#3867C8] hover:text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-2xs">
+              <label className="inline-block px-4 py-2 bg-[#f6f7fb] hover:bg-[#2f4bff] text-[#2f4bff] hover:text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-2xs">
                 <span>{fileA ? 'Change Document A' : 'Choose Document A'}</span>
                 <input type="file" accept=".pdf" onChange={handleSelectA} className="hidden" />
               </label>
             </div>
 
             {/* Document B (Modified) */}
-            <div className="bg-white border-2 border-dashed border-[#DFE2DF] rounded-xl p-8 text-center shadow-2xs hover:border-[#3867C8]/50 transition-colors">
+            <div className="bg-white border-2 border-dashed border-[#dde1f0] rounded-xl p-8 text-center shadow-2xs hover:border-[#2f4bff]/50 transition-colors">
               <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#16845B] flex items-center justify-center mx-auto mb-4 border border-emerald-200">
                 <FileText className="w-6 h-6" />
               </div>
-              <h3 className="font-semibold text-sm text-[#202938] mb-1">
+              <h3 className="font-semibold text-sm text-[#101936] mb-1">
                 Document B (Modified)
               </h3>
-              <p className="text-xs text-[#667085] mb-4 truncate px-2">
+              <p className="text-xs text-[#56608a] mb-4 truncate px-2">
                 {fileB ? fileB.name : 'Select the modified revision'}
               </p>
               <label className="inline-block px-4 py-2 bg-emerald-50 hover:bg-[#16845B] text-[#16845B] hover:text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-2xs">
@@ -117,7 +117,7 @@ export function CompareTool() {
             <button
               onClick={handleRunCompare}
               disabled={!bufferA || !bufferB}
-              className="px-8 h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-40"
+              className="px-8 h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-40"
             >
               <SplitSquareVertical className="w-4 h-4" />
               <span>Compare Documents Side by Side</span>
@@ -127,18 +127,18 @@ export function CompareTool() {
       ) : (
         <div className="space-y-6">
           {/* Difference Summary Header */}
-          <div className="p-4 sm:p-6 bg-white border border-[#DFE2DF] rounded-xl flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+          <div className="p-4 sm:p-6 bg-white border border-[#dde1f0] rounded-xl flex flex-wrap items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-4 sm:gap-6">
               <div>
-                <span className="text-xs text-[#667085]">Document A</span>
-                <p className="font-semibold text-xs sm:text-sm text-[#202938] truncate max-w-xs">
+                <span className="text-xs text-[#56608a]">Document A</span>
+                <p className="font-semibold text-xs sm:text-sm text-[#101936] truncate max-w-xs">
                   {compareResult.docAName}
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#98A2B3]" />
+              <ArrowRight className="w-4 h-4 text-[#56608a]" />
               <div>
-                <span className="text-xs text-[#667085]">Document B</span>
-                <p className="font-semibold text-xs sm:text-sm text-[#202938] truncate max-w-xs">
+                <span className="text-xs text-[#56608a]">Document B</span>
+                <p className="font-semibold text-xs sm:text-sm text-[#101936] truncate max-w-xs">
                   {compareResult.docBName}
                 </p>
               </div>
@@ -153,7 +153,7 @@ export function CompareTool() {
               </span>
               <button
                 onClick={handleReset}
-                className="px-3 py-1.5 border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] hover:bg-[#E8EDF5] cursor-pointer transition-colors"
+                className="px-3 py-1.5 border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] hover:bg-[#f6f7fb] cursor-pointer transition-colors"
               >
                 New Comparison
               </button>
@@ -161,11 +161,11 @@ export function CompareTool() {
           </div>
 
           {/* Highlighted Differences View */}
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-5 shadow-2xs">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#667085] mb-3">
+          <div className="bg-white border border-[#dde1f0] rounded-xl p-5 shadow-2xs">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#56608a] mb-3">
               Word-by-Word Difference Flow (Green = Inserted, Red = Deleted)
             </h4>
-            <div className="p-4 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] text-xs leading-relaxed max-h-96 overflow-y-auto">
+            <div className="p-4 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] text-xs leading-relaxed max-h-96 overflow-y-auto">
               {compareResult.diffParts.map((part, idx) => {
                 if (part.type === 'added') {
                   return (
@@ -181,7 +181,7 @@ export function CompareTool() {
                     </span>
                   );
                 }
-                return <span key={idx} className="text-[#202938]">{part.text} </span>;
+                return <span key={idx} className="text-[#101936]">{part.text} </span>;
               })}
             </div>
           </div>
@@ -190,16 +190,16 @@ export function CompareTool() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {bufferA && (
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-[#202938]">Original: {fileA?.name}</h4>
-                <div className="bg-white border border-[#DFE2DF] rounded-xl p-2.5 shadow-2xs">
+                <h4 className="text-xs font-semibold text-[#101936]">Original: {fileA?.name}</h4>
+                <div className="bg-white border border-[#dde1f0] rounded-xl p-2.5 shadow-2xs">
                   <PdfViewer data={bufferA} title={fileA?.name} />
                 </div>
               </div>
             )}
             {bufferB && (
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-[#202938]">Modified: {fileB?.name}</h4>
-                <div className="bg-white border border-[#DFE2DF] rounded-xl p-2.5 shadow-2xs">
+                <h4 className="text-xs font-semibold text-[#101936]">Modified: {fileB?.name}</h4>
+                <div className="bg-white border border-[#dde1f0] rounded-xl p-2.5 shadow-2xs">
                   <PdfViewer data={bufferB} title={fileB?.name} />
                 </div>
               </div>

@@ -169,9 +169,9 @@ export function HtmlToPdfTool() {
             <button
               type="button"
               onClick={() => setShowCodeInput(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DFE2DF] text-xs font-medium text-[#202938] hover:border-[#3867C8] hover:text-[#3867C8] transition-all shadow-2xs cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#dde1f0] text-xs font-medium text-[#101936] hover:border-[#2f4bff] hover:text-[#2f4bff] transition-all shadow-2xs cursor-pointer"
             >
-              <Code className="w-4 h-4 text-[#3867C8]" />
+              <Code className="w-4 h-4 text-[#2f4bff]" />
               <span>Write or paste HTML code directly</span>
             </button>
           </div>
@@ -181,16 +181,16 @@ export function HtmlToPdfTool() {
           {/* Left Column: Code Editor & Live Preview */}
           <div className="lg:col-span-7 space-y-4">
             {/* Active file status header */}
-            <div className="p-3.5 rounded-xl bg-white border border-[#DFE2DF] shadow-2xs flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-white border border-[#dde1f0] shadow-2xs flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-[#f6f7fb] border border-[#2f4bff]/20 flex items-center justify-center text-[#2f4bff] shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-xs font-semibold text-[#202938] truncate">
+                  <h4 className="text-xs font-semibold text-[#101936] truncate">
                     {uploadedFile ? uploadedFile.name : 'Pasted HTML Source Buffer'}
                   </h4>
-                  <p className="text-[11px] text-[#667085]">
+                  <p className="text-[11px] text-[#56608a]">
                     {uploadedFile
                       ? `${(uploadedFile.size / 1024).toFixed(1)} KB`
                       : `${htmlContent.length} characters`}
@@ -199,7 +199,7 @@ export function HtmlToPdfTool() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DFE2DF] text-xs font-medium text-[#202938] hover:border-[#3867C8] hover:text-[#3867C8] transition-colors cursor-pointer bg-white">
+                <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#dde1f0] text-xs font-medium text-[#101936] hover:border-[#2f4bff] hover:text-[#2f4bff] transition-colors cursor-pointer bg-white">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Change File</span>
                   <input
@@ -217,7 +217,7 @@ export function HtmlToPdfTool() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="p-1.5 rounded-lg border border-[#DFE2DF] text-xs text-[#667085] hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg border border-[#dde1f0] text-xs text-[#56608a] hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer"
                   title="Clear Content"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -226,13 +226,13 @@ export function HtmlToPdfTool() {
             </div>
 
             {/* Source Code Editor */}
-            <div className="bg-white rounded-xl border border-[#DFE2DF] p-4 shadow-2xs space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#202938]">
+            <div className="bg-white rounded-xl border border-[#dde1f0] p-4 shadow-2xs space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#101936]">
                 <span className="flex items-center gap-1.5">
-                  <Code className="w-3.5 h-3.5 text-[#3867C8]" />
+                  <Code className="w-3.5 h-3.5 text-[#2f4bff]" />
                   HTML &amp; CSS Source Code
                 </span>
-                <span className="text-[11px] font-normal text-[#667085]">
+                <span className="text-[11px] font-normal text-[#56608a]">
                   Tab key inserts 2 spaces &bull; Preserves formatting &amp; CSS exactly
                 </span>
               </div>
@@ -244,19 +244,19 @@ export function HtmlToPdfTool() {
                 onKeyDown={handleKeyDown}
                 rows={12}
                 placeholder="Paste or edit HTML source code here..."
-                className="w-full p-3.5 rounded-lg bg-[#1E1E2E] border border-[#2D2D3F] font-mono text-xs text-[#D9E0EE] focus:border-[#3867C8] outline-none shadow-inner resize-y leading-relaxed"
+                className="w-full p-3.5 rounded-lg bg-[#1E1E2E] border border-[#2D2D3F] font-mono text-xs text-[#dde1f0] focus:border-[#2f4bff] outline-none shadow-inner resize-y leading-relaxed"
                 spellCheck={false}
               />
             </div>
 
             {/* Live Document Sandbox Preview */}
-            <div className="p-4 rounded-xl bg-white border border-[#DFE2DF] shadow-2xs space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#202938]">
+            <div className="p-4 rounded-xl bg-white border border-[#dde1f0] shadow-2xs space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#101936]">
                 <span className="flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+                  <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
                   Live Document Render Preview
                 </span>
-                <span className="text-[11px] font-normal text-[#667085]">
+                <span className="text-[11px] font-normal text-[#56608a]">
                   {cleanPrintMode
                     ? 'Synchronized Print View (matches exported PDF)'
                     : 'Raw Interactive View'}
@@ -270,10 +270,10 @@ export function HtmlToPdfTool() {
                   onLoad={handlePreviewLoad}
                   title="HTML Live Preview"
                   sandbox="allow-same-origin allow-scripts"
-                  className="w-full h-96 rounded-lg border border-[#DFE2DF] bg-white shadow-2xs"
+                  className="w-full h-96 rounded-lg border border-[#dde1f0] bg-white shadow-2xs"
                 />
               ) : (
-                <div className="w-full h-32 rounded-lg border border-dashed border-[#DFE2DF] bg-[#F8F9FA] flex flex-col items-center justify-center text-xs text-[#667085]">
+                <div className="w-full h-32 rounded-lg border border-dashed border-[#dde1f0] bg-[#f6f7fb] flex flex-col items-center justify-center text-xs text-[#56608a]">
                   <span>No HTML content provided to display in preview</span>
                 </div>
               )}
@@ -281,19 +281,19 @@ export function HtmlToPdfTool() {
           </div>
 
           {/* Right Column: Page Settings */}
-          <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-6 space-y-6 shadow-2xs">
+          <div className="lg:col-span-5 bg-white border border-[#dde1f0] rounded-xl p-6 space-y-6 shadow-2xs">
             <div>
-              <h3 className="text-base font-semibold text-[#202938]">
+              <h3 className="text-base font-semibold text-[#101936]">
                 PDF Page Settings
               </h3>
-              <p className="text-xs text-[#667085] mt-0.5">
+              <p className="text-xs text-[#56608a] mt-0.5">
                 Configure document dimensions, orientation, margin spacing, and print normalization.
               </p>
             </div>
 
             {/* Paper Size */}
             <div>
-              <label className="text-xs font-semibold text-[#202938] block mb-2">
+              <label className="text-xs font-semibold text-[#101936] block mb-2">
                 Paper Size
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -302,8 +302,8 @@ export function HtmlToPdfTool() {
                   onClick={() => setPageSize('a4')}
                   className={`p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-all ${
                     pageSize === 'a4'
-                      ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold shadow-2xs'
-                      : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                      ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                   }`}
                 >
                   A4 Standard (210 &times; 297 mm)
@@ -313,8 +313,8 @@ export function HtmlToPdfTool() {
                   onClick={() => setPageSize('letter')}
                   className={`p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-all ${
                     pageSize === 'letter'
-                      ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold shadow-2xs'
-                      : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                      ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                   }`}
                 >
                   US Letter (8.5 &times; 11 in)
@@ -324,7 +324,7 @@ export function HtmlToPdfTool() {
 
             {/* Orientation */}
             <div>
-              <label className="text-xs font-semibold text-[#202938] block mb-2">
+              <label className="text-xs font-semibold text-[#101936] block mb-2">
                 Orientation
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -333,8 +333,8 @@ export function HtmlToPdfTool() {
                   onClick={() => setOrientation('portrait')}
                   className={`p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-all ${
                     orientation === 'portrait'
-                      ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold shadow-2xs'
-                      : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                      ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                   }`}
                 >
                   Portrait
@@ -344,8 +344,8 @@ export function HtmlToPdfTool() {
                   onClick={() => setOrientation('landscape')}
                   className={`p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-all ${
                     orientation === 'landscape'
-                      ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold shadow-2xs'
-                      : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                      ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                   }`}
                 >
                   Landscape
@@ -355,7 +355,7 @@ export function HtmlToPdfTool() {
 
             {/* Margins */}
             <div>
-              <label className="text-xs font-semibold text-[#202938] block mb-2">
+              <label className="text-xs font-semibold text-[#101936] block mb-2">
                 Document Margins
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -370,8 +370,8 @@ export function HtmlToPdfTool() {
                     onClick={() => setMarginMm(m.value)}
                     className={`p-2 rounded-lg border text-xs font-medium cursor-pointer transition-all ${
                       marginMm === m.value
-                        ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold shadow-2xs'
-                        : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                        ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold shadow-2xs'
+                        : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                     }`}
                   >
                     {m.label}
@@ -381,13 +381,13 @@ export function HtmlToPdfTool() {
             </div>
 
             {/* Print Layout Optimization Toggle */}
-            <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#DFE2DF] flex items-start justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] flex items-start justify-between gap-3">
               <div className="space-y-0.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#202938]">
-                  <Printer className="w-3.5 h-3.5 text-[#3867C8]" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#101936]">
+                  <Printer className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>Print Layout Optimization</span>
                 </div>
-                <p className="text-[11px] text-[#667085] leading-relaxed">
+                <p className="text-[11px] text-[#56608a] leading-relaxed">
                   Applies <code className="font-mono">@media print</code> rules, hides floating timers/question palettes/action bars, and prevents questions or tables from splitting across pages.
                 </p>
               </div>
@@ -397,7 +397,7 @@ export function HtmlToPdfTool() {
                 aria-checked={cleanPrintMode}
                 onClick={() => setCleanPrintMode((prev) => !prev)}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                  cleanPrintMode ? 'bg-[#3867C8]' : 'bg-[#CBD5E1]'
+                  cleanPrintMode ? 'bg-[#2f4bff]' : 'bg-[#CBD5E1]'
                 }`}
               >
                 <span
@@ -419,7 +419,7 @@ export function HtmlToPdfTool() {
               disabled={!htmlContent.trim()}
               className={`w-full h-11 text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 transition-colors shadow-xs ${
                 htmlContent.trim()
-                  ? 'bg-[#3867C8] hover:bg-[#2E57AD] cursor-pointer'
+                  ? 'bg-[#101936] hover:bg-[#2f4bff] cursor-pointer'
                   : 'bg-[#93B4F5] cursor-not-allowed'
               }`}
             >

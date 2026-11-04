@@ -225,40 +225,31 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in font-sans">
-      {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-5">
-        <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">
-          Home
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
+      {/* Reference .back link & badge */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <a
+          href="/tools"
+          onClick={(e) => { e.preventDefault(); onNavigateTools(); }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
+        >
+          <span>← Back to all tools</span>
         </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigateTools(); }} className="hover:text-[#202938] transition-colors">
-          All Tools
-        </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <span className="text-[#202938] font-medium" aria-current="page">PDF to JPG</span>
-      </nav>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-8 pb-5 border-b border-[#DFE2DF]">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shadow-2xs">
-              <ImageIcon className="w-5 h-5 text-[#3867C8]" strokeWidth={1.75} />
-            </div>
-            <h1 className="text-2xl sm:text-[30px] font-semibold text-[#202938] tracking-tight">
-              {toolData.h1 || 'Convert PDF Pages to JPG Images Online'}
-            </h1>
-          </div>
-          <p className="mt-2 text-sm text-[#667085] max-w-2xl">
-            Render PDF pages into crisp high-resolution JPEG images. Download individual photos or bundle all in a ZIP file.
-          </p>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+          <span>100% Client-Side</span>
         </div>
+      </div>
 
-        <div className="text-xs text-[#667085] flex items-center gap-1.5 shrink-0 self-start sm:self-auto bg-white px-3 py-1.5 rounded-lg border border-[#DFE2DF]">
-          <ShieldCheck className="w-4 h-4 text-[#16845B]" />
-          <span>Local browser processing · 100% private</span>
-        </div>
+      {/* Reference .tp Header */}
+      <div className="mb-7">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+          {toolData.h1 || 'Convert PDF Pages to JPG Images Online'}
+        </h1>
+        <p className="mt-2.5 text-[16px] text-[#56608a] max-w-[58ch] font-normal leading-[1.55]">
+          Render PDF pages into crisp high-resolution JPEG images. Download individual photos or bundle all in a ZIP file.
+        </p>
       </div>
 
       {error && (
@@ -288,16 +279,16 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
       ) : convertedPages ? (
         /* Results View */
         <div className="space-y-6 animate-fade-in">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-[#DFE2DF] shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-[#dde1f0] shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B] shrink-0">
                 <CheckCircle2 className="w-5 h-5" strokeWidth={2} />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-[#202938]">
+                <h3 className="text-base font-semibold text-[#101936]">
                   Converted {convertedPages.length} {convertedPages.length === 1 ? 'Page' : 'Pages'} to JPG
                 </h3>
-                <p className="text-xs text-[#667085] mt-0.5">
+                <p className="text-xs text-[#56608a] mt-0.5">
                   Rendered at high resolution with {quality === 'high' ? '92%' : '80%'} quality
                 </p>
               </div>
@@ -307,16 +298,16 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
               <button
                 onClick={downloadAllAsZip}
                 disabled={isZipping}
-                className="h-9 px-4 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-40 text-white font-medium text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="h-9 px-4 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-40 text-white font-medium text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <Archive className="w-3.5 h-3.5" />
                 <span>{isZipping ? 'Creating ZIP...' : 'Download All as ZIP'}</span>
               </button>
               <button
                 onClick={handleReset}
-                className="h-9 px-3.5 bg-white hover:bg-[#E8EDF5] text-[#202938] text-xs font-medium rounded-lg border border-[#DFE2DF] flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-9 px-3.5 bg-white hover:bg-[#f6f7fb] text-[#101936] text-xs font-medium rounded-lg border border-[#dde1f0] flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5 text-[#667085]" />
+                <RotateCcw className="w-3.5 h-3.5 text-[#56608a]" />
                 <span>Convert Another</span>
               </button>
             </div>
@@ -327,9 +318,9 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
             {convertedPages.map((page) => (
               <div
                 key={page.pageNumber}
-                className="bg-white border border-[#DFE2DF] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3867C8]/50 transition-colors shadow-2xs group"
+                className="bg-white border border-[#dde1f0] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#2f4bff]/50 transition-colors shadow-2xs group"
               >
-                <div className="relative aspect-[1/1.25] rounded-lg overflow-hidden bg-[#E7E9E7] border border-[#DFE2DF] mb-3 flex items-center justify-center p-2">
+                <div className="relative aspect-[1/1.25] rounded-lg overflow-hidden bg-[#dde1f0] border border-[#dde1f0] mb-3 flex items-center justify-center p-2">
                   <img
                     src={page.dataUrl}
                     alt={`Page ${page.pageNumber}`}
@@ -338,26 +329,26 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                   <button
                     type="button"
                     onClick={() => setInspectModal({ pageNumber: page.pageNumber, url: page.dataUrl })}
-                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-[#202938]/75 hover:bg-[#202938] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-[#101936]/75 hover:bg-[#101936] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     title={`Inspect Page ${page.pageNumber}`}
                   >
                     <Eye className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between pt-2.5 border-t border-[#DFE2DF]">
+                <div className="flex items-center justify-between pt-2.5 border-t border-[#dde1f0]">
                   <div>
-                    <span className="text-xs font-semibold text-[#202938]">
+                    <span className="text-xs font-semibold text-[#101936]">
                       Page {page.pageNumber}
                     </span>
-                    <p className="text-[11px] font-mono text-[#667085]">
+                    <p className="text-[11px] font-mono text-[#56608a]">
                       {page.width} × {page.height}px · {formatBytes(page.blob.size)}
                     </p>
                   </div>
 
                   <button
                     onClick={() => downloadSinglePage(page)}
-                    className="h-7 px-2.5 bg-[#EDF3FF] hover:bg-[#3867C8] text-[#3867C8] hover:text-white text-xs font-medium rounded-md flex items-center gap-1 transition-colors cursor-pointer"
+                    className="h-7 px-2.5 bg-[#f6f7fb] hover:bg-[#2f4bff] text-[#2f4bff] hover:text-white text-xs font-medium rounded-md flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>Download</span>
@@ -370,16 +361,16 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
       ) : (
         /* Setup Screen: Select Pages + Image Quality */
         <div className="space-y-6">
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
+          <div className="bg-white border border-[#dde1f0] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-center text-[#2f4bff] shrink-0">
                 <FileCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#202938] truncate">
+                <h3 className="text-sm font-semibold text-[#101936] truncate">
                   {file.name}
                 </h3>
-                <p className="text-xs text-[#667085] flex items-center gap-2 mt-0.5">
+                <p className="text-xs text-[#56608a] flex items-center gap-2 mt-0.5">
                   <span className="tabular-nums font-mono">{formatBytes(file.size)}</span>
                   <span>·</span>
                   <span>{pageCount} pages available</span>
@@ -389,34 +380,34 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
 
             <button
               onClick={handleReset}
-              className="h-8 px-2.5 text-xs text-[#667085] hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+              className="h-8 px-2.5 text-xs text-[#56608a] hover:text-red-600 rounded-lg transition-colors cursor-pointer"
             >
               Change File
             </button>
           </div>
 
           {/* Quality & Page Selection Controls */}
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-5 space-y-4 shadow-2xs">
+          <div className="bg-white border border-[#dde1f0] rounded-xl p-5 space-y-4 shadow-2xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
+                <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] flex items-center gap-1.5">
+                  <Sliders className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>Image Quality & Page Selection</span>
                 </h3>
-                <p className="text-xs text-[#667085] mt-0.5">
+                <p className="text-xs text-[#56608a] mt-0.5">
                   Click any page thumbnail below to select or deselect pages for JPG export.
                 </p>
               </div>
 
               {/* Quality Preset Toggle */}
-              <div className="flex items-center gap-1 p-0.5 bg-[#F0F1ED] rounded-lg border border-[#DFE2DF]">
+              <div className="flex items-center gap-1 p-0.5 bg-[#f6f7fb] rounded-lg border border-[#dde1f0]">
                 <button
                   type="button"
                   onClick={() => setQuality('high')}
                   className={`px-3 py-1 text-xs font-medium rounded-md transition-all cursor-pointer ${
                     quality === 'high'
-                      ? 'bg-white text-[#3867C8] font-semibold shadow-2xs'
-                      : 'text-[#667085] hover:text-[#202938]'
+                      ? 'bg-white text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'text-[#56608a] hover:text-[#101936]'
                   }`}
                 >
                   High (2x DPI)
@@ -426,8 +417,8 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                   onClick={() => setQuality('medium')}
                   className={`px-3 py-1 text-xs font-medium rounded-md transition-all cursor-pointer ${
                     quality === 'medium'
-                      ? 'bg-white text-[#3867C8] font-semibold shadow-2xs'
-                      : 'text-[#667085] hover:text-[#202938]'
+                      ? 'bg-white text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'text-[#56608a] hover:text-[#101936]'
                   }`}
                 >
                   Standard (1x DPI)
@@ -436,41 +427,41 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
             </div>
 
             {/* Page selection buttons */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-[#667085] pt-2 border-t border-[#DFE2DF] gap-2">
-              <span>Selected for export: <strong className="text-[#202938] font-semibold">{selectedPages.length} of {pageCount}</strong></span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-[#56608a] pt-2 border-t border-[#dde1f0] gap-2">
+              <span>Selected for export: <strong className="text-[#101936] font-semibold">{selectedPages.length} of {pageCount}</strong></span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
                   onClick={selectAll}
-                  className="px-2 py-1 bg-white border border-[#DFE2DF] rounded text-xs text-[#202938] font-medium hover:bg-[#E8EDF5] cursor-pointer"
+                  className="px-2 py-1 bg-white border border-[#dde1f0] rounded text-xs text-[#101936] font-medium hover:bg-[#f6f7fb] cursor-pointer"
                 >
                   All
                 </button>
                 <button
                   type="button"
                   onClick={selectOdd}
-                  className="px-2 py-1 bg-white border border-[#DFE2DF] rounded text-xs text-[#202938] font-medium hover:bg-[#E8EDF5] cursor-pointer"
+                  className="px-2 py-1 bg-white border border-[#dde1f0] rounded text-xs text-[#101936] font-medium hover:bg-[#f6f7fb] cursor-pointer"
                 >
                   Odd
                 </button>
                 <button
                   type="button"
                   onClick={selectEven}
-                  className="px-2 py-1 bg-white border border-[#DFE2DF] rounded text-xs text-[#202938] font-medium hover:bg-[#E8EDF5] cursor-pointer"
+                  className="px-2 py-1 bg-white border border-[#dde1f0] rounded text-xs text-[#101936] font-medium hover:bg-[#f6f7fb] cursor-pointer"
                 >
                   Even
                 </button>
                 <button
                   type="button"
                   onClick={invert}
-                  className="px-2 py-1 bg-white border border-[#DFE2DF] rounded text-xs text-[#202938] font-medium hover:bg-[#E8EDF5] cursor-pointer"
+                  className="px-2 py-1 bg-white border border-[#dde1f0] rounded text-xs text-[#101936] font-medium hover:bg-[#f6f7fb] cursor-pointer"
                 >
                   Invert
                 </button>
                 <button
                   type="button"
                   onClick={clear}
-                  className="px-2 py-1 text-xs text-[#667085] hover:text-red-600 cursor-pointer"
+                  className="px-2 py-1 text-xs text-[#56608a] hover:text-red-600 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -478,7 +469,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
             </div>
 
             {/* Visual Page Thumbnail Selection Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-h-[420px] overflow-y-auto p-3 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-h-[420px] overflow-y-auto p-3 bg-[#f6f7fb] rounded-xl border border-[#dde1f0]">
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((pNum) => {
                 const isSelected = selectedPages.includes(pNum);
                 const thumbUrl = pageThumbnails[pNum];
@@ -488,11 +479,11 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                     onClick={() => togglePageSelection(pNum)}
                     className={`group relative rounded-xl border p-2 transition-all flex flex-col justify-between cursor-pointer select-none ${
                       isSelected
-                        ? 'border-[#3867C8] bg-white ring-2 ring-[#3867C8]/25 shadow-2xs'
-                        : 'border-[#DFE2DF] bg-white/75 opacity-75 hover:opacity-100 hover:bg-white'
+                        ? 'border-[#2f4bff] bg-white ring-2 ring-[#2f4bff]/25 shadow-2xs'
+                        : 'border-[#dde1f0] bg-white/75 opacity-75 hover:opacity-100 hover:bg-white'
                     }`}
                   >
-                    <div className="relative aspect-[1/1.3] rounded-lg overflow-hidden bg-[#E7E9E7] border border-[#DFE2DF] mb-2 flex items-center justify-center">
+                    <div className="relative aspect-[1/1.3] rounded-lg overflow-hidden bg-[#dde1f0] border border-[#dde1f0] mb-2 flex items-center justify-center">
                       {thumbUrl ? (
                         <img
                           src={thumbUrl}
@@ -501,7 +492,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                         />
                       ) : (
                         <div className="w-full h-full animate-shimmer flex items-center justify-center">
-                          <span className="text-[10px] font-mono text-[#667085]">Page {pNum}</span>
+                          <span className="text-[10px] font-mono text-[#56608a]">Page {pNum}</span>
                         </div>
                       )}
 
@@ -512,7 +503,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                             e.stopPropagation();
                             setInspectModal({ pageNumber: pNum, url: thumbUrl });
                           }}
-                          className="absolute top-1.5 right-1.5 p-1 rounded bg-[#202938]/75 hover:bg-[#202938] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          className="absolute top-1.5 right-1.5 p-1 rounded bg-[#101936]/75 hover:bg-[#101936] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                           title={`Preview Page ${pNum}`}
                         >
                           <Eye className="w-3 h-3" />
@@ -521,13 +512,13 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                     </div>
 
                     <div className="flex items-center justify-between px-0.5 text-xs font-mono">
-                      <span className={isSelected ? 'text-[#3867C8] font-semibold' : 'text-[#667085]'}>
+                      <span className={isSelected ? 'text-[#2f4bff] font-semibold' : 'text-[#56608a]'}>
                         Page {pNum}
                       </span>
                       {isSelected ? (
-                        <CheckSquare className="w-3.5 h-3.5 text-[#3867C8]" />
+                        <CheckSquare className="w-3.5 h-3.5 text-[#2f4bff]" />
                       ) : (
-                        <Square className="w-3.5 h-3.5 text-[#98A2B3]" />
+                        <Square className="w-3.5 h-3.5 text-[#56608a]" />
                       )}
                     </div>
                   </div>
@@ -541,7 +532,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
             <button
               onClick={handleConvert}
               disabled={isProcessing || selectedPages.length === 0}
-              className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-40 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
+              className="w-full sm:w-auto h-10 px-6 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-40 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
             >
               {isProcessing ? (
                 <>
@@ -566,22 +557,22 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
           onClick={() => setInspectModal(null)}
         >
           <div
-            className="bg-white rounded-2xl border border-[#DFE2DF] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl"
+            className="bg-white rounded-2xl border border-[#dde1f0] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#DFE2DF]">
-              <span className="text-sm font-semibold text-[#202938]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#dde1f0]">
+              <span className="text-sm font-semibold text-[#101936]">
                 Page {inspectModal.pageNumber} Preview
               </span>
               <button
                 type="button"
                 onClick={() => setInspectModal(null)}
-                className="p-1 rounded-lg text-[#667085] hover:text-[#202938] hover:bg-[#F0F1ED] cursor-pointer"
+                className="p-1 rounded-lg text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 bg-[#F0F1ED] overflow-auto flex items-center justify-center max-h-[80vh]">
+            <div className="p-4 bg-[#f6f7fb] overflow-auto flex items-center justify-center max-h-[80vh]">
               <img
                 src={inspectModal.url}
                 alt={`Page ${inspectModal.pageNumber}`}

@@ -265,9 +265,9 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
         />
 
         {/* Converted PDF Live Preview */}
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs">
-          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Converted PDF Preview</span>
           </h3>
           <PdfViewer data={outputBuffer} title={`${baseName}.pdf`} />
@@ -282,31 +282,31 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
       {/* Left: Uploaded Office Document Live Content Preview (7 cols) */}
-      <div className="lg:col-span-7 bg-white border border-[#DFE2DF] rounded-xl p-5 shadow-2xs space-y-3">
-        <div className="flex items-center justify-between border-b border-[#DFE2DF] pb-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#667085]">
-            <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+      <div className="lg:col-span-7 bg-white border border-[#dde1f0] rounded-xl p-5 shadow-2xs space-y-3">
+        <div className="flex items-center justify-between border-b border-[#dde1f0] pb-3">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#56608a]">
+            <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Source Document Preview</span>
           </div>
-          <span className="text-xs font-mono text-[#667085]">{formatBytes(file.size)}</span>
+          <span className="text-xs font-mono text-[#56608a]">{formatBytes(file.size)}</span>
         </div>
 
         {isLoadingPreview ? (
-          <div className="py-16 flex flex-col items-center justify-center text-xs text-[#667085]">
-            <div className="w-6 h-6 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin mb-2" />
+          <div className="py-16 flex flex-col items-center justify-center text-xs text-[#56608a]">
+            <div className="w-6 h-6 border-2 border-[#2f4bff] border-t-transparent rounded-full animate-spin mb-2" />
             <span>Extracting document preview...</span>
           </div>
         ) : sourceType === 'word' ? (
-          <div className="max-h-[460px] overflow-y-auto bg-[#F9FAFB] border border-[#DFE2DF] rounded-xl p-6 text-sm text-[#202938] leading-relaxed">
+          <div className="max-h-[460px] overflow-y-auto bg-[#f6f7fb] border border-[#dde1f0] rounded-xl p-6 text-sm text-[#101936] leading-relaxed">
             {wordHtmlPreview ? (
               <div
-                className="prose prose-sm max-w-none space-y-2 [&_h1]:text-lg [&_h1]:font-bold [&_h2]:text-base [&_h2]:font-semibold [&_p]:text-xs [&_p]:leading-relaxed [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-[#DFE2DF] [&_td]:p-1.5 [&_th]:border [&_th]:border-[#DFE2DF] [&_th]:p-1.5 [&_th]:bg-[#EDF3FF]"
+                className="prose prose-sm max-w-none space-y-2 [&_h1]:text-lg [&_h1]:font-bold [&_h2]:text-base [&_h2]:font-semibold [&_p]:text-xs [&_p]:leading-relaxed [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-[#dde1f0] [&_td]:p-1.5 [&_th]:border [&_th]:border-[#dde1f0] [&_th]:p-1.5 [&_th]:bg-[#f6f7fb]"
                 dangerouslySetInnerHTML={{ __html: wordHtmlPreview }}
               />
             ) : wordTextPreview ? (
-              <pre className="text-xs font-sans whitespace-pre-wrap text-[#202938]">{wordTextPreview}</pre>
+              <pre className="text-xs font-sans whitespace-pre-wrap text-[#101936]">{wordTextPreview}</pre>
             ) : (
-              <p className="text-xs text-[#667085] text-center py-8">
+              <p className="text-xs text-[#56608a] text-center py-8">
                 Word document loaded ({file.name}). Click Convert to PDF to generate your PDF document.
               </p>
             )}
@@ -317,17 +317,17 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
               slidesPreview.map((slide) => (
                 <div
                   key={slide.slideNumber}
-                  className="aspect-[16/9] bg-[#F8F9FF] border border-[#DFE2DF] rounded-xl p-5 flex flex-col justify-between shadow-2xs"
+                  className="aspect-[16/9] bg-[#f6f7fb] border border-[#dde1f0] rounded-xl p-5 flex flex-col justify-between shadow-2xs"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="px-2 py-0.5 rounded bg-[#EDF3FF] text-[#3867C8] text-[10px] font-mono font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-[#f6f7fb] text-[#2f4bff] text-[10px] font-mono font-semibold">
                         Slide {slide.slideNumber} of {slidesPreview.length}
                       </span>
                     </div>
-                    <h4 className="text-sm sm:text-base font-bold text-[#202938] mb-2">{slide.title}</h4>
+                    <h4 className="text-sm sm:text-base font-bold text-[#101936] mb-2">{slide.title}</h4>
                     {slide.bullets.length > 0 ? (
-                      <ul className="space-y-1 text-xs text-[#475467] list-disc list-inside">
+                      <ul className="space-y-1 text-xs text-[#56608a] list-disc list-inside">
                         {slide.bullets.map((b, idx) => (
                           <li key={idx} className="truncate">
                             {b}
@@ -335,16 +335,16 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-xs text-[#667085] italic">Visual slide content</p>
+                      <p className="text-xs text-[#56608a] italic">Visual slide content</p>
                     )}
                   </div>
-                  <div className="text-right text-[10px] font-mono text-[#98A2B3]">
+                  <div className="text-right text-[10px] font-mono text-[#56608a]">
                     {slide.slideNumber} / {slidesPreview.length}
                   </div>
                 </div>
               ))
             ) : (
-              <div className="py-12 text-center text-xs text-[#667085] bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+              <div className="py-12 text-center text-xs text-[#56608a] bg-[#f6f7fb] rounded-xl border border-[#dde1f0]">
                 Presentation loaded ({file.name}). Ready to convert slides to PDF.
               </div>
             )}
@@ -361,8 +361,8 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
                     onClick={() => setActiveSheetIdx(idx)}
                     className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
                       idx === activeSheetIdx
-                        ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                        : 'border-[#DFE2DF] bg-[#F0F1ED] text-[#667085] hover:bg-white'
+                        ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                        : 'border-[#dde1f0] bg-[#f6f7fb] text-[#56608a] hover:bg-white'
                     }`}
                   >
                     {sh.name} ({sh.totalRows} rows)
@@ -372,7 +372,7 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
             )}
 
             {activeSheet && activeSheet.rows.length > 0 ? (
-              <div className="max-h-[400px] overflow-auto border border-[#DFE2DF] rounded-xl bg-white">
+              <div className="max-h-[400px] overflow-auto border border-[#dde1f0] rounded-xl bg-white">
                 <table className="w-full border-collapse text-left text-[11px]">
                   <tbody>
                     {activeSheet.rows.map((row, rIdx) => (
@@ -380,19 +380,19 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
                         key={rIdx}
                         className={
                           rIdx === 0
-                            ? 'bg-[#EDF3FF] font-semibold text-[#202938] sticky top-0'
+                            ? 'bg-[#f6f7fb] font-semibold text-[#101936] sticky top-0'
                             : rIdx % 2 === 1
-                            ? 'bg-[#F9FAFB]'
+                            ? 'bg-[#f6f7fb]'
                             : 'bg-white'
                         }
                       >
-                        <td className="border border-[#DFE2DF] px-2 py-1 text-[10px] font-mono text-[#667085] bg-[#F0F1ED] text-center w-8">
+                        <td className="border border-[#dde1f0] px-2 py-1 text-[10px] font-mono text-[#56608a] bg-[#f6f7fb] text-center w-8">
                           {rIdx + 1}
                         </td>
                         {row.map((cell, cIdx) => (
                           <td
                             key={cIdx}
-                            className="border border-[#DFE2DF] px-2.5 py-1.5 text-[#202938] max-w-[180px] truncate"
+                            className="border border-[#dde1f0] px-2.5 py-1.5 text-[#101936] max-w-[180px] truncate"
                             title={cell}
                           >
                             {cell}
@@ -403,13 +403,13 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
                   </tbody>
                 </table>
                 {activeSheet.totalRows > 40 && (
-                  <div className="px-3 py-2 bg-[#F0F1ED] border-t border-[#DFE2DF] text-[11px] text-[#667085] text-center">
+                  <div className="px-3 py-2 bg-[#f6f7fb] border-t border-[#dde1f0] text-[11px] text-[#56608a] text-center">
                     Showing first 40 of {activeSheet.totalRows} rows ({activeSheet.totalCols} columns) — all rows will be included in the PDF.
                   </div>
                 )}
               </div>
             ) : (
-              <div className="py-12 text-center text-xs text-[#667085] bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+              <div className="py-12 text-center text-xs text-[#56608a] bg-[#f6f7fb] rounded-xl border border-[#dde1f0]">
                 Spreadsheet loaded ({file.name}). Ready to convert to PDF.
               </div>
             )}
@@ -418,16 +418,16 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
       </div>
 
       {/* Right: Conversion Controls (5 cols) */}
-      <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-6 shadow-2xs space-y-6">
+      <div className="lg:col-span-5 bg-white border border-[#dde1f0] rounded-xl p-6 shadow-2xs space-y-6">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#EDF3FF] border border-[#3867C8]/20 text-[#3867C8] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#f6f7fb] border border-[#2f4bff]/20 text-[#2f4bff] flex items-center justify-center shrink-0">
             <IconComp className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-[#202938] truncate">
+            <h3 className="text-base font-semibold text-[#101936] truncate">
               {file.name}
             </h3>
-            <p className="text-xs text-[#667085]">
+            <p className="text-xs text-[#56608a]">
               {sourceType === 'word' && 'Word Document · Ready for PDF export'}
               {sourceType === 'powerpoint' &&
                 `${slidesPreview.length || 1} ${slidesPreview.length === 1 ? 'slide' : 'slides'} detected · Widescreen PDF`}
@@ -439,7 +439,7 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
 
         {sourceType === 'excel' && (
           <div>
-            <label className="text-xs font-semibold text-[#202938] block mb-2">
+            <label className="text-xs font-semibold text-[#101936] block mb-2">
               Page Orientation
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -448,8 +448,8 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
                 onClick={() => setOrientation('landscape')}
                 className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 cursor-pointer transition-all ${
                   orientation === 'landscape'
-                    ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                    : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                    ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                    : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                 }`}
               >
                 Landscape (Best for tables)
@@ -459,8 +459,8 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
                 onClick={() => setOrientation('portrait')}
                 className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 cursor-pointer transition-all ${
                   orientation === 'portrait'
-                    ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                    : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                    ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                    : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                 }`}
               >
                 Portrait (Standard)
@@ -478,14 +478,14 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
         <div className="flex flex-col sm:flex-row gap-2.5">
           <button
             onClick={handleConvert}
-            className="flex-1 h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+            className="flex-1 h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
           >
             <Download className="w-4 h-4" />
             <span>Convert to PDF</span>
           </button>
           <button
             onClick={handleReset}
-            className="px-4 h-11 border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] hover:bg-[#E8EDF5] cursor-pointer transition-colors"
+            className="px-4 h-11 border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] hover:bg-[#f6f7fb] cursor-pointer transition-colors"
           >
             Change File
           </button>

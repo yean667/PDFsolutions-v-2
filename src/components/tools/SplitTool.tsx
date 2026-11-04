@@ -277,40 +277,31 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in font-sans">
-      {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-5">
-        <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">
-          Home
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
+      {/* Reference .back link & badge */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <a
+          href="/tools"
+          onClick={(e) => { e.preventDefault(); onNavigateTools(); }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
+        >
+          <span>← Back to all tools</span>
         </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigateTools(); }} className="hover:text-[#202938] transition-colors">
-          All Tools
-        </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <span className="text-[#202938] font-medium" aria-current="page">Split PDF</span>
-      </nav>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-8 pb-5 border-b border-[#DFE2DF]">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shadow-2xs">
-              <Scissors className="w-5 h-5 text-[#3867C8]" strokeWidth={1.75} />
-            </div>
-            <h1 className="text-2xl sm:text-[30px] font-semibold text-[#202938] tracking-tight">
-              {toolData.h1 || 'Split PDF Online - Extract Pages'}
-            </h1>
-          </div>
-          <p className="mt-2 text-sm text-[#667085] max-w-2xl">
-            Extract selected pages or custom ranges into a new document or separate individual files.
-          </p>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+          <span>100% Client-Side</span>
         </div>
+      </div>
 
-        <div className="text-xs text-[#667085] flex items-center gap-1.5 shrink-0 self-start sm:self-auto bg-white px-3 py-1.5 rounded-lg border border-[#DFE2DF]">
-          <ShieldCheck className="w-4 h-4 text-[#16845B]" />
-          <span>Local browser processing · 100% private</span>
-        </div>
+      {/* Reference .tp Header */}
+      <div className="mb-7">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+          {toolData.h1 || 'Split PDF Online - Extract Pages'}
+        </h1>
+        <p className="mt-2.5 text-[16px] text-[#56608a] max-w-[58ch] font-normal leading-[1.55]">
+          Extract selected pages or custom ranges into a new document or separate individual files.
+        </p>
       </div>
 
       {error && (
@@ -365,8 +356,8 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
           {/* Extracted Document Live Preview if single PDF */}
           {outputBuffer && (
             <div className="mt-6">
-              <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+              <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Preview Extracted Document</span>
               </h3>
               <PdfViewer data={outputBuffer} title={`${file.name} (Extracted)`} />
@@ -376,16 +367,16 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
       ) : (
         <div className="space-y-6">
           {/* File Overview Bar */}
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
+          <div className="bg-white border border-[#dde1f0] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-center text-[#2f4bff] shrink-0">
                 <FileCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#202938] truncate">
+                <h3 className="text-sm font-semibold text-[#101936] truncate">
                   {file.name}
                 </h3>
-                <p className="text-xs text-[#667085] flex items-center gap-2 mt-0.5">
+                <p className="text-xs text-[#56608a] flex items-center gap-2 mt-0.5">
                   <span className="tabular-nums font-mono">{formatBytes(file.size)}</span>
                   <span>·</span>
                   <span>{pageCount} total {pageCount === 1 ? 'page' : 'pages'}</span>
@@ -396,14 +387,14 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowDocPreview(!showDocPreview)}
-                className="h-8 px-3 text-xs font-medium bg-white hover:bg-[#E8EDF5] border border-[#DFE2DF] text-[#202938] rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 px-3 text-xs font-medium bg-white hover:bg-[#f6f7fb] border border-[#dde1f0] text-[#101936] rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-[#667085]" />
+                <Eye className="w-3.5 h-3.5 text-[#56608a]" />
                 <span>{showDocPreview ? 'Hide Viewer' : 'View Full PDF'}</span>
               </button>
               <button
                 onClick={handleReset}
-                className="h-8 px-2.5 text-xs text-[#667085] hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+                className="h-8 px-2.5 text-xs text-[#56608a] hover:text-red-600 rounded-lg transition-colors cursor-pointer"
               >
                 Change File
               </button>
@@ -418,15 +409,15 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
           )}
 
           {/* Controls: Extraction Mode + Range + Selection Buttons */}
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-5 space-y-5 shadow-2xs">
+          <div className="bg-white border border-[#dde1f0] rounded-xl p-5 space-y-5 shadow-2xs">
             
             {/* Extraction Format Choice */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DFE2DF]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#dde1f0]">
               <div>
-                <label className="text-xs font-semibold text-[#202938] block">
+                <label className="text-xs font-semibold text-[#101936] block">
                   Extraction Output
                 </label>
-                <p className="text-xs text-[#667085] mt-0.5">
+                <p className="text-xs text-[#56608a] mt-0.5">
                   Choose how extracted pages should be saved
                 </p>
               </div>
@@ -437,8 +428,8 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                   onClick={() => setExtractMode('single')}
                   className={`h-9 px-3.5 text-xs font-medium rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${
                     extractMode === 'single'
-                      ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8] font-semibold shadow-2xs'
-                      : 'bg-white border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5]'
+                      ? 'bg-[#f6f7fb] border-[#2f4bff] text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'bg-white border-[#dde1f0] text-[#56608a] hover:bg-[#f6f7fb]'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -449,8 +440,8 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                   onClick={() => setExtractMode('zip')}
                   className={`h-9 px-3.5 text-xs font-medium rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${
                     extractMode === 'zip'
-                      ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8] font-semibold shadow-2xs'
-                      : 'bg-white border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5]'
+                      ? 'bg-[#f6f7fb] border-[#2f4bff] text-[#2f4bff] font-semibold shadow-2xs'
+                      : 'bg-white border-[#dde1f0] text-[#56608a] hover:bg-[#f6f7fb]'
                   }`}
                 >
                   <Archive className="w-3.5 h-3.5" />
@@ -463,7 +454,7 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="flex-1 max-w-md">
-                  <label className="text-xs font-semibold text-[#202938] block mb-1">
+                  <label className="text-xs font-semibold text-[#101936] block mb-1">
                     Page Range String
                   </label>
                   <input
@@ -471,7 +462,7 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                     value={rangeInput}
                     onChange={handleRangeInputChange}
                     placeholder="e.g. 1-3, 5, 8-10"
-                    className="w-full h-9 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-mono text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none transition-colors"
+                    className="w-full h-9 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-mono text-[#101936] focus:border-[#2f4bff] focus:bg-white outline-none transition-colors"
                   />
                 </div>
 
@@ -479,31 +470,31 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     onClick={selectAllPages}
-                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#DFE2DF] text-[#202938] rounded-md hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#dde1f0] text-[#101936] rounded-md hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                   >
                     Select All
                   </button>
                   <button
                     onClick={selectOddPages}
-                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#DFE2DF] text-[#202938] rounded-md hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#dde1f0] text-[#101936] rounded-md hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                   >
                     Odd Pages
                   </button>
                   <button
                     onClick={selectEvenPages}
-                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#DFE2DF] text-[#202938] rounded-md hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#dde1f0] text-[#101936] rounded-md hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                   >
                     Even Pages
                   </button>
                   <button
                     onClick={invertSelection}
-                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#DFE2DF] text-[#202938] rounded-md hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-[#dde1f0] text-[#101936] rounded-md hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                   >
                     Invert
                   </button>
                   <button
                     onClick={clearSelection}
-                    className="px-2 py-1.5 text-xs text-[#667085] hover:text-red-600 transition-colors cursor-pointer"
+                    className="px-2 py-1.5 text-xs text-[#56608a] hover:text-red-600 transition-colors cursor-pointer"
                   >
                     Clear
                   </button>
@@ -513,14 +504,14 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
 
             {/* Visual Thumbnail Grid */}
             <div className="pt-2">
-              <div className="flex items-center justify-between text-xs text-[#667085] mb-2.5">
+              <div className="flex items-center justify-between text-xs text-[#56608a] mb-2.5">
                 <span>Click thumbnail cards to toggle page selection:</span>
-                <span className="font-medium text-[#202938]">
+                <span className="font-medium text-[#101936]">
                   {selectedPages.length} of {pageCount} pages chosen
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 max-h-[360px] overflow-y-auto p-1 bg-[#F0F1ED] rounded-xl border border-[#DFE2DF]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 max-h-[360px] overflow-y-auto p-1 bg-[#f6f7fb] rounded-xl border border-[#dde1f0]">
                 {Array.from({ length: pageCount }, (_, i) => i + 1).map((pageNum) => {
                   const isSelected = selectedPages.includes(pageNum);
                   const thumb = thumbnails.find((t) => t.pageNumber === pageNum);
@@ -532,24 +523,24 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                       onClick={() => togglePageSelection(pageNum)}
                       className={`relative p-2 rounded-lg border flex flex-col items-center justify-between transition-all duration-150 cursor-pointer group text-left ${
                         isSelected
-                          ? 'border-[#3867C8] bg-white ring-2 ring-[#3867C8] shadow-xs'
-                          : 'border-[#DFE2DF] bg-white/70 hover:bg-white hover:border-[#3867C8]/40'
+                          ? 'border-[#2f4bff] bg-white ring-2 ring-[#2f4bff] shadow-xs'
+                          : 'border-[#dde1f0] bg-white/70 hover:bg-white hover:border-[#2f4bff]/40'
                       }`}
                     >
                       {/* Checkbox badge */}
                       <div className="w-full flex items-center justify-between mb-1.5">
-                        <span className="font-mono text-[11px] font-semibold text-[#202938]">
+                        <span className="font-mono text-[11px] font-semibold text-[#101936]">
                           p. {pageNum}
                         </span>
                         {isSelected ? (
-                          <CheckSquare className="w-3.5 h-3.5 text-[#3867C8]" />
+                          <CheckSquare className="w-3.5 h-3.5 text-[#2f4bff]" />
                         ) : (
-                          <Square className="w-3.5 h-3.5 text-[#98A2B3] group-hover:text-[#667085]" />
+                          <Square className="w-3.5 h-3.5 text-[#56608a] group-hover:text-[#56608a]" />
                         )}
                       </div>
 
                       {/* Thumbnail view */}
-                      <div className="w-full aspect-[1/1.25] rounded bg-[#E7E9E7] flex items-center justify-center overflow-hidden border border-[#DFE2DF] mb-1.5 relative">
+                      <div className="w-full aspect-[1/1.25] rounded bg-[#dde1f0] flex items-center justify-center overflow-hidden border border-[#dde1f0] mb-1.5 relative">
                         {thumb?.dataUrl ? (
                           <img
                             src={thumb.dataUrl}
@@ -558,10 +549,10 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                           />
                         ) : thumb?.loading ? (
                           <div className="w-full h-full animate-shimmer flex items-center justify-center">
-                            <span className="text-[10px] font-mono text-[#69677D]">p.{pageNum}</span>
+                            <span className="text-[10px] font-mono text-[#56608a]">p.{pageNum}</span>
                           </div>
                         ) : (
-                          <Layers className="w-4 h-4 text-[#98A2B3]" />
+                          <Layers className="w-4 h-4 text-[#56608a]" />
                         )}
                       </div>
 
@@ -569,8 +560,8 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                       <span
                         className={`w-full text-center text-[10px] font-medium py-0.5 rounded ${
                           isSelected
-                            ? 'bg-[#EDF3FF] text-[#3867C8]'
-                            : 'text-[#98A2B3]'
+                            ? 'bg-[#f6f7fb] text-[#2f4bff]'
+                            : 'text-[#56608a]'
                         }`}
                       >
                         {isSelected ? 'Extract' : 'Skip'}
@@ -582,11 +573,11 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
             </div>
 
             {/* Extracted summary banner */}
-            <div className="p-3 bg-[#F0F1ED] rounded-lg border border-[#DFE2DF] flex items-center justify-between text-xs text-[#667085]">
+            <div className="p-3 bg-[#f6f7fb] rounded-lg border border-[#dde1f0] flex items-center justify-between text-xs text-[#56608a]">
               <span>
-                Ready to extract: <strong className="text-[#202938] font-semibold">{selectedPages.length} {selectedPages.length === 1 ? 'page' : 'pages'}</strong>
+                Ready to extract: <strong className="text-[#101936] font-semibold">{selectedPages.length} {selectedPages.length === 1 ? 'page' : 'pages'}</strong>
               </span>
-              <span className="font-mono text-[#3867C8] font-medium">
+              <span className="font-mono text-[#2f4bff] font-medium">
                 {selectedPages.length > 0 ? selectedPages.join(', ') : 'None selected'}
               </span>
             </div>
@@ -597,7 +588,7 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
             <button
               onClick={handleSplit}
               disabled={isProcessing || selectedPages.length === 0}
-              className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-40 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
+              className="w-full sm:w-auto h-10 px-6 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-40 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
             >
               {isProcessing ? (
                 <>

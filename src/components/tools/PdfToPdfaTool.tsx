@@ -94,16 +94,16 @@ export function PdfToPdfaTool() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 shadow-2xs space-y-6 font-sans">
+    <div className="max-w-2xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-6 sm:p-8 shadow-2xs space-y-6 font-sans">
       <div className="flex items-center gap-4">
         <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#16845B] border border-emerald-200 flex items-center justify-center shrink-0">
           <Archive className="w-6 h-6" />
         </div>
         <div className="min-w-0">
-          <h3 className="text-base font-semibold text-[#202938] truncate">
+          <h3 className="text-base font-semibold text-[#101936] truncate">
             {file.name}
           </h3>
-          <p className="text-xs text-[#667085]">Choose an ISO 19005 archival profile</p>
+          <p className="text-xs text-[#56608a]">Choose an ISO 19005 archival profile</p>
         </div>
       </div>
 
@@ -113,15 +113,15 @@ export function PdfToPdfaTool() {
           onClick={() => setProfile('1b')}
           className={`p-4 rounded-xl border transition-all cursor-pointer ${
             profile === '1b'
-              ? 'border-[#3867C8] bg-[#EDF3FF] ring-1 ring-[#3867C8]'
-              : 'border-[#DFE2DF] bg-white hover:bg-[#E8EDF5]'
+              ? 'border-[#2f4bff] bg-[#f6f7fb] ring-1 ring-[#2f4bff]'
+              : 'border-[#dde1f0] bg-white hover:bg-[#f6f7fb]'
           }`}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="font-semibold text-sm text-[#202938]">PDF/A-1b</span>
-            {profile === '1b' && <Check className="w-4 h-4 text-[#3867C8]" />}
+            <span className="font-semibold text-sm text-[#101936]">PDF/A-1b</span>
+            {profile === '1b' && <Check className="w-4 h-4 text-[#2f4bff]" />}
           </div>
-          <p className="text-xs text-[#667085]">
+          <p className="text-xs text-[#56608a]">
             ISO 19005-1 Basic Conformance. Standard for government, legal, and public records.
           </p>
         </div>
@@ -130,22 +130,22 @@ export function PdfToPdfaTool() {
           onClick={() => setProfile('2b')}
           className={`p-4 rounded-xl border transition-all cursor-pointer ${
             profile === '2b'
-              ? 'border-[#3867C8] bg-[#EDF3FF] ring-1 ring-[#3867C8]'
-              : 'border-[#DFE2DF] bg-white hover:bg-[#E8EDF5]'
+              ? 'border-[#2f4bff] bg-[#f6f7fb] ring-1 ring-[#2f4bff]'
+              : 'border-[#dde1f0] bg-white hover:bg-[#f6f7fb]'
           }`}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="font-semibold text-sm text-[#202938]">PDF/A-2b</span>
-            {profile === '2b' && <Check className="w-4 h-4 text-[#3867C8]" />}
+            <span className="font-semibold text-sm text-[#101936]">PDF/A-2b</span>
+            {profile === '2b' && <Check className="w-4 h-4 text-[#2f4bff]" />}
           </div>
-          <p className="text-xs text-[#667085]">
+          <p className="text-xs text-[#56608a]">
             ISO 19005-2 Conformance. Supports JPEG2000 images, transparency, and attachments.
           </p>
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-[#F0F1ED] border border-[#DFE2DF] space-y-2 text-xs text-[#667085]">
-        <div className="flex items-center gap-2 font-semibold text-[#202938]">
+      <div className="p-4 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] space-y-2 text-xs text-[#56608a]">
+        <div className="flex items-center gap-2 font-semibold text-[#101936]">
           <ShieldCheck className="w-4 h-4 text-[#16845B]" />
           <span>Compliance Operations</span>
         </div>
@@ -163,14 +163,14 @@ export function PdfToPdfaTool() {
       <div className="flex gap-3">
         <button
           onClick={handleConvert}
-          className="flex-1 h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+          className="flex-1 h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
         >
           <Archive className="w-4 h-4" />
           <span>Convert to PDF/A-{profile.toUpperCase()}</span>
         </button>
         <button
           onClick={handleReset}
-          className="px-4 h-11 border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] hover:bg-[#E8EDF5] cursor-pointer transition-colors"
+          className="px-4 h-11 border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] hover:bg-[#f6f7fb] cursor-pointer transition-colors"
         >
           Cancel
         </button>

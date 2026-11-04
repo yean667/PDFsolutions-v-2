@@ -41,13 +41,13 @@ export function LoadingSpinner({
       className={`inline-flex flex-col items-center justify-center gap-2 ${className}`}
     >
       <div
-        className={`${sizeDims} rounded-full border-[#6756D9]/25 border-t-[#6756D9] animate-spin`}
+        className={`${sizeDims} rounded-full border-[#dde1f0] border-t-[#2f4bff] animate-spin`}
       />
       {label && (
-        <span className="text-xs sm:text-sm font-medium text-[#242239]">{label}</span>
+        <span className="text-xs sm:text-sm font-bold text-[#101936]">{label}</span>
       )}
       {sublabel && (
-        <span className="text-[11px] text-[#69677D]">{sublabel}</span>
+        <span className="text-[11px] text-[#56608a]">{sublabel}</span>
       )}
     </div>
   );
@@ -81,18 +81,18 @@ export function FileUploadProgress({
     <div
       role="status"
       aria-live="polite"
-      className="w-full max-w-lg mx-auto bg-white border border-[#E5E1F0] rounded-2xl p-5 sm:p-6 shadow-xs animate-scale-in"
+      className="w-full max-w-lg mx-auto bg-white border border-[#dde1f0] rounded-[20px] p-5 sm:p-6 shadow-xs animate-scale-in"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-center text-[#101936] shrink-0">
             <FileText className="w-5 h-5" strokeWidth={1.9} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#242239] truncate">
+            <p className="text-sm font-bold text-[#101936] truncate">
               {fileName}
             </p>
-            <div className="flex items-center gap-2 text-xs text-[#69677D] mt-0.5">
+            <div className="flex items-center gap-2 text-xs text-[#56608a] mt-0.5">
               {fileSize !== undefined && fileSize > 0 && (
                 <>
                   <span className="font-mono tabular-nums">
@@ -101,7 +101,7 @@ export function FileUploadProgress({
                   <span aria-hidden="true">·</span>
                 </>
               )}
-              <span className="text-[#6756D9] font-medium truncate">
+              <span className="text-[#2f4bff] font-semibold truncate">
                 {statusLabel}
               </span>
             </div>
@@ -112,7 +112,7 @@ export function FileUploadProgress({
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 rounded-lg text-[#89869C] hover:text-[#D64545] hover:bg-[#F5F3FF] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#56608a] hover:text-[#d6336c] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
             title="Cancel upload"
           >
             <X className="w-4 h-4" />
@@ -120,26 +120,26 @@ export function FileUploadProgress({
         )}
       </div>
 
-      {/* Progress Track */}
+      {/* Reference .bar Progress Track */}
       <div className="mt-4">
-        <div className="flex items-center justify-between text-[11px] text-[#69677D] mb-1.5">
+        <div className="flex items-center justify-between text-[11px] text-[#56608a] mb-1.5">
           <span>Preparing local document buffer</span>
           {isDeterminate && (
-            <span className="font-mono font-semibold text-[#6756D9] tabular-nums">
+            <span className="font-mono font-bold text-[#101936] tabular-nums">
               {clampedPercent}%
             </span>
           )}
         </div>
-        <div className="w-full h-2 bg-[#EFEDFA] rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-[#dde1f0] rounded-full overflow-hidden">
           {isDeterminate ? (
             <div
-              className="relative h-full bg-[#6756D9] rounded-full transition-all duration-200 ease-out overflow-hidden"
+              className="relative h-full bg-[#ffd84d] rounded-full transition-all duration-300 ease-out overflow-hidden"
               style={{ width: `${clampedPercent}%` }}
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-progress-shine" />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-progress-shine" />
             </div>
           ) : (
-            <div className="h-full w-full bg-[#6756D9] rounded-full animate-progress-indeterminate" />
+            <div className="h-full w-full bg-[#ffd84d] rounded-full animate-progress-indeterminate" />
           )}
         </div>
       </div>
@@ -149,8 +149,6 @@ export function FileUploadProgress({
 
 /**
  * 3. Reusable PDF Processing Animation Component
- * Displays an animated PDF document illustration with a subtle scanning line & moving document lines,
- * current operation title, sub-message, and real measurable progress (or honest indeterminate bar).
  */
 export interface PdfProcessingAnimationProps {
   statusMessage?: string;
@@ -179,74 +177,70 @@ export function PdfProcessingAnimation({
     <div
       role="status"
       aria-live="polite"
-      className={`bg-white border border-[#E5E1F0] rounded-2xl ${
+      className={`bg-white border border-[#dde1f0] rounded-[20px] ${
         compact ? 'p-5 sm:p-6' : 'p-6 sm:p-8'
       } text-center max-w-md mx-auto shadow-xs animate-scale-in`}
     >
       {/* Animated PDF Document Illustration */}
       <div className="relative w-16 h-20 mx-auto mb-5 flex items-center justify-center select-none">
-        {/* Soft ambient card shadow */}
-        <div className="absolute inset-0 rounded-2xl bg-[#EAE5FF]/70 rotate-3 scale-95 transition-transform" />
+        <div className="absolute inset-0 rounded-2xl bg-[#ffd84d]/40 rotate-3 scale-95 transition-transform" />
 
         {/* Main Document Sheet */}
-        <div className="relative w-14 h-18 rounded-xl bg-white border-2 border-[#6756D9]/35 shadow-xs overflow-hidden flex flex-col justify-between p-2.5">
-          {/* Top PDF Header Pill */}
+        <div className="relative w-14 h-18 rounded-xl bg-white border-2 border-[#101936] shadow-xs overflow-hidden flex flex-col justify-between p-2.5">
           <div className="flex items-center justify-between">
-            <span className="px-1.5 py-0.2 rounded bg-[#EAE5FF] text-[#6756D9] font-mono font-bold text-[8px] tracking-wider uppercase">
+            <span className="px-1.5 py-0.2 rounded bg-[#ffd84d] text-[#101936] font-mono font-bold text-[8px] tracking-wider uppercase">
               PDF
             </span>
-            <Sparkles className="w-2.5 h-2.5 text-[#6756D9]" />
+            <Sparkles className="w-2.5 h-2.5 text-[#2f4bff]" />
           </div>
 
-          {/* Animated Document Content Lines */}
           <div className="space-y-1.5 my-auto">
-            <div className="h-1.5 w-full rounded-full bg-[#6756D9]/30 animate-pdf-line-1" />
-            <div className="h-1.5 w-4/5 rounded-full bg-[#6756D9]/25 animate-pdf-line-2" />
-            <div className="h-1.5 w-11/12 rounded-full bg-[#6756D9]/20 animate-pdf-line-3" />
-            <div className="h-1.5 w-3/5 rounded-full bg-[#6756D9]/25 animate-pdf-line-1" />
+            <div className="h-1.5 w-full rounded-full bg-[#101936]/80 animate-pdf-line-1" />
+            <div className="h-1.5 w-4/5 rounded-full bg-[#dde1f0] animate-pdf-line-2" />
+            <div className="h-1.5 w-11/12 rounded-full bg-[#ffd84d] animate-pdf-line-3" />
+            <div className="h-1.5 w-3/5 rounded-full bg-[#dde1f0] animate-pdf-line-1" />
           </div>
 
-          {/* Subtle Vertical Scanning Beam */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#6756D9]/0 via-[#6756D9]/20 to-[#6756D9]/0 border-b border-[#6756D9]/45 animate-pdf-scan"
+            className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#2f4bff]/0 via-[#2f4bff]/20 to-[#2f4bff]/0 border-b border-[#2f4bff] animate-pdf-scan"
           />
         </div>
       </div>
 
       {/* Operation Title */}
-      <h3 className="text-base sm:text-lg font-semibold text-[#242239] tracking-tight">
+      <h3 className="font-display text-lg sm:text-xl font-bold text-[#101936] tracking-[-0.02em]">
         {statusMessage}
       </h3>
 
       {currentStep && (
-        <p className="text-xs font-medium text-[#6756D9] mt-1 animate-fade-in">{currentStep}</p>
+        <p className="text-xs font-semibold text-[#2f4bff] mt-1 animate-fade-in">{currentStep}</p>
       )}
 
-      <p className="text-xs text-[#69677D] mt-1.5 max-w-xs mx-auto leading-relaxed">
+      <p className="text-xs sm:text-sm text-[#56608a] mt-1.5 max-w-xs mx-auto leading-relaxed">
         {subMessage}
       </p>
 
-      {/* Progress Bar (Determinate when measurable, Honest Indeterminate otherwise) */}
+      {/* Reference .bar Progress Bar (uses --hi #ffd84d on --line #dde1f0) */}
       <div className="mt-5 max-w-xs mx-auto">
-        <div className="flex items-center justify-between text-xs text-[#69677D] mb-1.5 font-medium">
+        <div className="flex items-center justify-between text-xs text-[#56608a] mb-1.5 font-medium">
           <span>{isDeterminate ? 'Progress' : 'Processing in browser'}</span>
           {isDeterminate && (
-            <span className="font-mono tabular-nums text-[#6756D9] font-semibold">
+            <span className="font-mono tabular-nums text-[#101936] font-bold">
               {clampedPercent}%
             </span>
           )}
         </div>
-        <div className="w-full bg-[#EFEDFA] h-2 rounded-full overflow-hidden">
+        <div className="w-full bg-[#dde1f0] h-2 rounded-full overflow-hidden">
           {isDeterminate ? (
             <div
-              className="relative bg-[#6756D9] h-full rounded-full transition-all duration-200 ease-out overflow-hidden"
+              className="relative bg-[#ffd84d] h-full rounded-full transition-all duration-300 ease-out overflow-hidden"
               style={{ width: `${clampedPercent}%` }}
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-progress-shine" />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-progress-shine" />
             </div>
           ) : (
-            <div className="bg-[#6756D9] h-full w-full rounded-full animate-progress-indeterminate" />
+            <div className="bg-[#ffd84d] h-full w-full rounded-full animate-progress-indeterminate" />
           )}
         </div>
       </div>
@@ -255,7 +249,7 @@ export function PdfProcessingAnimation({
         <button
           type="button"
           onClick={onCancel}
-          className="mt-5 inline-flex items-center gap-1.5 text-xs text-[#69677D] hover:text-[#D64545] transition-colors cursor-pointer"
+          className="mt-5 inline-flex items-center gap-1.5 text-xs text-[#56608a] hover:text-[#d6336c] transition-colors cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
           <span>Cancel operation</span>
@@ -310,18 +304,18 @@ export function PdfPageSkeleton({
 
   return (
     <div
-      className={`flex flex-col items-center p-2 rounded-xl border border-[#E5E1F0] bg-white select-none ${sizeClasses} ${className}`}
+      className={`flex flex-col items-center p-2 rounded-xl border border-[#dde1f0] bg-white select-none ${sizeClasses} ${className}`}
       aria-hidden="true"
     >
-      <div className="relative w-full aspect-[1/1.33] rounded-lg border border-[#E5E1F0] overflow-hidden animate-shimmer flex flex-col justify-between p-3">
-        <div className="h-2 w-1/3 rounded bg-[#6756D9]/10" />
+      <div className="relative w-full aspect-[1/1.33] rounded-lg border border-[#dde1f0] overflow-hidden animate-shimmer flex flex-col justify-between p-3">
+        <div className="h-2 w-1/3 rounded bg-[#101936]/10" />
         <div className="space-y-1.5 my-auto">
-          <div className="h-1.5 w-full rounded bg-[#6756D9]/10" />
-          <div className="h-1.5 w-5/6 rounded bg-[#6756D9]/10" />
-          <div className="h-1.5 w-4/6 rounded bg-[#6756D9]/10" />
+          <div className="h-1.5 w-full rounded bg-[#101936]/10" />
+          <div className="h-1.5 w-5/6 rounded bg-[#101936]/10" />
+          <div className="h-1.5 w-4/6 rounded bg-[#101936]/10" />
         </div>
         {pageNumber !== undefined && (
-          <span className="text-[10px] font-mono text-[#89869C] self-center">
+          <span className="text-[10px] font-mono text-[#56608a] self-center">
             p. {pageNumber}
           </span>
         )}
@@ -357,19 +351,19 @@ export function SuccessAnimation({ size = 'md', className = '' }: SuccessAnimati
 
   return (
     <div
-      className={`relative ${boxDims} bg-emerald-50 border border-emerald-200/90 text-[#16845B] flex items-center justify-center shadow-2xs animate-check-pop ${className}`}
+      className={`relative ${boxDims} bg-[#ffd84d] border border-[#101936]/15 text-[#101936] flex items-center justify-center shadow-2xs animate-check-pop ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${boxDims} border-2 border-emerald-400/50 animate-success-ring`}
+        className={`pointer-events-none absolute inset-0 ${boxDims} border-2 border-[#ffd84d] animate-success-ring`}
       />
-      <CheckCircle2 className={iconDims} strokeWidth={2.1} />
+      <CheckCircle2 className={iconDims} strokeWidth={2.2} />
     </div>
   );
 }
 
 /**
- * 6. Reusable Error State Component
+ * 6. Reusable Error State Component (matches .err #d6336c from Reference)
  */
 export interface ErrorStateAnimationProps {
   title?: string;
@@ -391,17 +385,17 @@ export function ErrorStateAnimation({
   return (
     <div
       role="alert"
-      className={`p-4 sm:p-5 rounded-2xl bg-red-50/90 border border-red-200/90 text-[#242239] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 animate-scale-in ${className}`}
+      className={`p-4 sm:p-5 rounded-[18px] bg-[#fff0f5] border border-[#d6336c]/30 text-[#101936] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 animate-scale-in ${className}`}
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-red-100 border border-red-200 text-[#D64545] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+        <div className="w-9 h-9 rounded-xl bg-[#d6336c]/15 text-[#d6336c] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
           <AlertCircle className="w-5 h-5" strokeWidth={2} />
         </div>
         <div>
-          <h4 className="text-xs sm:text-sm font-semibold text-[#991B1B]">
+          <h4 className="text-xs sm:text-sm font-bold text-[#d6336c]">
             {title}
           </h4>
-          <p className="text-xs text-[#B91C1C] mt-0.5 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#101936] font-medium mt-0.5 leading-relaxed">
             {message}
           </p>
         </div>
@@ -413,7 +407,7 @@ export function ErrorStateAnimation({
             <button
               type="button"
               onClick={onRetry}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 text-[#991B1B] border border-red-200 text-xs font-medium transition-colors cursor-pointer shadow-2xs"
+              className="px-3.5 py-1.5 rounded-full bg-[#101936] hover:bg-[#2f4bff] text-white text-xs font-bold transition-colors cursor-pointer"
             >
               {retryLabel}
             </button>
@@ -422,7 +416,7 @@ export function ErrorStateAnimation({
             <button
               type="button"
               onClick={onDismiss}
-              className="p-1.5 rounded-lg text-[#991B1B]/70 hover:text-[#991B1B] hover:bg-red-100/60 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#d6336c] hover:bg-[#d6336c]/10 transition-colors cursor-pointer"
               aria-label="Dismiss error"
             >
               <X className="w-4 h-4" />
@@ -436,7 +430,7 @@ export function ErrorStateAnimation({
 
 /**
  * 7. Reusable Download-Ready State Component
- * Shown strictly after the output file is generated and verified.
+ * Incorporates the signature .res yellow highlight banner and .btn-pill from PDFSolutions – Redesign.html
  */
 export interface DownloadReadyStateProps {
   fileName: string;
@@ -475,40 +469,39 @@ export function DownloadReadyState({
       : 0;
 
   return (
-    <div className="bg-white border border-[#E5E1F0] rounded-2xl p-6 sm:p-8 text-center max-w-lg mx-auto shadow-xs animate-scale-in">
-      {/* Animated Checkmark Badge */}
+    <div className="bg-white border border-[#dde1f0] rounded-[20px] p-6 sm:p-8 text-center max-w-xl mx-auto shadow-xs animate-scale-in">
       <SuccessAnimation size="md" className="mx-auto mb-3.5" />
 
-      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[#16845B] text-[11px] font-semibold mb-2">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eef1ff] border border-[#2f4bff]/20 text-[#2f4bff] text-[11px] font-bold mb-2">
         <ShieldCheck className="w-3.5 h-3.5" />
-        <span>Ready to Download</span>
+        <span>Ready in Browser</span>
       </div>
 
-      <h3 className="text-[20px] font-semibold text-[#242239] tracking-tight">
+      <h3 className="font-display text-[22px] sm:text-[26px] font-bold text-[#101936] tracking-[-0.02em]">
         {title}
       </h3>
-      <p className="text-xs sm:text-sm text-[#69677D] mt-1 max-w-sm mx-auto leading-relaxed">
+      <p className="text-sm text-[#56608a] mt-1.5 max-w-md mx-auto leading-relaxed">
         {successMessage}
       </p>
 
-      {/* Output Document Metadata Card */}
-      <div className="my-5 p-4 rounded-xl bg-[#F5F3FF] border border-[#E5E1F0] text-left">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white border border-[#E5E1F0] flex items-center justify-center text-[#6756D9] shrink-0 font-mono font-bold text-xs uppercase shadow-2xs">
+      {/* Reference .res Yellow Result Banner */}
+      <div className="my-5 rounded-[14px] bg-[#ffd84d] text-[#101936] px-4.5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-left font-bold">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[#101936] text-[#ffd84d] flex items-center justify-center shrink-0 font-mono font-bold text-xs uppercase">
             {fileExtension}
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-[#242239] truncate">
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-[#101936] truncate">
               {fileName}
             </p>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#69677D] mt-0.5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#101936]/80">
               {fileSize !== undefined && (
-                <span className="font-mono tabular-nums font-medium text-[#242239]">
-                  {formatBytes(fileSize)}
+                <span className="font-mono tabular-nums font-bold text-[#101936]">
+                  Done: {originalSize && originalSize > fileSize ? `${formatBytes(originalSize)} → ${formatBytes(fileSize)}` : formatBytes(fileSize)}
                 </span>
               )}
               {percentageReduced > 0 && (
-                <span className="font-mono text-[#16845B] font-semibold bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded animate-check-pop">
+                <span className="font-mono text-[11px] font-bold bg-[#101936] text-[#ffd84d] px-2 py-0.5 rounded-full">
                   -{percentageReduced}% smaller
                 </span>
               )}
@@ -516,38 +509,47 @@ export function DownloadReadyState({
           </div>
         </div>
 
-        {/* Custom Details Grid */}
-        {customDetails.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-[#E5E1F0] grid grid-cols-2 gap-2 text-xs">
-            {customDetails.map((detail, idx) => (
-              <div key={idx} className="flex flex-col">
-                <span className="text-[#89869C] text-[11px]">{detail.label}</span>
-                <span className="font-medium text-[#242239] font-mono tabular-nums truncate">
-                  {detail.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={onDownload}
+          className="px-4 py-2 rounded-full bg-[#101936] hover:bg-[#2f4bff] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all duration-200 cursor-pointer shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" strokeWidth={2.2} />
+          <span>Download</span>
+        </button>
       </div>
+
+      {/* Custom Details Grid */}
+      {customDetails.length > 0 && (
+        <div className="mb-5 p-3.5 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] grid grid-cols-2 gap-2 text-xs text-left">
+          {customDetails.map((detail, idx) => (
+            <div key={idx} className="flex flex-col">
+              <span className="text-[#56608a] text-[11px]">{detail.label}</span>
+              <span className="font-bold text-[#101936] font-mono tabular-nums truncate">
+                {detail.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Primary & Secondary Action Buttons */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
         <button
           type="button"
           onClick={onDownload}
-          className="w-full sm:w-auto h-10 px-5 bg-[#6756D9] hover:bg-[#5544C5] text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 btn-primary-lift shadow-xs cursor-pointer"
+          className="w-full sm:w-auto btn-pill"
         >
-          <Download className="w-4 h-4" strokeWidth={1.9} />
+          <Download className="w-4 h-4" strokeWidth={2} />
           <span>{downloadLabel}</span>
         </button>
 
         <button
           type="button"
           onClick={onReset}
-          className="w-full sm:w-auto h-10 px-4 bg-white hover:bg-[#EFEDFA] border border-[#E5E1F0] text-[#242239] font-medium text-sm rounded-xl flex items-center justify-center gap-1.5 transition-all duration-150 shadow-2xs cursor-pointer"
+          className="w-full sm:w-auto h-11 px-5 bg-white hover:bg-[#f6f7fb] border border-[#dde1f0] hover:border-[#2f4bff] text-[#101936] font-bold text-sm rounded-full flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#69677D]" strokeWidth={1.9} />
+          <RotateCcw className="w-3.5 h-3.5 text-[#56608a]" strokeWidth={2} />
           <span>{resetLabel}</span>
         </button>
       </div>

@@ -26,7 +26,6 @@ interface PdfViewerProps {
   initialPage?: number;
 }
 
-// Subcomponent to render real page thumbnails progressively with IntersectionObserver
 const PdfThumbnailItem = React.memo(function PdfThumbnailItem({
   pdfDoc,
   pageNum,
@@ -120,13 +119,13 @@ const PdfThumbnailItem = React.memo(function PdfThumbnailItem({
     <button
       ref={btnRef}
       onClick={onClick}
-      className={`w-full p-1.5 rounded-lg text-left border transition-all duration-150 cursor-pointer ${
+      className={`w-full p-1.5 rounded-[10px] text-left border transition-all duration-150 cursor-pointer ${
         isSelected
-          ? 'border-[#6756D9] bg-[#EAE5FF] text-[#6756D9] shadow-2xs ring-1 ring-[#6756D9]/30'
-          : 'border-[#E5E1F0] bg-white text-[#69677D] hover:border-[#6756D9]/40 hover:bg-[#F5F3FF]'
+          ? 'border-[#2f4bff] bg-[#ffd84d] text-[#101936] font-bold'
+          : 'border-[#dde1f0] bg-white text-[#56608a] hover:border-[#2f4bff] hover:bg-[#f6f7fb]'
       }`}
     >
-      <div className="relative aspect-[1/1.3] rounded bg-white border border-[#E5E1F0] flex items-center justify-center mb-1 overflow-hidden shadow-2xs">
+      <div className="relative aspect-[1/1.3] rounded bg-white border border-[#dde1f0] flex items-center justify-center mb-1 overflow-hidden">
         <canvas
           ref={canvasRef}
           className={`max-w-full max-h-full object-contain transition-opacity duration-200 ${
@@ -135,13 +134,13 @@ const PdfThumbnailItem = React.memo(function PdfThumbnailItem({
         />
         {!rendered && (
           <div className="absolute inset-0 animate-shimmer flex items-center justify-center">
-            <span className="text-[10px] font-mono text-[#69677D]">
+            <span className="text-[10px] font-mono text-[#56608a]">
               p. {pageNum}
             </span>
           </div>
         )}
       </div>
-      <span className="text-[11px] font-medium block text-center font-mono">
+      <span className="text-[11px] font-semibold block text-center font-mono">
         p. {pageNum}
       </span>
     </button>
@@ -170,7 +169,6 @@ export function PdfViewer({
   const renderSeqRef = useRef<number>(0);
   const isMountedRef = useRef<boolean>(true);
 
-  // Component unmount teardown
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
@@ -187,7 +185,6 @@ export function PdfViewer({
     };
   }, []);
 
-  // Safe document loading pipeline
   useEffect(() => {
     let active = true;
 
@@ -243,7 +240,6 @@ export function PdfViewer({
     };
   }, [data]);
 
-  // Synchronized canvas page renderer
   const renderCurrentPage = useCallback(async () => {
     if (!pdfDocRef.current || !canvasRef.current || !isMountedRef.current)
       return;
@@ -358,20 +354,20 @@ export function PdfViewer({
 
   return (
     <div
-      className={`flex flex-col bg-white border border-[#E5E1F0] rounded-xl overflow-hidden shadow-xs ${className}`}
+      className={`flex flex-col bg-white border border-[#dde1f0] rounded-[18px] overflow-hidden ${className}`}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#F5F3FF] border-b border-[#E5E1F0] text-xs select-none">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#f6f7fb] border-b border-[#dde1f0] text-xs select-none">
         {/* Left: Document Title & Page Count */}
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-6 h-6 rounded-md bg-[#EAE5FF] flex items-center justify-center shrink-0">
-            <FileText className="w-3.5 h-3.5 text-[#6756D9]" strokeWidth={2} />
+          <div className="w-6 h-6 rounded-[6px] bg-[#ffd84d] flex items-center justify-center shrink-0">
+            <FileText className="w-3.5 h-3.5 text-[#101936]" strokeWidth={2} />
           </div>
-          <span className="font-semibold text-[#242239] truncate max-w-[160px] sm:max-w-[240px]">
+          <span className="font-['Bricolage_Grotesque'] font-bold text-[#101936] truncate max-w-[160px] sm:max-w-[240px]">
             {title}
           </span>
-          <span className="text-[#89869C] hidden sm:inline">·</span>
-          <span className="text-[#69677D] font-mono tabular-nums whitespace-nowrap text-[11px]">
+          <span className="text-[#56608a] hidden sm:inline">·</span>
+          <span className="text-[#56608a] font-mono tabular-nums whitespace-nowrap text-[11px]">
             {numPages > 0
               ? `${numPages} ${numPages === 1 ? 'page' : 'pages'}`
               : 'Preparing...'}
@@ -379,24 +375,24 @@ export function PdfViewer({
         </div>
 
         {/* Center: Page Controls */}
-        <div className="flex items-center gap-1 bg-white px-1.5 py-0.5 rounded-lg border border-[#E5E1F0]">
+        <div className="flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-[#dde1f0]">
           <button
             onClick={goToPrevPage}
             disabled={currentPage <= 1 || isLoading}
-            className="p-1 rounded text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 transition-colors cursor-pointer"
+            className="p-1 rounded-full text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] disabled:opacity-30 transition-colors cursor-pointer"
             title="Previous Page (Left Arrow)"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
 
-          <span className="text-xs font-mono font-medium text-[#242239] px-1.5 tabular-nums">
+          <span className="text-xs font-mono font-semibold text-[#101936] px-1.5 tabular-nums">
             {currentPage} / {numPages || 1}
           </span>
 
           <button
             onClick={goToNextPage}
             disabled={currentPage >= numPages || isLoading}
-            className="p-1 rounded text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 transition-colors cursor-pointer"
+            className="p-1 rounded-full text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] disabled:opacity-30 transition-colors cursor-pointer"
             title="Next Page (Right Arrow)"
           >
             <ChevronRight className="w-3.5 h-3.5" />
@@ -407,10 +403,10 @@ export function PdfViewer({
         <div className="flex items-center gap-1">
           <button
             onClick={() => setShowThumbnails((prev) => !prev)}
-            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+            className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
               showThumbnails
-                ? 'bg-[#EAE5FF] border-[#6756D9]/40 text-[#6756D9]'
-                : 'bg-white border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA]'
+                ? 'bg-[#101936] border-[#101936] text-[#f6f7fb]'
+                : 'bg-white border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d]'
             }`}
             title="Toggle Thumbnails"
           >
@@ -420,7 +416,7 @@ export function PdfViewer({
           <button
             onClick={handleZoomOut}
             disabled={scale <= 0.4}
-            className="p-1.5 rounded-lg bg-white border border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-full bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] disabled:opacity-30 cursor-pointer"
             title="Zoom Out"
           >
             <ZoomOut className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -428,7 +424,7 @@ export function PdfViewer({
 
           <button
             onClick={handleResetZoom}
-            className="px-2 py-1 rounded-lg bg-white border border-[#E5E1F0] text-[11px] font-mono text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] cursor-pointer"
+            className="px-2.5 py-1 rounded-full bg-white border border-[#dde1f0] text-[11px] font-mono text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] cursor-pointer"
             title="Reset Zoom (100%)"
           >
             {Math.round(scale * 100)}%
@@ -437,7 +433,7 @@ export function PdfViewer({
           <button
             onClick={handleZoomIn}
             disabled={scale >= 3.0}
-            className="p-1.5 rounded-lg bg-white border border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-full bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] disabled:opacity-30 cursor-pointer"
             title="Zoom In"
           >
             <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -445,7 +441,7 @@ export function PdfViewer({
 
           <button
             onClick={handleFitWidth}
-            className="hidden sm:inline-flex p-1.5 rounded-lg bg-white border border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] cursor-pointer"
+            className="hidden sm:inline-flex p-1.5 rounded-full bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] cursor-pointer"
             title="Fit to Width"
           >
             <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -453,7 +449,7 @@ export function PdfViewer({
 
           <button
             onClick={handleRotate}
-            className="p-1.5 rounded-lg bg-white border border-[#E5E1F0] text-[#69677D] hover:text-[#242239] hover:bg-[#EFEDFA] cursor-pointer"
+            className="p-1.5 rounded-full bg-white border border-[#dde1f0] text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] cursor-pointer"
             title="Rotate Page"
           >
             <RotateCw className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -463,13 +459,13 @@ export function PdfViewer({
 
       {/* Main Viewport + Thumbnails Drawer */}
       <div
-        className="flex relative h-[480px] sm:h-[560px] overflow-hidden bg-[#EFEDFA]"
+        className="flex relative h-[480px] sm:h-[560px] overflow-hidden bg-[#f6f7fb]"
         ref={containerRef}
       >
         {/* Thumbnails Sidebar */}
         {showThumbnails && numPages > 0 && pdfDocRef.current && (
-          <div className="w-32 sm:w-36 bg-white border-r border-[#E5E1F0] p-2.5 overflow-y-auto space-y-2 shrink-0 z-10 shadow-xs animate-fade-in">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#89869C] mb-1.5 px-1">
+          <div className="w-32 sm:w-36 bg-white border-r border-[#dde1f0] p-2.5 overflow-y-auto space-y-2 shrink-0 z-10 animate-fade-in">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#56608a] mb-1.5 px-1">
               Pages ({numPages})
             </p>
             {Array.from({ length: numPages }, (_, i) => i + 1).map((pNum) => (
@@ -493,13 +489,13 @@ export function PdfViewer({
               sublabel="Rendering page in browser sandbox"
             />
           ) : loadError ? (
-            <div className="text-center p-5 max-w-sm text-xs text-red-600 bg-white border border-red-200 rounded-xl shadow-xs">
-              <AlertTriangle className="w-5 h-5 mx-auto mb-1.5 text-red-500" />
-              <p className="font-semibold mb-1">Preview Unavailable</p>
-              <p className="text-[#69677D]">{loadError}</p>
+            <div className="text-center p-5 max-w-sm text-xs text-[#d6336c] bg-white border border-[#d6336c]/30 rounded-[16px]">
+              <AlertTriangle className="w-5 h-5 mx-auto mb-1.5 text-[#d6336c]" />
+              <p className="font-bold mb-1">Preview Unavailable</p>
+              <p className="text-[#56608a]">{loadError}</p>
             </div>
           ) : (
-            <div className="relative inline-block rounded-xs overflow-hidden border border-[#E5E1F0] bg-white shadow-[0_6px_25px_rgba(36,34,57,0.12),0_1px_4px_rgba(36,34,57,0.06)] transition-all duration-200">
+            <div className="relative inline-block rounded-[6px] overflow-hidden border border-[#dde1f0] bg-white shadow-[0_14px_30px_-12px_rgba(16,25,54,0.18)] transition-all duration-200">
               <canvas
                 ref={canvasRef}
                 className={`block max-w-none transition-opacity duration-150 ${

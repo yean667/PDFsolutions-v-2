@@ -1,11 +1,10 @@
 import React, { createContext, useContext, useState, useRef, useEffect, lazy, Suspense } from 'react';
 import {
-  ChevronRight,
   ShieldCheck,
-  FileText,
   Eye,
 } from 'lucide-react';
 import { PDFTool } from '../../types';
+import { TOOLS } from '../../data/toolsData';
 import { ToolSeoContent } from '../ToolSeoContent';
 import { LoadingSpinner } from '../ui/LoadingAnimations';
 
@@ -40,7 +39,7 @@ interface UniversalToolWorkspaceProps {
 
 export function UniversalToolWorkspace({
   tool,
-  onNavigateHome,
+  onNavigateHome: _onNavigateHome,
   onNavigateTools,
   onSelectTool,
   children,
@@ -91,65 +90,25 @@ export function UniversalToolWorkspace({
 
   return (
     <UniversalWorkspaceContext.Provider value={contextValue}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in">
-        {/* 1. Breadcrumb navigation with crawler-crawlable links */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#69677D] mb-5">
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigateHome();
-            }}
-            className="hover:text-[#242239] transition-colors"
-          >
-            Home
-          </a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#89869C]" />
+      <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in">
+        {/* 1. Reference .back link */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <a
             href="/tools"
             onClick={(e) => {
               e.preventDefault();
               onNavigateTools();
             }}
-            className="hover:text-[#242239] transition-colors"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
           >
-            All Tools
+            <span>← Back to all tools</span>
           </a>
-          <ChevronRight className="w-3.5 h-3.5 text-[#89869C]" />
-          <span className="text-[#242239] font-medium truncate" aria-current="page">
-            {tool.name}
-          </span>
-        </nav>
 
-        {/* 2. Tool Header with Single Clear H1 */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center shrink-0 text-[#6756D9] shadow-2xs">
-              <FileText className="w-5 h-5 text-[#6756D9]" strokeWidth={2} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-[26px] sm:text-[32px] font-semibold text-[#242239] tracking-tight leading-tight">
-                  {tool.h1 || tool.name}
-                </h1>
-                {tool.isNew && (
-                  <span className="text-[11px] font-semibold text-[#6756D9] bg-[#EAE5FF] px-2 py-0.5 rounded-full">
-                    New
-                  </span>
-                )}
-              </div>
-              <p className="text-[14px] sm:text-[15px] text-[#69677D] mt-1 max-w-2xl font-normal leading-relaxed">
-                {tool.fullDesc}
-              </p>
-            </div>
-          </div>
-
-          {/* Action buttons & Security reassurance badge */}
-          <div className="self-start md:self-auto flex items-center gap-2.5 flex-wrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
             {!uploadedFile ? (
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAE5FF] hover:bg-[#6756D9] active:scale-[0.98] text-[#6756D9] hover:text-white font-medium text-xs border border-[#6756D9]/20 transition-all duration-150 cursor-pointer shadow-2xs"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#ffd84d] text-[#101936] font-semibold text-xs border border-[#dde1f0] hover:border-[#ffd84d] transition-colors cursor-pointer"
                 title="Upload PDF to preview thumbnails before processing"
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -158,9 +117,9 @@ export function UniversalToolWorkspace({
             ) : (
               <button
                 onClick={() => setShowPreview(!showPreview)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFEDFA] active:scale-[0.98] text-[#242239] font-medium text-xs border border-[#E5E1F0] transition-all duration-150 cursor-pointer shadow-2xs"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ffd84d] text-[#101936] font-semibold text-xs border border-[#ffd84d] transition-colors cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-[#6756D9]" />
+                <Eye className="w-3.5 h-3.5" />
                 <span>{showPreview ? 'Hide Preview' : 'Show Thumbnails'}</span>
               </button>
             )}
@@ -173,19 +132,36 @@ export function UniversalToolWorkspace({
               onChange={handleHeaderFileUpload}
             />
 
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#E5E1F0] text-xs text-[#242239] shadow-2xs">
-              <ShieldCheck className="w-4 h-4 text-[#16845B]" strokeWidth={2} />
-              <span className="font-medium">100% In-Browser Sandbox</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+              <span>100% Client-Side</span>
             </div>
           </div>
         </div>
 
-        {/* 3. Integrated Document Preview Component (Lazy-loaded on demand) */}
+        {/* 2. Reference .tp Heading & Lead */}
+        <div className="mb-7">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+              {tool.h1 || tool.name}
+            </h1>
+            {tool.isNew && (
+              <span className="text-[11px] font-bold text-[#101936] bg-[#ffd84d] px-2.5 py-0.5 rounded-full">
+                New
+              </span>
+            )}
+          </div>
+          <p className="text-[16px] text-[#56608a] mt-2.5 max-w-[58ch] font-normal leading-[1.55]">
+            {tool.fullDesc}
+          </p>
+        </div>
+
+        {/* 3. Integrated Document Preview Component */}
         {uploadedFile && uploadedBuffer && showPreview && (
           <div className="mb-8 animate-fade-in">
             <Suspense
               fallback={
-                <div className="bg-white border border-[#E5E1F0] rounded-2xl p-8 flex items-center justify-center shadow-2xs">
+                <div className="bg-white border border-[#dde1f0] rounded-[22px] p-8 flex items-center justify-center">
                   <LoadingSpinner
                     size="md"
                     label="Preparing PDF preview..."
@@ -204,10 +180,10 @@ export function UniversalToolWorkspace({
           </div>
         )}
 
-        {/* 4. Main Tool Workspace Area (Interactive Component) */}
+        {/* 4. Main Tool Workspace Area (.panel) */}
         <div className="mb-8">{children}</div>
 
-        {/* 5. Comprehensive Phase 3 SEO Content & Phase 4 Internal Linking */}
+        {/* 5. Quick Tool Switcher (.nav2) & Comprehensive SEO Content */}
         <ToolSeoContent tool={tool} onSelectTool={onSelectTool} />
       </div>
     </UniversalWorkspaceContext.Provider>

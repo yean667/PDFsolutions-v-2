@@ -20,8 +20,8 @@ export function Footer({
   const editAndAdvancedTools = TOOLS.filter(t => t.category === 'edit' || t.category === 'advanced').slice(0, 8);
 
   return (
-    <footer className="bg-[#F5F3FF] border-t border-[#E5E1F0] transition-colors font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+    <footer className="bg-[#f6f7fb] border-t border-[#dde1f0] transition-colors font-sans">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-7 py-12 sm:py-14">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 lg:gap-10">
           
           {/* Brand Info (2 cols on md) */}
@@ -29,33 +29,27 @@ export function Footer({
             <a 
               href="/"
               onClick={(e) => { e.preventDefault(); onNavigate('home'); }}
-              className="flex items-center gap-2.5 cursor-pointer group select-none mb-3 inline-flex"
+              className="inline-flex items-center gap-2.5 cursor-pointer group select-none mb-3"
             >
-              <img 
-                src="/logo.png" 
-                alt="PDFSolutions Logo" 
-                className="w-7 h-7 rounded-lg object-contain transition-transform duration-150 group-hover:scale-105" 
-              />
-              <span className="text-[16px] font-semibold tracking-tight text-[#242239]">
-                PDF<span className="text-[#6756D9]">Solutions</span>
+              <span className="redesign-logo-mark" aria-hidden="true" />
+              <span className="font-['Bricolage_Grotesque'] font-bold text-[18px] tracking-[-0.02em] text-[#101936]">
+                PDFSolutions
               </span>
             </a>
 
-            <p className="text-[13px] text-[#69677D] font-normal leading-relaxed max-w-sm">
-              Every PDF problem. One simple solution. A comprehensive, free suite of 29 client-side PDF utilities running directly in your browser.
+            <p className="text-[13.5px] text-[#56608a] font-normal leading-relaxed max-w-sm">
+              Every PDF job, done in your browser. A complete suite of 29 free client-side PDF tools with zero server uploads.
             </p>
 
-            <div className="mt-4 flex items-center gap-2 text-xs text-[#89869C]">
-              <span>Client-side WebAssembly</span>
-              <span aria-hidden="true">·</span>
-              <span>100% Private by Design</span>
+            <div className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full">
+              <span>Built with ♥ by Aru · 100% client-side</span>
             </div>
           </div>
 
           {/* Column 1: Organize & Optimize */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#242239] mb-3">
-              <a href="/tools/organize-pdf" onClick={(e) => { e.preventDefault(); onNavigate('tools-organize'); }} className="hover:text-[#6756D9]">
+            <h4 className="font-['Bricolage_Grotesque'] text-xs font-bold uppercase tracking-wider text-[#101936] mb-3">
+              <a href="/tools/organize-pdf" onClick={(e) => { e.preventDefault(); onNavigate('tools-organize'); }} className="hover:text-[#2f4bff]">
                 Organize & Optimize
               </a>
             </h4>
@@ -65,7 +59,7 @@ export function Footer({
                   <a
                     href={`/${t.slug}`}
                     onClick={(e) => { e.preventDefault(); onNavigate(`tool-${t.slug}`); }}
-                    className="text-[#69677D] hover:text-[#6756D9] transition-colors duration-150 block"
+                    className="text-[#56608a] hover:text-[#101936] transition-colors duration-150 block"
                   >
                     {t.name}
                   </a>
@@ -76,8 +70,8 @@ export function Footer({
 
           {/* Column 2: Convert PDF */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#242239] mb-3">
-              <a href="/tools/convert-pdf" onClick={(e) => { e.preventDefault(); onNavigate('tools-convert'); }} className="hover:text-[#6756D9]">
+            <h4 className="font-['Bricolage_Grotesque'] text-xs font-bold uppercase tracking-wider text-[#101936] mb-3">
+              <a href="/tools/convert-pdf" onClick={(e) => { e.preventDefault(); onNavigate('tools-convert'); }} className="hover:text-[#2f4bff]">
                 Convert PDF
               </a>
             </h4>
@@ -87,7 +81,7 @@ export function Footer({
                   <a
                     href={`/${t.slug}`}
                     onClick={(e) => { e.preventDefault(); onNavigate(`tool-${t.slug}`); }}
-                    className="text-[#69677D] hover:text-[#6756D9] transition-colors duration-150 block"
+                    className="text-[#56608a] hover:text-[#101936] transition-colors duration-150 block"
                   >
                     {t.name}
                   </a>
@@ -98,8 +92,8 @@ export function Footer({
 
           {/* Column 3: Edit & Advanced */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#242239] mb-3">
-              <a href="/tools/edit-pdf" onClick={(e) => { e.preventDefault(); onNavigate('tools-edit'); }} className="hover:text-[#6756D9]">
+            <h4 className="font-['Bricolage_Grotesque'] text-xs font-bold uppercase tracking-wider text-[#101936] mb-3">
+              <a href="/tools/edit-pdf" onClick={(e) => { e.preventDefault(); onNavigate('tools-edit'); }} className="hover:text-[#2f4bff]">
                 Edit & Protect
               </a>
             </h4>
@@ -109,7 +103,7 @@ export function Footer({
                   <a
                     href={`/${t.slug}`}
                     onClick={(e) => { e.preventDefault(); onNavigate(`tool-${t.slug}`); }}
-                    className="text-[#69677D] hover:text-[#6756D9] transition-colors duration-150 block"
+                    className="text-[#56608a] hover:text-[#101936] transition-colors duration-150 block"
                   >
                     {t.name}
                   </a>
@@ -119,7 +113,7 @@ export function Footer({
                 <a
                   href="/tools"
                   onClick={(e) => { e.preventDefault(); onNavigate('tools'); }}
-                  className="font-medium text-[#6756D9] hover:text-[#5544C5] hover:underline block"
+                  className="font-semibold text-[#2f4bff] hover:text-[#101936] hover:underline block"
                 >
                   View All 29 Tools →
                 </a>
@@ -129,24 +123,17 @@ export function Footer({
 
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-10 pt-6 border-t border-[#E5E1F0] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#69677D]">
-          <p>© {currentYear} PDFSolutions. All rights reserved.</p>
+        {/* Bottom bar matching Reference Footer */}
+        <div className="mt-10 pt-7 border-t border-[#dde1f0] flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#56608a]">
+          <p>© {currentYear} PDFSolutions · Built with ♥ by Aru · 100% client-side</p>
           <div className="flex items-center gap-5 flex-wrap justify-center sm:justify-end">
-            <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigate('tools'); }} className="hover:text-[#6756D9] transition-colors">All Tools</a>
-            <a href="/blog" onClick={(e) => { e.preventDefault(); onNavigate('blog'); }} className="hover:text-[#6756D9] transition-colors">Blog</a>
-            <a href="/about" onClick={(e) => { e.preventDefault(); onNavigate('about'); }} className="hover:text-[#6756D9] transition-colors">About</a>
-            <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); onNavigate('privacy-policy'); }} className="hover:text-[#6756D9] transition-colors">Privacy</a>
-            <a href="/terms" onClick={(e) => { e.preventDefault(); onNavigate('terms'); }} className="hover:text-[#6756D9] transition-colors">Terms</a>
-            <a href="/contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }} className="hover:text-[#6756D9] transition-colors">Contact</a>
+            <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigate('tools'); }} className="hover:text-[#101936] transition-colors">All Tools</a>
+            <a href="/blog" onClick={(e) => { e.preventDefault(); onNavigate('blog'); }} className="hover:text-[#101936] transition-colors">Blog</a>
+            <a href="/about" onClick={(e) => { e.preventDefault(); onNavigate('about'); }} className="hover:text-[#101936] transition-colors">About</a>
+            <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); onNavigate('privacy-policy'); }} className="hover:text-[#101936] transition-colors">Privacy</a>
+            <a href="/terms" onClick={(e) => { e.preventDefault(); onNavigate('terms'); }} className="hover:text-[#101936] transition-colors">Terms</a>
+            <a href="/contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }} className="hover:text-[#101936] transition-colors">Contact</a>
           </div>
-        </div>
-
-        {/* Creator credit */}
-        <div className="mt-6 pt-5 border-t border-[#E5E1F0] flex items-center justify-center">
-          <p className="text-[11.5px] sm:text-xs text-[#69677D] font-normal tracking-wide text-center select-none">
-            Built with <span className="text-rose-500 mx-0.5 inline-block text-[11px]" aria-label="love">♥</span> by Aru
-          </p>
         </div>
       </div>
     </footer>

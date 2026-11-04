@@ -93,21 +93,21 @@ export function RepairTool() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto bg-white border border-[#DFE2DF] rounded-xl p-6 sm:p-8 shadow-2xs space-y-6 font-sans">
+    <div className="max-w-2xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-6 sm:p-8 shadow-2xs space-y-6 font-sans">
       <div className="flex items-center gap-4">
         <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
           <Wrench className="w-6 h-6" />
         </div>
         <div className="min-w-0">
-          <h3 className="text-base font-semibold text-[#202938] truncate">
+          <h3 className="text-base font-semibold text-[#101936] truncate">
             {file.name}
           </h3>
-          <p className="text-xs text-[#667085]">Ready for diagnostic scan & structure repair</p>
+          <p className="text-xs text-[#56608a]">Ready for diagnostic scan & structure repair</p>
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-[#F0F1ED] border border-[#DFE2DF] space-y-2.5 text-xs text-[#667085]">
-        <div className="flex items-center gap-2 text-[#202938] font-semibold">
+      <div className="p-4 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] space-y-2.5 text-xs text-[#56608a]">
+        <div className="flex items-center gap-2 text-[#101936] font-semibold">
           <AlertTriangle className="w-4 h-4 text-amber-600" />
           <span>Diagnostic Checklist</span>
         </div>
@@ -126,14 +126,14 @@ export function RepairTool() {
       <div className="flex gap-3">
         <button
           onClick={handleRepair}
-          className="flex-1 h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+          className="flex-1 h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
         >
           <Wrench className="w-4 h-4" />
           <span>Run Repair & Recover Pages</span>
         </button>
         <button
           onClick={handleReset}
-          className="px-4 h-11 border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] hover:bg-[#E8EDF5] cursor-pointer transition-colors"
+          className="px-4 h-11 border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] hover:bg-[#f6f7fb] cursor-pointer transition-colors"
         >
           Cancel
         </button>

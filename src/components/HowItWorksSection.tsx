@@ -29,46 +29,44 @@ export function HowItWorksSection() {
   ];
 
   return (
-    <section className="py-14 sm:py-18 bg-[#EFEDFA] border-t border-[#E5E1F0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-14 sm:py-18 bg-[#f6f7fb] border-t border-[#dde1f0]">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
         
         {/* Section Heading */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="flex items-center justify-center gap-2 text-xs font-medium text-[#69677D] mb-2">
-            <span>Workflow</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-[#6756D9] font-semibold">Simple Execution</span>
+        <div className="max-w-2xl mb-9">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
+            <span>4-Step Workflow</span>
           </div>
-          <h2 className="text-[24px] sm:text-[28px] font-semibold text-[#242239] tracking-tight">
-            How it works in 4 simple steps
+          <h2 className="font-['Bricolage_Grotesque'] text-[28px] sm:text-[36px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.1]">
+            How it works in 4 simple steps.
           </h2>
-          <p className="mt-2 text-sm text-[#69677D] font-normal leading-relaxed">
-            No installation, no account creation, and no server queues. Everything executes instantly.
+          <p className="mt-2.5 text-[15px] text-[#56608a] font-normal leading-relaxed">
+            No installation, no account creation, and no server queues. Everything executes instantly inside this tab.
           </p>
         </div>
 
         {/* Steps Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[14px]">
           {steps.map((step, idx) => {
             const Icon = step.icon;
             return (
               <div
                 key={idx}
-                className="interactive-card group bg-white border border-[#E5E1F0] rounded-2xl p-5 flex flex-col justify-between hover:border-[#6756D9]/40"
+                className="group bg-white border border-[#dde1f0] rounded-[18px] p-6 flex flex-col justify-between hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)]"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-9 h-9 rounded-xl bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9] shadow-2xs transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-2">
-                      <Icon className="w-4.5 h-4.5 text-[#6756D9]" strokeWidth={2} />
+                    <div className="w-[38px] h-[38px] rounded-[10px] bg-[#f6f7fb] group-hover:bg-[#ffd84d] flex items-center justify-center text-[#101936] transition-colors duration-200">
+                      <Icon className="w-4.5 h-4.5 text-[#101936]" strokeWidth={2} />
                     </div>
-                    <span className="font-mono text-xs font-bold text-[#6756D9] px-2 py-0.5 rounded-md bg-[#F5F3FF] group-hover:bg-[#EAE5FF] transition-colors">
+                    <span className="font-['Bricolage_Grotesque'] text-xs font-bold text-[#101936] px-2.5 py-1 rounded-full bg-[#f6f7fb] group-hover:bg-[#ffd84d] transition-colors">
                       {step.num}
                     </span>
                   </div>
-                  <h3 className="text-[15px] font-semibold text-[#242239] group-hover:text-[#6756D9] transition-colors duration-150">
+                  <h3 className="font-['Bricolage_Grotesque'] text-[18px] font-bold text-[#101936] tracking-[-0.015em]">
                     {step.title}
                   </h3>
-                  <p className="mt-1.5 text-[13px] text-[#69677D] font-normal leading-relaxed">
+                  <p className="mt-1.5 text-[13.5px] text-[#56608a] font-normal leading-[1.45]">
                     {step.desc}
                   </p>
                 </div>

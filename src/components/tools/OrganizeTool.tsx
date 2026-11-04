@@ -355,9 +355,9 @@ export function OrganizeTool() {
           ]}
         />
 
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs">
-          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Reorganized Document Preview</span>
           </h3>
           <PdfViewer data={outputBuffer} title={`organized-${file.name}`} />
@@ -369,14 +369,14 @@ export function OrganizeTool() {
   return (
     <div className="space-y-6">
       {/* Top Workspace Action & Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white border border-[#DFE2DF] shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white border border-[#dde1f0] shadow-2xs">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-[#202938]">
+          <span className="text-sm font-semibold text-[#101936]">
             {pages.length} {pages.length === 1 ? 'Page' : 'Pages'}
           </span>
-          <span className="text-xs text-[#667085] truncate max-w-[200px] sm:max-w-xs">({file.name})</span>
+          <span className="text-xs text-[#56608a] truncate max-w-[200px] sm:max-w-xs">({file.name})</span>
           {selectedIds.size > 0 && (
-            <span className="text-xs font-medium text-[#3867C8] bg-[#EDF3FF] px-2 py-0.5 rounded-full">
+            <span className="text-xs font-medium text-[#2f4bff] bg-[#f6f7fb] px-2 py-0.5 rounded-full">
               {selectedIds.size} selected
             </span>
           )}
@@ -386,13 +386,13 @@ export function OrganizeTool() {
         <div className="flex items-center gap-2 flex-wrap">
           {/* Multi-Selection Controls */}
           {selectedIds.size > 0 ? (
-            <div className="flex items-center gap-1.5 bg-[#F0F1ED] p-1 rounded-lg border border-[#DFE2DF]">
+            <div className="flex items-center gap-1.5 bg-[#f6f7fb] p-1 rounded-lg border border-[#dde1f0]">
               <button
                 onClick={() => handleBatchRotate(90)}
-                className="px-2 py-1 text-xs font-medium text-[#202938] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
+                className="px-2 py-1 text-xs font-medium text-[#101936] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
                 title="Rotate selected pages 90 degrees clockwise"
               >
-                <RotateCw className="w-3.5 h-3.5 text-[#3867C8]" />
+                <RotateCw className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Rotate ({selectedIds.size})</span>
               </button>
               <button
@@ -405,7 +405,7 @@ export function OrganizeTool() {
               </button>
               <button
                 onClick={deselectAll}
-                className="px-2 py-1 text-xs font-medium text-[#667085] hover:text-[#202938] hover:bg-white rounded transition-colors cursor-pointer"
+                className="px-2 py-1 text-xs font-medium text-[#56608a] hover:text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
               >
                 Deselect
               </button>
@@ -413,7 +413,7 @@ export function OrganizeTool() {
           ) : (
             <button
               onClick={selectAll}
-              className="px-2.5 py-1.5 text-xs font-medium bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] text-[#202938] rounded-lg transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 text-xs font-medium bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] text-[#101936] rounded-lg transition-colors cursor-pointer"
             >
               Select All
             </button>
@@ -422,17 +422,17 @@ export function OrganizeTool() {
           <button
             onClick={handleUndo}
             disabled={history.length <= 1}
-            className="px-3 py-1.5 rounded-lg border border-[#DFE2DF] bg-white text-xs font-medium text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            className="px-3 py-1.5 rounded-lg border border-[#dde1f0] bg-white text-xs font-medium text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
             title="Undo last change"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#667085]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#56608a]" />
             <span>Undo</span>
           </button>
 
           <button
             onClick={handleExport}
             disabled={pages.length === 0}
-            className="px-5 py-2 rounded-lg bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-50 text-white text-xs sm:text-sm font-medium flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-lg bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-50 text-white text-xs sm:text-sm font-medium flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>Save & Export PDF</span>
@@ -448,14 +448,14 @@ export function OrganizeTool() {
 
       {/* Pages Grid with Drag & Drop */}
       {isRendering ? (
-        <div className="py-20 text-center bg-white rounded-xl border border-[#DFE2DF]">
-          <div className="w-8 h-8 border-3 border-[#3867C8] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs font-medium text-[#202938]">Loading page previews with PDF.js...</p>
-          <p className="text-[11px] text-[#667085] mt-0.5">Generating high-fidelity thumbnails directly in your browser</p>
+        <div className="py-20 text-center bg-white rounded-xl border border-[#dde1f0]">
+          <div className="w-8 h-8 border-3 border-[#2f4bff] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs font-medium text-[#101936]">Loading page previews with PDF.js...</p>
+          <p className="text-[11px] text-[#56608a] mt-0.5">Generating high-fidelity thumbnails directly in your browser</p>
         </div>
       ) : (
         <div>
-          <p className="text-xs text-[#667085] mb-3 px-1">
+          <p className="text-xs text-[#56608a] mb-3 px-1">
             Drag cards to reorder. Click a card to select for batch rotation or removal.
           </p>
 
@@ -476,14 +476,14 @@ export function OrganizeTool() {
                   onClick={() => toggleSelect(page.id)}
                   className={`group relative bg-white border rounded-xl p-2.5 shadow-2xs transition-all cursor-move select-none flex flex-col justify-between ${
                     isSelected
-                      ? 'border-[#3867C8] ring-2 ring-[#3867C8]/25 bg-[#EDF3FF]/30'
-                      : 'border-[#DFE2DF] hover:border-[#3867C8]/50 hover:shadow-xs'
-                  } ${isDragTarget ? 'border-[#3867C8] ring-2 ring-[#3867C8]/40 bg-[#EDF3FF]' : ''} ${
-                    isBeingDragged ? 'opacity-30 scale-95 border-dashed border-[#3867C8]' : ''
+                      ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/25 bg-[#f6f7fb]/30'
+                      : 'border-[#dde1f0] hover:border-[#2f4bff]/50 hover:shadow-xs'
+                  } ${isDragTarget ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/40 bg-[#f6f7fb]' : ''} ${
+                    isBeingDragged ? 'opacity-30 scale-95 border-dashed border-[#2f4bff]' : ''
                   }`}
                 >
                   {/* Thumbnail Container */}
-                  <div className="relative aspect-[1/1.3] bg-[#E7E9E7] rounded-lg overflow-hidden flex items-center justify-center border border-[#DFE2DF] mb-2 shadow-2xs">
+                  <div className="relative aspect-[1/1.3] bg-[#dde1f0] rounded-lg overflow-hidden flex items-center justify-center border border-[#dde1f0] mb-2 shadow-2xs">
                     {page.thumbnailUrl ? (
                       <img
                         src={page.thumbnailUrl}
@@ -493,10 +493,10 @@ export function OrganizeTool() {
                       />
                     ) : page.loading ? (
                       <div className="w-full h-full animate-shimmer flex items-center justify-center">
-                        <span className="text-[10px] font-mono text-[#69677D]">Page {page.originalPageNumber}</span>
+                        <span className="text-[10px] font-mono text-[#56608a]">Page {page.originalPageNumber}</span>
                       </div>
                     ) : (
-                      <span className="text-xs font-mono text-[#667085]">Page {page.originalPageNumber}</span>
+                      <span className="text-xs font-mono text-[#56608a]">Page {page.originalPageNumber}</span>
                     )}
 
                     {/* Drag Handle Icon on Hover */}
@@ -506,13 +506,13 @@ export function OrganizeTool() {
 
                     {/* Page Number Badge & Select Checkbox */}
                     <div className="absolute top-2 left-2 flex items-center gap-1.5">
-                      <div className="px-1.5 py-0.5 rounded bg-[#202938]/80 text-white text-[10px] font-mono font-semibold">
+                      <div className="px-1.5 py-0.5 rounded bg-[#101936]/80 text-white text-[10px] font-mono font-semibold">
                         {index + 1}
                       </div>
                       <button
                         onClick={(e) => toggleSelect(page.id, e)}
                         className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
-                          isSelected ? 'bg-[#3867C8] text-white shadow-2xs' : 'bg-white/90 text-[#667085] hover:bg-white'
+                          isSelected ? 'bg-[#2f4bff] text-white shadow-2xs' : 'bg-white/90 text-[#56608a] hover:bg-white'
                         }`}
                       >
                         {isSelected ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
@@ -527,12 +527,12 @@ export function OrganizeTool() {
                   </div>
 
                   {/* Action buttons per page */}
-                  <div className="flex items-center justify-between pt-1 border-t border-[#DFE2DF]">
+                  <div className="flex items-center justify-between pt-1 border-t border-[#dde1f0]">
                     <div className="flex items-center gap-0.5">
                       <button
                         onClick={(e) => movePage(index, index - 1, e)}
                         disabled={index === 0}
-                        className="p-1 rounded text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-20 transition-colors cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 transition-colors cursor-pointer"
                         title="Move Left"
                       >
                         <ArrowLeft className="w-3.5 h-3.5" />
@@ -540,7 +540,7 @@ export function OrganizeTool() {
                       <button
                         onClick={(e) => movePage(index, index + 1, e)}
                         disabled={index === pages.length - 1}
-                        className="p-1 rounded text-[#667085] hover:text-[#202938] hover:bg-[#E8EDF5] disabled:opacity-20 transition-colors cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 transition-colors cursor-pointer"
                         title="Move Right"
                       >
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -550,21 +550,21 @@ export function OrganizeTool() {
                     <div className="flex items-center gap-0.5">
                       <button
                         onClick={(e) => handleRotatePage(index, e)}
-                        className="p-1 rounded text-[#667085] hover:text-[#3867C8] hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Rotate 90°"
                       >
                         <RotateCw className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={(e) => handleDuplicatePage(index, e)}
-                        className="p-1 rounded text-[#667085] hover:text-[#3867C8] hover:bg-[#E8EDF5] transition-colors cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Duplicate Page"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={(e) => handleDeletePage(index, e)}
-                        className="p-1 rounded text-[#667085] hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                        className="p-1 rounded text-[#56608a] hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
                         title="Delete Page"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

@@ -318,9 +318,9 @@ export function RedactTool() {
           ]}
         />
 
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs">
-          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Sanitized Redacted PDF Preview</span>
           </h3>
           <PdfViewer data={outputBuffer} title={`redacted-${file.name}`} />
@@ -342,14 +342,14 @@ export function RedactTool() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
       {/* Left: Interactive Redaction Page Preview */}
       <div className="lg:col-span-7">
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#DFE2DF]">
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#dde1f0]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#202938] flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#101936] flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5 text-red-600" />
                 <span>Interactive Redaction Canvas</span>
               </span>
-              <span className="text-[11px] text-[#667085] bg-[#F0F1ED] px-2 py-0.5 rounded-md border border-[#DFE2DF]">
+              <span className="text-[11px] text-[#56608a] bg-[#f6f7fb] px-2 py-0.5 rounded-md border border-[#dde1f0]">
                 Click & drag over sensitive text to draw redaction box
               </span>
             </div>
@@ -360,18 +360,18 @@ export function RedactTool() {
                   type="button"
                   onClick={() => setTargetPage((p) => Math.max(1, p - 1))}
                   disabled={targetPage <= 1}
-                  className="w-7 h-7 rounded-lg border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                  className="w-7 h-7 rounded-lg border border-[#dde1f0] bg-[#f6f7fb] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center justify-center text-[#101936] cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-xs font-mono font-medium text-[#202938] px-1.5">
+                <span className="text-xs font-mono font-medium text-[#101936] px-1.5">
                   Page {targetPage} / {pageCount}
                 </span>
                 <button
                   type="button"
                   onClick={() => setTargetPage((p) => Math.min(pageCount, p + 1))}
                   disabled={targetPage >= pageCount}
-                  className="w-7 h-7 rounded-lg border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                  className="w-7 h-7 rounded-lg border border-[#dde1f0] bg-[#f6f7fb] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center justify-center text-[#101936] cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -379,14 +379,14 @@ export function RedactTool() {
             )}
           </div>
 
-          <div className="bg-[#F0F1ED] rounded-xl p-3 sm:p-4 border border-[#DFE2DF] flex items-center justify-center overflow-auto">
+          <div className="bg-[#f6f7fb] rounded-xl p-3 sm:p-4 border border-[#dde1f0] flex items-center justify-center overflow-auto">
             <div
               ref={previewContainerRef}
               onMouseDown={handleCanvasMouseDown}
               onMouseMove={handleCanvasMouseMove}
               onMouseUp={handleCanvasMouseUp}
               onMouseLeave={handleCanvasMouseUp}
-              className="relative w-full max-w-[540px] bg-white shadow-sm border border-[#DFE2DF] select-none cursor-crosshair overflow-hidden"
+              className="relative w-full max-w-[540px] bg-white shadow-sm border border-[#dde1f0] select-none cursor-crosshair overflow-hidden"
               style={{ aspectRatio: `${pageSizePt.width} / ${pageSizePt.height}` }}
             >
               {pageImageUrl ? (
@@ -396,7 +396,7 @@ export function RedactTool() {
                   className="w-full h-full object-contain pointer-events-none select-none"
                 />
               ) : (
-                <div className="w-full h-full min-h-[420px] flex flex-col items-center justify-center text-xs text-[#667085]">
+                <div className="w-full h-full min-h-[420px] flex flex-col items-center justify-center text-xs text-[#56608a]">
                   {isRenderingPage ? (
                     <>
                       <div className="w-6 h-6 border-2 border-red-600 border-t-transparent rounded-full animate-spin mb-2" />
@@ -481,87 +481,87 @@ export function RedactTool() {
       </div>
 
       {/* Right: Redaction Controls */}
-      <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-5 space-y-5 shadow-2xs">
+      <div className="lg:col-span-5 bg-white border border-[#dde1f0] rounded-xl p-5 space-y-5 shadow-2xs">
         <div>
-          <h3 className="text-base font-semibold text-[#202938] flex items-center gap-2">
+          <h3 className="text-base font-semibold text-[#101936] flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-red-600" />
             <span>Permanent PDF Redaction</span>
           </h3>
-          <p className="text-xs text-[#667085] mt-0.5">
+          <p className="text-xs text-[#56608a] mt-0.5">
             Drag directly across sensitive text on the page preview, or fine-tune coordinates below.
           </p>
         </div>
 
         {/* Position & Size */}
-        <div className="p-4 rounded-xl bg-[#F0F1ED] border border-[#DFE2DF] space-y-3">
-          <h4 className="text-xs font-semibold text-[#202938]">
+        <div className="p-4 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] space-y-3">
+          <h4 className="text-xs font-semibold text-[#101936]">
             Configure Redaction Box (Page {targetPage})
           </h4>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] text-[#667085] block mb-1">X Coordinate ({posX}pt)</label>
+              <label className="text-[11px] text-[#56608a] block mb-1">X Coordinate ({posX}pt)</label>
               <input
                 type="range"
                 min="10"
                 max={Math.round(Math.max(400, pageSizePt.width - 30))}
                 value={posX}
                 onChange={(e) => setPosX(Number(e.target.value))}
-                className="w-full accent-[#3867C8]"
+                className="w-full accent-[#2f4bff]"
               />
             </div>
             <div>
-              <label className="text-[11px] text-[#667085] block mb-1">Y Coordinate ({posY}pt)</label>
+              <label className="text-[11px] text-[#56608a] block mb-1">Y Coordinate ({posY}pt)</label>
               <input
                 type="range"
                 min="10"
                 max={Math.round(Math.max(750, pageSizePt.height - 20))}
                 value={posY}
                 onChange={(e) => setPosY(Number(e.target.value))}
-                className="w-full accent-[#3867C8]"
+                className="w-full accent-[#2f4bff]"
               />
             </div>
             <div>
-              <label className="text-[11px] text-[#667085] block mb-1">Width ({boxWidth}pt)</label>
+              <label className="text-[11px] text-[#56608a] block mb-1">Width ({boxWidth}pt)</label>
               <input
                 type="range"
                 min="20"
                 max="500"
                 value={boxWidth}
                 onChange={(e) => setBoxWidth(Number(e.target.value))}
-                className="w-full accent-[#3867C8]"
+                className="w-full accent-[#2f4bff]"
               />
             </div>
             <div>
-              <label className="text-[11px] text-[#667085] block mb-1">Height ({boxHeight}pt)</label>
+              <label className="text-[11px] text-[#56608a] block mb-1">Height ({boxHeight}pt)</label>
               <input
                 type="range"
                 min="10"
                 max="200"
                 value={boxHeight}
                 onChange={(e) => setBoxHeight(Number(e.target.value))}
-                className="w-full accent-[#3867C8]"
+                className="w-full accent-[#2f4bff]"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[11px] text-[#667085] block mb-1">Redaction Label</label>
+            <label className="text-[11px] text-[#56608a] block mb-1">Redaction Label</label>
             <input
               type="text"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="e.g. [REDACTED] or leave blank for solid black"
-              className="w-full h-8 px-3 bg-white border border-[#DFE2DF] rounded-lg text-xs outline-none focus:border-[#3867C8]"
+              className="w-full h-8 px-3 bg-white border border-[#dde1f0] rounded-lg text-xs outline-none focus:border-[#2f4bff]"
             />
           </div>
 
           <button
             type="button"
             onClick={handleAddRedaction}
-            className="w-full py-2 bg-white border border-[#DFE2DF] hover:bg-[#E8EDF5] text-[#202938] font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="w-full py-2 bg-white border border-[#dde1f0] hover:bg-[#f6f7fb] text-[#101936] font-medium text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 text-[#3867C8]" />
+            <Plus className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Add Redaction Box</span>
           </button>
         </div>
@@ -569,7 +569,7 @@ export function RedactTool() {
         {/* Redaction entries list */}
         {redactions.length > 0 && (
           <div>
-            <h4 className="text-xs font-semibold text-[#202938] mb-2 flex items-center justify-between">
+            <h4 className="text-xs font-semibold text-[#101936] mb-2 flex items-center justify-between">
               <span>Marked Redactions ({redactions.length})</span>
               <button onClick={() => setRedactions([])} className="text-red-600 hover:underline font-normal text-[11px] cursor-pointer">
                 Clear all
@@ -580,9 +580,9 @@ export function RedactTool() {
                 <div
                   key={r.id}
                   onClick={() => setTargetPage(r.pageNumber)}
-                  className="flex items-center justify-between p-2 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] text-xs cursor-pointer hover:bg-white transition-colors"
+                  className="flex items-center justify-between p-2 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] text-xs cursor-pointer hover:bg-white transition-colors"
                 >
-                  <span className="font-mono text-[11px] text-[#202938]">
+                  <span className="font-mono text-[11px] text-[#101936]">
                     p.{r.pageNumber} · Box {i + 1}: {r.width}×{r.height}pt at ({r.x}, {r.y})
                   </span>
                   <button
@@ -590,7 +590,7 @@ export function RedactTool() {
                       e.stopPropagation();
                       removeRedaction(r.id);
                     }}
-                    className="text-[#667085] hover:text-red-600 cursor-pointer"
+                    className="text-[#56608a] hover:text-red-600 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

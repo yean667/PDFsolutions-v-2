@@ -120,19 +120,19 @@ export function PdfFormsTool() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
       {/* Left: Document View */}
       <div className="lg:col-span-7">
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-3 shadow-2xs">
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-3 shadow-2xs">
           <PdfViewer data={buffer} title={file.name} />
         </div>
       </div>
 
       {/* Right: Detected Form Fields Editor */}
-      <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-6 space-y-5 shadow-2xs">
+      <div className="lg:col-span-5 bg-white border border-[#dde1f0] rounded-xl p-6 space-y-5 shadow-2xs">
         <div>
-          <h3 className="text-base font-semibold text-[#202938] flex items-center gap-2">
-            <CheckSquare className="w-4 h-4 text-[#3867C8]" />
+          <h3 className="text-base font-semibold text-[#101936] flex items-center gap-2">
+            <CheckSquare className="w-4 h-4 text-[#2f4bff]" />
             <span>Interactive Form Fields</span>
           </h3>
-          <p className="text-xs text-[#667085] mt-0.5">
+          <p className="text-xs text-[#56608a] mt-0.5">
             {isLoadingFields
               ? 'Scanning document for AcroForm fields...'
               : fields.length > 0
@@ -149,17 +149,17 @@ export function PdfFormsTool() {
           <div className="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
             {fields.map((field) => (
               <div key={field.name} className="space-y-1">
-                <label className="text-xs font-semibold text-[#202938] block truncate">
+                <label className="text-xs font-semibold text-[#101936] block truncate">
                   {field.name}
                 </label>
 
                 {field.type === 'checkbox' ? (
-                  <label className="flex items-center gap-2 text-xs text-[#202938] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#101936] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={Boolean(formValues[field.name])}
                       onChange={(e) => setFormValues({ ...formValues, [field.name]: e.target.checked })}
-                      className="rounded accent-[#3867C8]"
+                      className="rounded accent-[#2f4bff]"
                     />
                     <span>Checked</span>
                   </label>
@@ -167,7 +167,7 @@ export function PdfFormsTool() {
                   <select
                     value={String(formValues[field.name] || '')}
                     onChange={(e) => setFormValues({ ...formValues, [field.name]: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs outline-none focus:border-[#3867C8] focus:bg-white transition-colors"
+                    className="w-full px-3 py-2 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs outline-none focus:border-[#2f4bff] focus:bg-white transition-colors"
                   >
                     {field.options?.map((opt) => (
                       <option key={opt} value={opt}>
@@ -181,7 +181,7 @@ export function PdfFormsTool() {
                     value={String(formValues[field.name] || '')}
                     onChange={(e) => setFormValues({ ...formValues, [field.name]: e.target.value })}
                     placeholder={`Enter ${field.name}...`}
-                    className="w-full px-3 py-2 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs outline-none focus:border-[#3867C8] focus:bg-white text-[#202938] transition-colors"
+                    className="w-full px-3 py-2 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs outline-none focus:border-[#2f4bff] focus:bg-white text-[#101936] transition-colors"
                   />
                 )}
               </div>
@@ -198,7 +198,7 @@ export function PdfFormsTool() {
         <button
           onClick={handleSaveForm}
           disabled={fields.length === 0}
-          className="w-full h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40"
+          className="w-full h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40"
         >
           <Download className="w-4 h-4" />
           <span>Save & Export Form</span>

@@ -103,34 +103,34 @@ export function OcrTool() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-sans">
       {/* Left: Document View */}
       <div className="lg:col-span-6">
-        <div className="bg-white border border-[#DFE2DF] rounded-xl p-3 shadow-2xs">
+        <div className="bg-white border border-[#dde1f0] rounded-xl p-3 shadow-2xs">
           <PdfViewer data={buffer} title={file.name} />
         </div>
       </div>
 
       {/* Right: OCR Controls or Extracted Output */}
-      <div className="lg:col-span-6 bg-white border border-[#DFE2DF] rounded-xl p-6 space-y-6 shadow-2xs">
+      <div className="lg:col-span-6 bg-white border border-[#dde1f0] rounded-xl p-6 space-y-6 shadow-2xs">
         {!extractedText ? (
           <>
             <div>
-              <h3 className="text-base font-semibold text-[#202938] flex items-center gap-2">
-                <ScanText className="w-4 h-4 text-[#3867C8]" />
+              <h3 className="text-base font-semibold text-[#101936] flex items-center gap-2">
+                <ScanText className="w-4 h-4 text-[#2f4bff]" />
                 <span>Optical Character Recognition (OCR)</span>
               </h3>
-              <p className="text-xs text-[#667085] mt-0.5">
+              <p className="text-xs text-[#56608a] mt-0.5">
                 Convert scanned book pages, invoices, receipts, and images into selectable text.
               </p>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-[#202938] block mb-2 flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#3867C8]" />
+              <label className="text-xs font-semibold text-[#101936] block mb-2 flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Document Primary Language</span>
               </label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full h-10 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs outline-none focus:border-[#3867C8] focus:bg-white text-[#202938] transition-colors"
+                className="w-full h-10 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs outline-none focus:border-[#2f4bff] focus:bg-white text-[#101936] transition-colors"
               >
                 <option value="eng">English</option>
                 <option value="spa">Spanish (Español)</option>
@@ -143,8 +143,8 @@ export function OcrTool() {
               </select>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F0F1ED] border border-[#DFE2DF] text-xs text-[#667085] space-y-1.5">
-              <p className="font-semibold text-[#202938]">OCR Specifications</p>
+            <div className="p-4 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] text-xs text-[#56608a] space-y-1.5">
+              <p className="font-semibold text-[#101936]">OCR Specifications</p>
               <p>• Runs 100% locally in your browser using WebAssembly</p>
               <p>• High-DPI page rendering (300 DPI equivalent) for sharp recognition</p>
               <p>• Retains paragraph and line structure</p>
@@ -158,7 +158,7 @@ export function OcrTool() {
 
             <button
               onClick={handleRunOcr}
-              className="w-full h-11 bg-[#3867C8] hover:bg-[#2E57AD] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+              className="w-full h-11 bg-[#101936] hover:bg-[#2f4bff] text-white font-medium text-sm rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
             >
               <ScanText className="w-4 h-4" />
               <span>Start OCR Recognition</span>
@@ -166,19 +166,19 @@ export function OcrTool() {
           </>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[#DFE2DF] pb-3">
+            <div className="flex items-center justify-between border-b border-[#dde1f0] pb-3">
               <div>
-                <h3 className="text-base font-semibold text-[#202938]">
+                <h3 className="text-base font-semibold text-[#101936]">
                   Extracted Text Result
                 </h3>
-                <p className="text-xs text-[#667085]">Ready for editing, copying, or text file export</p>
+                <p className="text-xs text-[#56608a]">Ready for editing, copying, or text file export</p>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="px-3 h-8 rounded-lg bg-[#F0F1ED] hover:bg-[#E8EDF5] border border-[#DFE2DF] text-xs font-medium text-[#202938] flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-3 h-8 rounded-lg bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] text-xs font-medium text-[#101936] flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-[#16845B]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -186,7 +186,7 @@ export function OcrTool() {
                 <button
                   type="button"
                   onClick={handleDownloadTxt}
-                  className="px-3 h-8 rounded-lg bg-[#3867C8] text-white text-xs font-medium hover:bg-[#2E57AD] flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="px-3 h-8 rounded-lg bg-[#2f4bff] text-white text-xs font-medium hover:bg-[#2f4bff] flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download .TXT</span>
@@ -198,13 +198,13 @@ export function OcrTool() {
               value={extractedText}
               onChange={(e) => setExtractedText(e.target.value)}
               rows={14}
-              className="w-full p-4 rounded-xl bg-[#F0F1ED] border border-[#DFE2DF] font-mono text-xs text-[#202938] outline-none focus:border-[#3867C8] focus:bg-white transition-colors"
+              className="w-full p-4 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] font-mono text-xs text-[#101936] outline-none focus:border-[#2f4bff] focus:bg-white transition-colors"
             />
 
             <button
               type="button"
               onClick={handleReset}
-              className="w-full h-9 border border-[#DFE2DF] text-xs font-medium text-[#202938] rounded-lg hover:bg-[#E8EDF5] cursor-pointer transition-colors"
+              className="w-full h-9 border border-[#dde1f0] text-xs font-medium text-[#101936] rounded-lg hover:bg-[#f6f7fb] cursor-pointer transition-colors"
             >
               Scan another document
             </button>

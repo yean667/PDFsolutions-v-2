@@ -87,26 +87,26 @@ class ToolErrorBoundary extends Component<ToolErrorBoundaryProps, ToolErrorBound
     if (this.state.hasError) {
       return (
         <div className="min-h-[420px] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#DFE2DF] rounded-2xl p-6 sm:p-8 text-center shadow-2xs">
-            <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-3.5">
+          <div className="max-w-md w-full bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-8 text-center">
+            <div className="w-11 h-11 rounded-[12px] bg-[#ffd84d] text-[#101936] flex items-center justify-center mx-auto mb-3.5">
               <AlertCircle className="w-5 h-5" strokeWidth={2} />
             </div>
-            <h3 className="text-base sm:text-lg font-semibold text-[#202938]">
+            <h3 className="text-base sm:text-lg font-bold font-['Bricolage_Grotesque'] text-[#101936]">
               Unable to load {this.props.toolName || 'tool workspace'}
             </h3>
-            <p className="text-xs sm:text-[13px] text-[#667085] mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#56608a] mt-1.5 leading-relaxed">
               The tool module could not be loaded due to a temporary network interruption or updated server asset.
             </p>
             <div className="mt-5 flex items-center justify-center gap-2.5">
               <button
                 onClick={this.handleRetry}
-                className="px-4 py-2 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-2xs"
+                className="btn-pill text-xs px-4 py-2 cursor-pointer"
               >
                 Retry Loading
               </button>
               <button
                 onClick={() => window.location.reload()}
-                className="px-3.5 py-2 bg-[#F0F1ED] hover:bg-[#E8EDF5] text-[#202938] text-xs font-medium rounded-lg transition-colors cursor-pointer border border-[#DFE2DF]"
+                className="px-4 py-2 bg-[#f6f7fb] hover:bg-[#ffd84d] text-[#101936] text-xs font-semibold rounded-full transition-colors cursor-pointer border border-[#dde1f0]"
               >
                 Refresh Page
               </button>
@@ -190,7 +190,7 @@ function parseCurrentPath(path: string): string {
 function ToolLoadingFallback() {
   return (
     <div className="min-h-[420px] flex items-center justify-center p-8 animate-fade-in">
-      <div className="bg-white border border-[#E5E1F0] rounded-2xl px-8 py-7 shadow-2xs">
+      <div className="bg-white border border-[#dde1f0] rounded-[22px] px-8 py-7">
         <LoadingSpinner
           size="md"
           label="Loading workspace..."
@@ -212,6 +212,31 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
+  const [isHeroDragging, setIsHeroDragging] = useState(false);
+  const [compressInView, setCompressInView] = useState(false);
+
+  // Animate wide Compress card Before/After bar when scrolled into view
+  useEffect(() => {
+    if (currentView !== 'home') {
+      setCompressInView(false);
+      return;
+    }
+    const el = document.getElementById('wide-compress-card');
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setCompressInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setCompressInView(true);
+        });
+      },
+      { threshold: 0.3 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [currentView]);
 
   // Global Ctrl + K / Cmd + K keyboard shortcut
   useEffect(() => {
@@ -239,8 +264,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     let targetPath = '/';
-    let title = 'PDFSolutions — Premium Online PDF Toolkit';
-    let description = 'Every PDF problem. One simple solution. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
+    let title = 'PDFSolutions — Fast, private PDF tools in your browser';
+    let description = 'Every PDF job, done in your browser. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
     let currentTool: PDFTool | undefined;
 
     if (currentView.startsWith('tool-')) {
@@ -253,8 +278,8 @@ export default function App() {
       }
     } else if (currentView === 'home') {
       targetPath = '/';
-      title = 'PDFSolutions — Premium Online PDF Toolkit';
-      description = 'Every PDF problem. One simple solution. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
+      title = 'PDFSolutions — Fast, private PDF tools in your browser';
+      description = 'Every PDF job, done in your browser. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
     } else if (currentView === 'tools') {
       targetPath = '/tools';
       title = 'All 29 PDF Tools - Free, Private & In-Browser | PDFSolutions';
@@ -418,28 +443,18 @@ export default function App() {
     });
   };
 
-  const scrollToPopular = () => {
-    const el = document.getElementById('popular-tools-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      setCurrentView('home');
-      setTimeout(() => {
-        document.getElementById('popular-tools-section')?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    }
-  };
-
-  // 8 Popular tools shown on homepage
-  const popularTools = [
-    TOOLS.find((t) => t.slug === 'compress-pdf')!,
+  // Popular tools shown in the Bento grid alongside the wide Compress card
+  const bentoTools = [
     TOOLS.find((t) => t.slug === 'merge-pdf')!,
     TOOLS.find((t) => t.slug === 'split-pdf')!,
+    TOOLS.find((t) => t.slug === 'pdf-to-word')!,
+    TOOLS.find((t) => t.slug === 'sign-pdf')!,
+    TOOLS.find((t) => t.slug === 'edit-pdf')!,
     TOOLS.find((t) => t.slug === 'pdf-to-jpg')!,
     TOOLS.find((t) => t.slug === 'jpg-to-pdf')!,
-    TOOLS.find((t) => t.slug === 'edit-pdf')!,
     TOOLS.find((t) => t.slug === 'watermark-pdf')!,
     TOOLS.find((t) => t.slug === 'protect-pdf')!,
+    TOOLS.find((t) => t.slug === 'rotate-pdf')!,
   ].filter(Boolean);
 
   // Get current active tool model
@@ -447,7 +462,7 @@ export default function App() {
   const currentToolData = TOOLS.find((t) => t.slug === activeToolSlug);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F3FF] text-[#242239] selection:bg-[#EAE5FF] selection:text-[#6756D9]">
+    <div className="min-h-screen flex flex-col bg-[#f6f7fb] text-[#101936] selection:bg-[#ffd84d] selection:text-[#101936]">
       <Analytics />
       
       {/* Top Navigation Bar */}
@@ -463,71 +478,98 @@ export default function App() {
         {currentView === 'home' && (
           <div className="animate-fade-in">
             {/* HERO SECTION */}
-            <section className="relative overflow-hidden pt-10 pb-14 sm:pt-16 sm:pb-20">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            <section className="pt-12 pb-12 sm:pt-[72px] sm:pb-14">
+              <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
+                <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-9 lg:gap-12 items-center">
                   
-                  {/* Hero Left: Copy & CTAs */}
-                  <div className="lg:col-span-7 space-y-5">
-                    <div className="flex items-center gap-2 text-xs font-medium text-[#69677D]">
-                      <span className="text-[#6756D9] font-semibold">PDFSolutions</span>
-                      <span aria-hidden="true">·</span>
-                      <span>29 Client-Side PDF Utilities</span>
-                      <span aria-hidden="true">·</span>
-                      <span>100% Private</span>
-                    </div>
-
-                    <h1 className="text-3xl sm:text-4xl lg:text-[50px] font-semibold tracking-tight leading-[1.12] text-[#242239]">
-                      Every PDF problem.<br />
-                      One <span className="text-[#6756D9]">simple solution.</span>
+                  {/* Hero Left: Copy & Interactive Dropzone */}
+                  <div>
+                    <h1 className="font-['Bricolage_Grotesque'] font-extrabold tracking-[-0.03em] leading-[1.03] text-[38px] sm:text-[52px] lg:text-[62px] text-[#101936]">
+                      Every PDF job, done in your browser.
                     </h1>
 
-                    <p className="text-[15px] sm:text-base text-[#69677D] max-w-xl font-normal leading-relaxed">
-                      A complete set of 29 PDF tools to convert, edit, compress, merge, sign, and manage your documents — private, fast, and running entirely inside your browser.
+                    <p className="mt-5 text-[17px] sm:text-[18px] text-[#56608a] max-w-[52ch] leading-[1.6]">
+                      Merge, compress, split, sign and convert across 29 tools — with zero uploads. Your files never leave your device.
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] text-[#242239] font-normal">
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-md bg-[#EAE5FF] border border-[#6756D9]/20 flex items-center justify-center text-[#6756D9]">
-                          <Zap className="w-3 h-3 text-[#6756D9]" strokeWidth={2} />
+                    {/* Reference Hero Dropzone */}
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setIsHeroDragging(true);
+                      }}
+                      onDragLeave={() => setIsHeroDragging(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setIsHeroDragging(false);
+                        handleSelectTool('compress-pdf');
+                      }}
+                      onClick={() => handleSelectTool('compress-pdf')}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleSelectTool('compress-pdf');
+                        }
+                      }}
+                      className={`mt-7 bg-white border-2 border-dashed rounded-[20px] p-6 sm:p-7 transition-all duration-200 cursor-pointer select-none ${
+                        isHeroDragging
+                          ? 'border-[#2f4bff] scale-[1.015] shadow-[0_20px_50px_-20px_rgba(47,75,255,0.35)]'
+                          : 'border-[#dde1f0] hover:border-[#2f4bff] hover:shadow-[0_20px_50px_-20px_rgba(16,25,54,0.12)]'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                          <strong className="block font-['Bricolage_Grotesque'] text-[18px] font-bold text-[#101936] tracking-[-0.01em]">
+                            Drop a PDF here to start
+                          </strong>
+                          <span className="text-[14px] text-[#56608a]">
+                            or pick a tool below — works offline after load
+                          </span>
                         </div>
-                        <span>Fast &amp; Local</span>
+                        <span className="btn-pill shrink-0">Choose PDF</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-md bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#16845B]">
-                          <ShieldCheck className="w-3 h-3 text-[#16845B]" strokeWidth={2} />
-                        </div>
-                        <span>Private &amp; In-Browser</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-md bg-white border border-[#E5E1F0] flex items-center justify-center text-[#69677D]">
-                          <Layers className="w-3 h-3 text-[#69677D]" strokeWidth={2} />
-                        </div>
-                        <span>No Account Required</span>
-                      </div>
-                    </div>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <a
-                        href="/tools"
-                        onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
-                        className="btn-primary-lift group h-11 px-6 bg-[#6756D9] hover:bg-[#5544C5] text-white font-medium text-sm rounded-xl flex items-center gap-2 transition-all duration-150 shadow-xs cursor-pointer inline-flex"
+                      <div
+                        className="mt-[18px] pt-4 border-t border-[#dde1f0] flex flex-wrap items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        <span>Explore All 29 Tools</span>
-                        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} />
-                      </a>
-
-                      <button
-                        onClick={scrollToPopular}
-                        className="h-11 px-6 bg-white hover:bg-[#EFEDFA] border border-[#E5E1F0] hover:border-[#6756D9]/40 text-[#242239] font-medium text-sm rounded-xl transition-all duration-150 shadow-2xs cursor-pointer"
-                      >
-                        Popular Tools
-                      </button>
+                        {[
+                          { label: 'Merge', slug: 'merge-pdf' },
+                          { label: 'Compress', slug: 'compress-pdf' },
+                          { label: 'Split', slug: 'split-pdf' },
+                          { label: 'Sign', slug: 'sign-pdf' },
+                          { label: 'PDF → Word', slug: 'pdf-to-word' },
+                        ].map((chip) => (
+                          <a
+                            key={chip.slug}
+                            href={`/${chip.slug}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleSelectTool(chip.slug);
+                            }}
+                            className="text-[13px] font-medium px-3 py-1.5 rounded-full bg-[#f6f7fb] text-[#101936] hover:bg-[#ffd84d] transition-colors cursor-pointer"
+                          >
+                            {chip.label}
+                          </a>
+                        ))}
+                        <a
+                          href="/tools"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setCurrentView('tools');
+                          }}
+                          className="text-[13px] font-semibold px-3 py-1.5 rounded-full bg-[#f6f7fb] text-[#101936] hover:bg-[#ffd84d] transition-colors cursor-pointer"
+                        >
+                          All 29 tools →
+                        </a>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Hero Right: Interactive Visual Illustration */}
-                  <div className="lg:col-span-5 flex justify-center">
+                  {/* Hero Right: 3-Files-Fold-Into-1 Stage Animation */}
+                  <div className="flex justify-center">
                     <HeroIllustration onSelectTool={handleSelectTool} />
                   </div>
 
@@ -535,15 +577,15 @@ export default function App() {
               </div>
             </section>
 
-            {/* POPULAR TOOLS SECTION */}
-            <section id="popular-tools-section" className="py-12 sm:py-16 bg-[#EFEDFA] border-y border-[#E5E1F0]">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* TOOLS BENTO SECTION */}
+            <section id="popular-tools-section" className="py-12 sm:py-16">
+              <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
                 
                 {/* Recently Used Bar */}
                 {recentSlugs.length > 0 && (
-                  <div className="mb-6 p-2.5 sm:p-3 bg-white border border-[#E5E1F0] rounded-xl flex items-center justify-between gap-3 shadow-2xs">
-                    <div className="flex items-center gap-2 text-xs font-medium text-[#69677D]">
-                      <Clock className="w-3.5 h-3.5 text-[#6756D9]" strokeWidth={2} />
+                  <div className="mb-7 p-3 bg-white border border-[#dde1f0] rounded-[16px] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#56608a]">
+                      <Clock className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2} />
                       <span>Recently Used:</span>
                     </div>
                     <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
@@ -558,7 +600,7 @@ export default function App() {
                               e.preventDefault();
                               handleSelectTool(slug);
                             }}
-                            className="px-2.5 py-1 bg-[#F5F3FF] hover:bg-[#EAE5FF] border border-[#E5E1F0] hover:border-[#6756D9]/50 text-xs font-medium text-[#242239] hover:text-[#6756D9] rounded-lg transition-colors duration-150 whitespace-nowrap shadow-2xs block"
+                            className="px-3 py-1 bg-[#f6f7fb] hover:bg-[#ffd84d] text-xs font-medium text-[#101936] rounded-full transition-colors duration-150 whitespace-nowrap block"
                           >
                             {tool.name}
                           </a>
@@ -569,38 +611,117 @@ export default function App() {
                 )}
 
                 {/* Section Header */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                   <div>
-                    <h2 className="text-[23px] sm:text-2xl font-semibold text-[#242239] tracking-tight">
-                      Popular PDF Tools
+                    <h2 className="font-['Bricolage_Grotesque'] text-[30px] sm:text-[38px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.1]">
+                      Pick the job. Get the file.
                     </h2>
-                    <p className="mt-1 text-sm text-[#69677D] font-normal">
-                      The most frequently used document utilities, ready in your browser.
+                    <p className="mt-1.5 text-[14px] text-[#56608a]">
+                      No watermarks · No file size tricks · Works offline after load
                     </p>
                   </div>
 
                   <a
                     href="/tools"
                     onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-[#6756D9] hover:text-[#5544C5] hover:underline self-start sm:self-auto cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2f4bff] hover:text-[#101936] transition-colors self-start sm:self-auto cursor-pointer"
                   >
                     <span>View all 29 tools</span>
-                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <ArrowRight className="w-4 h-4" strokeWidth={2} />
                   </a>
                 </div>
 
-                {/* Popular Tool Cards Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-8">
-                  {popularTools.map((tool) => (
-                    <ToolCard
-                      key={tool.id}
-                      tool={tool}
-                      variant="popular"
-                      onClick={() => handleSelectTool(tool.slug)}
-                    />
+                {/* 6-Column Bento Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-[14px]">
+                  {/* Featured Wide Dark-Ink Compress Card (4 columns on lg) */}
+                  <a
+                    id="wide-compress-card"
+                    href="/compress-pdf"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleSelectTool('compress-pdf');
+                    }}
+                    className="group lg:col-span-4 md:col-span-2 bg-[#101936] text-[#f6f7fb] border border-[#101936] hover:border-[#ffd84d] rounded-[18px] p-6 grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-6 items-center transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] cursor-pointer no-underline"
+                  >
+                    <div className="flex flex-col gap-2.5">
+                      <div className="w-[38px] h-[38px] rounded-[10px] bg-white/10 text-[#ffd84d] group-hover:bg-[#ffd84d] group-hover:text-[#101936] flex items-center justify-center font-['Bricolage_Grotesque'] font-bold text-[15px] transition-colors">
+                        ↘
+                      </div>
+                      <h3 className="font-['Bricolage_Grotesque'] text-[22px] font-bold tracking-[-0.015em] text-[#f6f7fb] mt-1">
+                        Compress PDF
+                      </h3>
+                      <p className="text-[14px] text-[#b4bce0] leading-[1.45]">
+                        Shrink huge PDFs by up to 80% while keeping text razor-sharp. Great for email attachments and portals with strict upload caps.
+                      </p>
+                    </div>
+
+                    <div className="bg-white/6 rounded-[12px] p-4 text-[12px]">
+                      <div className="flex justify-between text-[#cfd5ee]">
+                        <span>Before</span>
+                        <strong>24.8 MB</strong>
+                      </div>
+                      <div className="h-2 rounded-full bg-white/12 overflow-hidden my-2">
+                        <i className="block h-full w-full bg-white/35 rounded-full" />
+                      </div>
+                      <div className="flex justify-between text-[#cfd5ee] mt-2.5">
+                        <span>After</span>
+                        <strong className="text-[#ffd84d]">3.1 MB · −87%</strong>
+                      </div>
+                      <div className="h-2 rounded-full bg-white/12 overflow-hidden mt-2">
+                        <i className={`compress-after-bar ${compressInView ? 'in-view' : ''}`} />
+                      </div>
+                    </div>
+                  </a>
+
+                  {/* Remaining Popular Tool Cards (2 columns each on lg) */}
+                  {bentoTools.map((tool) => (
+                    <div key={tool.id} className="lg:col-span-2">
+                      <ToolCard
+                        tool={tool}
+                        variant="popular"
+                        onClick={() => handleSelectTool(tool.slug)}
+                      />
+                    </div>
                   ))}
                 </div>
 
+              </div>
+            </section>
+
+            {/* PRIVACY SECTION (Exact Reference Match) */}
+            <section id="privacy" className="py-16 sm:py-20 border-t border-[#dde1f0]">
+              <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-9 lg:gap-12 items-center">
+                  <div>
+                    <h2 className="font-['Bricolage_Grotesque'] text-[30px] sm:text-[40px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.08] mb-3.5">
+                      Your files never leave your device.
+                    </h2>
+                    <p className="text-[#56608a] text-[16px] leading-[1.65] max-w-[48ch]">
+                      Every tool runs on WebAssembly inside this tab. Disconnect your Wi-Fi after the page loads and keep working — that's how you know we're not uploading anything.
+                    </p>
+                  </div>
+
+                  <div className="bg-white border border-[#dde1f0] rounded-[18px] p-5 sm:p-6 grid grid-cols-3 gap-2.5 text-center items-center">
+                    <div className="p-3 sm:p-3.5 rounded-[12px] bg-[#f6f7fb] font-semibold text-[13px] text-[#101936]">
+                      1. Your device
+                      <small className="block font-normal text-[#56608a] text-[11px] mt-1">
+                        PDF opened here
+                      </small>
+                    </div>
+                    <div className="p-3 sm:p-3.5 rounded-[12px] bg-[#f6f7fb] font-semibold text-[13px] text-[#56608a] line-through opacity-55">
+                      2. Server
+                      <small className="block font-normal text-[#56608a] text-[11px] mt-1">
+                        Skipped
+                      </small>
+                    </div>
+                    <div className="p-3 sm:p-3.5 rounded-[12px] bg-[#f6f7fb] font-semibold text-[13px] text-[#101936]">
+                      3. Your device
+                      <small className="block font-normal text-[#56608a] text-[11px] mt-1">
+                        Saved straight back
+                      </small>
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
 

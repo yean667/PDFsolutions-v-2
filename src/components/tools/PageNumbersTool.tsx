@@ -223,40 +223,31 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in font-sans">
-      {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-5">
-        <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">
-          Home
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
+      {/* Reference .back link & badge */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <a
+          href="/tools"
+          onClick={(e) => { e.preventDefault(); onNavigateTools(); }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
+        >
+          <span>← Back to all tools</span>
         </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigateTools(); }} className="hover:text-[#202938] transition-colors">
-          All Tools
-        </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <span className="text-[#202938] font-medium" aria-current="page">Add Page Numbers</span>
-      </nav>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-8 pb-5 border-b border-[#DFE2DF]">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shadow-2xs">
-              <Binary className="w-5 h-5 text-[#3867C8]" strokeWidth={1.75} />
-            </div>
-            <h1 className="text-2xl sm:text-[30px] font-semibold text-[#202938] tracking-tight">
-              {toolData.h1 || 'Add Page Numbers to PDF Online'}
-            </h1>
-          </div>
-          <p className="mt-2 text-sm text-[#667085] max-w-2xl">
-            Insert sequential page numbers with customized position, format, font size, and cover page exclusions.
-          </p>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+          <span>100% Client-Side</span>
         </div>
+      </div>
 
-        <div className="text-xs text-[#667085] flex items-center gap-1.5 shrink-0 self-start sm:self-auto bg-white px-3 py-1.5 rounded-lg border border-[#DFE2DF]">
-          <ShieldCheck className="w-4 h-4 text-[#16845B]" />
-          <span>Local browser processing · 100% private</span>
-        </div>
+      {/* Reference .tp Header */}
+      <div className="mb-7">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+          {toolData.h1 || 'Add Page Numbers to PDF Online'}
+        </h1>
+        <p className="mt-2.5 text-[16px] text-[#56608a] max-w-[58ch] font-normal leading-[1.55]">
+          Insert sequential page numbers with customized position, format, font size, and cover page exclusions.
+        </p>
       </div>
 
       {error && (
@@ -298,8 +289,8 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
 
           {/* Numbered Document Live Preview */}
           <div className="mt-6">
-            <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+            <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
               <span>Preview Numbered Document</span>
             </h3>
             <PdfViewer data={outputBuffer} title={`${file.name} (Numbered)`} />
@@ -308,16 +299,16 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
       ) : (
         <div className="space-y-6">
           {/* File summary */}
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
+          <div className="bg-white border border-[#dde1f0] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-center text-[#2f4bff] shrink-0">
                 <FileCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#202938] truncate">
+                <h3 className="text-sm font-semibold text-[#101936] truncate">
                   {file.name}
                 </h3>
-                <p className="text-xs text-[#667085] flex items-center gap-2 mt-0.5">
+                <p className="text-xs text-[#56608a] flex items-center gap-2 mt-0.5">
                   <span className="tabular-nums font-mono">{formatBytes(file.size)}</span>
                   <span>·</span>
                   <span>{pageCount} total {pageCount === 1 ? 'page' : 'pages'}</span>
@@ -327,7 +318,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
 
             <button
               onClick={handleReset}
-              className="h-8 px-2.5 text-xs text-[#667085] hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+              className="h-8 px-2.5 text-xs text-[#56608a] hover:text-red-600 rounded-lg transition-colors cursor-pointer"
             >
               Change File
             </button>
@@ -337,16 +328,16 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             
             {/* Options Panel (7 cols) */}
-            <div className="lg:col-span-7 bg-white border border-[#DFE2DF] rounded-xl p-5 space-y-4 shadow-2xs">
-              <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#667085] border-b border-[#DFE2DF] pb-3">
-                <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
+            <div className="lg:col-span-7 bg-white border border-[#dde1f0] rounded-xl p-5 space-y-4 shadow-2xs">
+              <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#56608a] border-b border-[#dde1f0] pb-3">
+                <Sliders className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Numbering Settings</span>
               </div>
 
               {/* Placement: Top / Bottom + Alignment */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                  <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                     Vertical Position
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -355,8 +346,8 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                       onClick={() => setVerticalPos('bottom')}
                       className={`py-1.5 px-3 text-center text-xs font-medium rounded-md border transition-all cursor-pointer ${
                         verticalPos === 'bottom'
-                          ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                          : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                          ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                          : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                       }`}
                     >
                       Bottom Footer
@@ -366,8 +357,8 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                       onClick={() => setVerticalPos('top')}
                       className={`py-1.5 px-3 text-center text-xs font-medium rounded-md border transition-all cursor-pointer ${
                         verticalPos === 'top'
-                          ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                          : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                          ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                          : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                       }`}
                     >
                       Top Header
@@ -376,7 +367,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                  <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                     Horizontal Alignment
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -387,8 +378,8 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                         onClick={() => setHorizontalPos(align)}
                         className={`py-1.5 px-2 text-center text-xs font-medium rounded-md border capitalize transition-all cursor-pointer ${
                           horizontalPos === align
-                            ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                            : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                            ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                            : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                         }`}
                       >
                         {align}
@@ -400,7 +391,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
 
               {/* Number Format */}
               <div>
-                <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                   Number Format
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -411,8 +402,8 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                       onClick={() => setFormat(fmt)}
                       className={`py-1.5 px-2.5 rounded-md border text-center text-xs font-medium transition-all cursor-pointer ${
                         format === fmt
-                          ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                          : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#E8EDF5]'
+                          ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                          : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                       }`}
                     >
                       {fmt}
@@ -424,7 +415,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
               {/* Starting Number, Font Size & Skip Cover */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <div>
-                  <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                  <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                     Start At
                   </label>
                   <input
@@ -433,18 +424,18 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                     max="1000"
                     value={startNumber}
                     onChange={(e) => setStartNumber(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                    className="w-full h-9 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-mono text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none"
+                    className="w-full h-9 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-mono text-[#101936] focus:border-[#2f4bff] focus:bg-white outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                  <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                     Font Size
                   </label>
                   <select
                     value={fontSize}
                     onChange={(e) => setFontSize(parseInt(e.target.value, 10))}
-                    className="w-full h-9 px-2.5 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none cursor-pointer"
+                    className="w-full h-9 px-2.5 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] focus:border-[#2f4bff] focus:bg-white outline-none cursor-pointer"
                   >
                     <option value={9}>Small (9pt)</option>
                     <option value={10}>Standard (10pt)</option>
@@ -454,14 +445,14 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                 </div>
 
                 <div className="flex flex-col justify-end">
-                  <label className="flex items-center gap-2 h-9 px-3 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] cursor-pointer">
+                  <label className="flex items-center gap-2 h-9 px-3 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={skipFirstPage}
                       onChange={(e) => setSkipFirstPage(e.target.checked)}
-                      className="accent-[#3867C8] w-3.5 h-3.5 rounded cursor-pointer"
+                      className="accent-[#2f4bff] w-3.5 h-3.5 rounded cursor-pointer"
                     />
-                    <span className="text-xs font-medium text-[#202938]">
+                    <span className="text-xs font-medium text-[#101936]">
                       Skip Cover Page
                     </span>
                   </label>
@@ -470,10 +461,10 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
             </div>
 
             {/* Live Placement Preview (5 cols) */}
-            <div className="lg:col-span-5 bg-white border border-[#DFE2DF] rounded-xl p-5 flex flex-col items-center justify-between shadow-2xs">
-              <div className="w-full flex items-center justify-between mb-3 pb-2.5 border-b border-[#DFE2DF]">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#667085]">
-                  <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+            <div className="lg:col-span-5 bg-white border border-[#dde1f0] rounded-xl p-5 flex flex-col items-center justify-between shadow-2xs">
+              <div className="w-full flex items-center justify-between mb-3 pb-2.5 border-b border-[#dde1f0]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#56608a]">
+                  <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>Live Page Preview</span>
                 </div>
 
@@ -483,19 +474,19 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                       type="button"
                       onClick={() => setPreviewPage((p) => Math.max(1, p - 1))}
                       disabled={previewPage <= 1}
-                      className="w-6 h-6 rounded border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                      className="w-6 h-6 rounded border border-[#dde1f0] bg-[#f6f7fb] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center justify-center text-[#101936] cursor-pointer"
                       title="Previous page"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-[11px] font-mono text-[#202938] px-1">
+                    <span className="text-[11px] font-mono text-[#101936] px-1">
                       {previewPage} / {pageCount}
                     </span>
                     <button
                       type="button"
                       onClick={() => setPreviewPage((p) => Math.min(pageCount, p + 1))}
                       disabled={previewPage >= pageCount}
-                      className="w-6 h-6 rounded border border-[#DFE2DF] bg-[#F0F1ED] hover:bg-[#E8EDF5] disabled:opacity-40 flex items-center justify-center text-[#202938] cursor-pointer"
+                      className="w-6 h-6 rounded border border-[#dde1f0] bg-[#f6f7fb] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center justify-center text-[#101936] cursor-pointer"
                       title="Next page"
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -506,7 +497,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
 
               {/* Actual PDF Sheet Preview with Live Overlay */}
               <div
-                className="relative w-full max-w-[260px] bg-white rounded-lg border border-[#DFE2DF] overflow-hidden shadow-xs flex items-center justify-center"
+                className="relative w-full max-w-[260px] bg-white rounded-lg border border-[#dde1f0] overflow-hidden shadow-xs flex items-center justify-center"
                 style={{ aspectRatio: `${previewPageAspect}` }}
               >
                 {previewImageUrl ? (
@@ -516,10 +507,10 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                     className="w-full h-full object-contain select-none pointer-events-none"
                   />
                 ) : (
-                  <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center bg-[#F0F1ED] text-xs text-[#667085]">
+                  <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center bg-[#f6f7fb] text-xs text-[#56608a]">
                     {isRenderingPreview ? (
                       <>
-                        <div className="w-5 h-5 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin mb-2" />
+                        <div className="w-5 h-5 border-2 border-[#2f4bff] border-t-transparent rounded-full animate-spin mb-2" />
                         <span>Rendering page {previewPage}...</span>
                       </>
                     ) : (
@@ -530,7 +521,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
 
                 {/* Live Page Number Overlay */}
                 {skipFirstPage && previewPage === 1 ? (
-                  <div className="absolute inset-x-3 bottom-3 bg-[#202938]/85 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-md text-center shadow-xs">
+                  <div className="absolute inset-x-3 bottom-3 bg-[#101936]/85 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-md text-center shadow-xs">
                     Cover page skipped — numbering starts on Page 2
                   </div>
                 ) : (
@@ -546,7 +537,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                     }`}
                   >
                     <span
-                      className="px-2 py-0.5 rounded bg-[#EDF3FF]/95 border border-[#3867C8]/40 text-[#202938] font-mono font-semibold shadow-2xs transition-all"
+                      className="px-2 py-0.5 rounded bg-[#f6f7fb]/95 border border-[#2f4bff]/40 text-[#101936] font-mono font-semibold shadow-2xs transition-all"
                       style={{
                         fontSize: `${Math.max(9, Math.min(15, fontSize))}px`,
                       }}
@@ -557,7 +548,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
                 )}
               </div>
 
-              <span className="text-[11px] text-[#667085] mt-3 text-center">
+              <span className="text-[11px] text-[#56608a] mt-3 text-center">
                 {skipFirstPage
                   ? `Cover Page 1 skipped · ${pageCount > 1 ? 'Use arrows above to inspect Page 2' : 'Single-page PDF'}`
                   : `Live preview on Page ${previewPage} of ${pageCount}`}
@@ -570,7 +561,7 @@ export function PageNumbersTool({ onBack: _onBack, onNavigateHome, onNavigateToo
             <button
               onClick={handleApply}
               disabled={isProcessing}
-              className="w-full sm:w-auto h-10 px-6 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-40 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
+              className="w-full sm:w-auto h-10 px-6 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-40 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer shadow-xs"
             >
               {isProcessing ? (
                 <>

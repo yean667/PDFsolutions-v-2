@@ -445,40 +445,31 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in font-sans">
-      {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#667085] mb-5">
-        <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} className="hover:text-[#202938] transition-colors">
-          Home
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
+      {/* Reference .back link & badge */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <a
+          href="/tools"
+          onClick={(e) => { e.preventDefault(); onNavigateTools(); }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
+        >
+          <span>← Back to all tools</span>
         </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <a href="/tools" onClick={(e) => { e.preventDefault(); onNavigateTools(); }} className="hover:text-[#202938] transition-colors">
-          All Tools
-        </a>
-        <ChevronRight className="w-3.5 h-3.5 text-[#98A2B3]" />
-        <span className="text-[#202938] font-medium" aria-current="page">Watermark PDF</span>
-      </nav>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-8 pb-5 border-b border-[#DFE2DF]">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shadow-2xs">
-              <Droplet className="w-5 h-5 text-[#3867C8]" strokeWidth={1.75} />
-            </div>
-            <h1 className="text-2xl sm:text-[30px] font-semibold text-[#202938] tracking-tight">
-              {toolData.h1 || 'Add Watermark to PDF Online'}
-            </h1>
-          </div>
-          <p className="mt-2 text-sm text-[#667085] max-w-2xl">
-            Interactive drag-and-drop watermark editor. Stamp custom text, confidential notices, or corporate logo images directly onto PDF pages.
-          </p>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />
+          <span>100% Client-Side</span>
         </div>
+      </div>
 
-        <div className="text-xs text-[#667085] flex items-center gap-1.5 shrink-0 self-start sm:self-auto bg-white px-3 py-1.5 rounded-lg border border-[#DFE2DF]">
-          <ShieldCheck className="w-4 h-4 text-[#16845B]" />
-          <span>Local browser processing · 100% private</span>
-        </div>
+      {/* Reference .tp Header */}
+      <div className="mb-7">
+        <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+          {toolData.h1 || 'Add Watermark to PDF Online'}
+        </h1>
+        <p className="mt-2.5 text-[16px] text-[#56608a] max-w-[58ch] font-normal leading-[1.55]">
+          Interactive drag-and-drop watermark editor. Stamp custom text, confidential notices, or corporate logo images directly onto PDF pages.
+        </p>
       </div>
 
       {error && (
@@ -520,8 +511,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
           />
 
           <div className="mt-6">
-            <h3 className="text-xs uppercase tracking-wider font-semibold text-[#667085] mb-3 flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#3867C8]" />
+            <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
               <span>Preview Watermarked Document</span>
             </h3>
             <PdfViewer data={outputBuffer} title={`${file.name} (Watermarked)`} />
@@ -531,26 +522,26 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
         /* Interactive Watermark Editor Workspace */
         <div className="space-y-6">
           {/* File bar */}
-          <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
+          <div className="bg-white border border-[#dde1f0] rounded-xl p-4 flex items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#F0F1ED] border border-[#DFE2DF] flex items-center justify-center text-[#3867C8] shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-center text-[#2f4bff] shrink-0">
                 <FileCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#202938] truncate">
+                <h3 className="text-sm font-semibold text-[#101936] truncate">
                   {file.name}
                 </h3>
-                <p className="text-xs text-[#667085] flex items-center gap-2 mt-0.5">
+                <p className="text-xs text-[#56608a] flex items-center gap-2 mt-0.5">
                   <span className="tabular-nums font-mono">{formatBytes(file.size)}</span>
                   <span>·</span>
-                  <span className="font-medium text-[#202938]">{pageCount} total {pageCount === 1 ? 'page' : 'pages'} detected</span>
+                  <span className="font-medium text-[#101936]">{pageCount} total {pageCount === 1 ? 'page' : 'pages'} detected</span>
                 </p>
               </div>
             </div>
 
             <button
               onClick={handleReset}
-              className="h-8 px-3 text-xs text-[#667085] hover:text-red-600 rounded-lg transition-colors cursor-pointer border border-[#DFE2DF] bg-white hover:bg-[#F9FAFB]"
+              className="h-8 px-3 text-xs text-[#56608a] hover:text-red-600 rounded-lg transition-colors cursor-pointer border border-[#dde1f0] bg-white hover:bg-[#f6f7fb]"
             >
               Change File
             </button>
@@ -562,20 +553,20 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
             <div className="lg:col-span-5 space-y-5">
               
               {/* Type Switcher: Text vs Image */}
-              <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#667085]">
-                  <Layers className="w-3.5 h-3.5 text-[#3867C8]" />
+              <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#56608a]">
+                  <Layers className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>Watermark Type</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 bg-[#F0F1ED] p-1 rounded-lg">
+                <div className="grid grid-cols-2 gap-2 bg-[#f6f7fb] p-1 rounded-lg">
                   <button
                     type="button"
                     onClick={() => setWatermarkType('text')}
                     className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       watermarkType === 'text'
-                        ? 'bg-white text-[#3867C8] shadow-xs'
-                        : 'text-[#667085] hover:text-[#202938]'
+                        ? 'bg-white text-[#2f4bff] shadow-xs'
+                        : 'text-[#56608a] hover:text-[#101936]'
                     }`}
                   >
                     <Type className="w-3.5 h-3.5" />
@@ -587,8 +578,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                     onClick={() => setWatermarkType('image')}
                     className={`py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       watermarkType === 'image'
-                        ? 'bg-white text-[#3867C8] shadow-xs'
-                        : 'text-[#667085] hover:text-[#202938]'
+                        ? 'bg-white text-[#2f4bff] shadow-xs'
+                        : 'text-[#56608a] hover:text-[#101936]'
                     }`}
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
@@ -600,7 +591,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                 {watermarkType === 'text' ? (
                   <div className="space-y-3.5 pt-1">
                     <div>
-                      <label className="text-xs font-semibold text-[#202938] block mb-1">
+                      <label className="text-xs font-semibold text-[#101936] block mb-1">
                         Watermark Text
                       </label>
                       <input
@@ -608,7 +599,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                         value={text}
                         onChange={(e) => setText(e.target.value)}
                         placeholder="e.g. CONFIDENTIAL"
-                        className="w-full h-9 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none transition-colors"
+                        className="w-full h-9 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] focus:border-[#2f4bff] focus:bg-white outline-none transition-colors"
                       />
                       {/* Presets */}
                       <div className="flex flex-wrap gap-1 mt-2">
@@ -619,8 +610,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                             onClick={() => setText(preset)}
                             className={`px-2 py-0.5 text-[10px] font-medium rounded border transition-colors cursor-pointer ${
                               text === preset
-                                ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]'
-                                : 'bg-white border-[#DFE2DF] text-[#667085] hover:bg-[#F0F1ED]'
+                                ? 'bg-[#f6f7fb] border-[#2f4bff] text-[#2f4bff]'
+                                : 'bg-white border-[#dde1f0] text-[#56608a] hover:bg-[#f6f7fb]'
                             }`}
                           >
                             {preset}
@@ -630,13 +621,13 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                     </div>
 
                     <div>
-                      <label className="text-xs font-semibold text-[#202938] block mb-1">
+                      <label className="text-xs font-semibold text-[#101936] block mb-1">
                         Font Family
                       </label>
                       <select
                         value={fontFamily}
                         onChange={(e) => setFontFamily(e.target.value)}
-                        className="w-full h-9 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-medium text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none cursor-pointer"
+                        className="w-full h-9 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-medium text-[#101936] focus:border-[#2f4bff] focus:bg-white outline-none cursor-pointer"
                       >
                         {FONT_FAMILIES.map((f) => (
                           <option key={f.name} value={f.value} style={{ fontFamily: f.value }}>
@@ -648,9 +639,9 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <div className="flex justify-between text-xs font-medium text-[#667085] mb-1">
+                        <div className="flex justify-between text-xs font-medium text-[#56608a] mb-1">
                           <span>Font Size</span>
-                          <span className="text-[#3867C8] font-mono font-semibold">{fontSize}pt</span>
+                          <span className="text-[#2f4bff] font-mono font-semibold">{fontSize}pt</span>
                         </div>
                         <input
                           type="range"
@@ -659,7 +650,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                           step="2"
                           value={fontSize}
                           onChange={(e) => setFontSize(parseInt(e.target.value, 10))}
-                          className="w-full accent-[#3867C8] cursor-pointer"
+                          className="w-full accent-[#2f4bff] cursor-pointer"
                         />
                       </div>
 
@@ -668,7 +659,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                           type="button"
                           onClick={() => setBold(!bold)}
                           className={`h-9 px-3 rounded-lg border text-xs font-bold transition-all cursor-pointer flex-1 ${
-                            bold ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]' : 'bg-white border-[#DFE2DF] text-[#667085]'
+                            bold ? 'bg-[#f6f7fb] border-[#2f4bff] text-[#2f4bff]' : 'bg-white border-[#dde1f0] text-[#56608a]'
                           }`}
                         >
                           Bold
@@ -677,7 +668,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                           type="button"
                           onClick={() => setItalic(!italic)}
                           className={`h-9 px-3 rounded-lg border text-xs italic font-serif transition-all cursor-pointer flex-1 ${
-                            italic ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]' : 'bg-white border-[#DFE2DF] text-[#667085]'
+                            italic ? 'bg-[#f6f7fb] border-[#2f4bff] text-[#2f4bff]' : 'bg-white border-[#dde1f0] text-[#56608a]'
                           }`}
                         >
                           Italic
@@ -687,7 +678,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
 
                     {/* Color selection */}
                     <div>
-                      <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                      <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                         Font Color
                       </label>
                       <div className="flex items-center gap-2">
@@ -695,7 +686,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                           type="color"
                           value={textColor}
                           onChange={(e) => setTextColor(e.target.value)}
-                          className="w-8 h-8 rounded-lg border border-[#DFE2DF] cursor-pointer p-0.5 bg-white shrink-0"
+                          className="w-8 h-8 rounded-lg border border-[#dde1f0] cursor-pointer p-0.5 bg-white shrink-0"
                         />
                         <div className="flex flex-wrap gap-1.5 flex-1">
                           {COLOR_SWATCHES.map((swatch) => (
@@ -706,8 +697,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                               title={swatch.name}
                               className={`w-6 h-6 rounded-full border transition-all cursor-pointer ${
                                 textColor.toLowerCase() === swatch.hex.toLowerCase()
-                                  ? 'ring-2 ring-[#3867C8] ring-offset-1 scale-110'
-                                  : 'border-[#DFE2DF] hover:scale-105'
+                                  ? 'ring-2 ring-[#2f4bff] ring-offset-1 scale-110'
+                                  : 'border-[#dde1f0] hover:scale-105'
                               }`}
                               style={{ backgroundColor: swatch.hex }}
                             />
@@ -720,29 +711,29 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                   /* Image / Logo Watermark Controls */
                   <div className="space-y-3.5 pt-1">
                     <div>
-                      <label className="text-xs font-semibold text-[#202938] block mb-1">
+                      <label className="text-xs font-semibold text-[#101936] block mb-1">
                         Select Watermark Image / Logo
                       </label>
                       
                       {imageDataUrl ? (
-                        <div className="bg-[#F0F1ED] border border-[#DFE2DF] rounded-xl p-3 flex items-center justify-between gap-3">
+                        <div className="bg-[#f6f7fb] border border-[#dde1f0] rounded-xl p-3 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <img
                               src={imageDataUrl}
                               alt="Watermark Logo Preview"
-                              className="w-12 h-12 object-contain bg-white rounded-lg border border-[#DFE2DF] p-1 shrink-0"
+                              className="w-12 h-12 object-contain bg-white rounded-lg border border-[#dde1f0] p-1 shrink-0"
                             />
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-[#202938] truncate">
+                              <p className="text-xs font-semibold text-[#101936] truncate">
                                 {imageFile?.name || 'Watermark Logo'}
                               </p>
-                              <p className="text-[11px] text-[#667085] uppercase font-mono">
+                              <p className="text-[11px] text-[#56608a] uppercase font-mono">
                                 {imageMimeType.replace('image/', '')}
                               </p>
                             </div>
                           </div>
 
-                          <label className="h-7 px-2.5 text-[11px] font-medium text-[#3867C8] bg-white border border-[#DFE2DF] hover:bg-[#EDF3FF] rounded-md flex items-center gap-1 cursor-pointer transition-colors">
+                          <label className="h-7 px-2.5 text-[11px] font-medium text-[#2f4bff] bg-white border border-[#dde1f0] hover:bg-[#f6f7fb] rounded-md flex items-center gap-1 cursor-pointer transition-colors">
                             <Upload className="w-3 h-3" />
                             <span>Change</span>
                             <input
@@ -754,13 +745,13 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                           </label>
                         </div>
                       ) : (
-                        <label className="border-2 border-dashed border-[#DFE2DF] hover:border-[#3867C8] bg-[#F0F1ED] hover:bg-[#EDF3FF] rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors group text-center">
-                          <Upload className="w-6 h-6 text-[#667085] group-hover:text-[#3867C8]" />
+                        <label className="border-2 border-dashed border-[#dde1f0] hover:border-[#2f4bff] bg-[#f6f7fb] hover:bg-[#f6f7fb] rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors group text-center">
+                          <Upload className="w-6 h-6 text-[#56608a] group-hover:text-[#2f4bff]" />
                           <div>
-                            <span className="text-xs font-semibold text-[#202938] group-hover:text-[#3867C8]">
+                            <span className="text-xs font-semibold text-[#101936] group-hover:text-[#2f4bff]">
                               Upload PNG / JPG Logo
                             </span>
-                            <p className="text-[11px] text-[#667085] mt-0.5">
+                            <p className="text-[11px] text-[#56608a] mt-0.5">
                               Supports transparent PNGs & high-res branding logos
                             </p>
                           </div>
@@ -775,14 +766,14 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-xs font-medium text-[#667085]">Maintain Aspect Ratio</span>
+                      <span className="text-xs font-medium text-[#56608a]">Maintain Aspect Ratio</span>
                       <button
                         type="button"
                         onClick={() => setLockAspectRatio(!lockAspectRatio)}
                         className={`px-2.5 py-1 rounded-md border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                           lockAspectRatio
-                            ? 'bg-[#EDF3FF] border-[#3867C8] text-[#3867C8]'
-                            : 'bg-white border-[#DFE2DF] text-[#667085]'
+                            ? 'bg-[#f6f7fb] border-[#2f4bff] text-[#2f4bff]'
+                            : 'bg-white border-[#dde1f0] text-[#56608a]'
                         }`}
                       >
                         {lockAspectRatio ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
@@ -794,18 +785,18 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
               </div>
 
               {/* Shared Options: Opacity, Angle, Presets, Target Pages */}
-              <div className="bg-white border border-[#DFE2DF] rounded-xl p-4 shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#667085]">
-                  <Sliders className="w-3.5 h-3.5 text-[#3867C8]" />
+              <div className="bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#56608a]">
+                  <Sliders className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>Position & Page Scope</span>
                 </div>
 
                 {/* Opacity & Rotation */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="flex justify-between text-xs font-medium text-[#667085] mb-1">
+                    <div className="flex justify-between text-xs font-medium text-[#56608a] mb-1">
                       <span>Opacity</span>
-                      <span className="text-[#3867C8] font-mono font-semibold">{Math.round(opacity * 100)}%</span>
+                      <span className="text-[#2f4bff] font-mono font-semibold">{Math.round(opacity * 100)}%</span>
                     </div>
                     <input
                       type="range"
@@ -814,14 +805,14 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                       step="0.05"
                       value={opacity}
                       onChange={(e) => setOpacity(parseFloat(e.target.value))}
-                      className="w-full accent-[#3867C8] cursor-pointer"
+                      className="w-full accent-[#2f4bff] cursor-pointer"
                     />
                   </div>
 
                   <div>
-                    <div className="flex justify-between text-xs font-medium text-[#667085] mb-1">
+                    <div className="flex justify-between text-xs font-medium text-[#56608a] mb-1">
                       <span>Rotation</span>
-                      <span className="text-[#3867C8] font-mono font-semibold">{rotation}°</span>
+                      <span className="text-[#2f4bff] font-mono font-semibold">{rotation}°</span>
                     </div>
                     <input
                       type="range"
@@ -830,14 +821,14 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                       step="5"
                       value={rotation}
                       onChange={(e) => setRotation(parseInt(e.target.value, 10))}
-                      className="w-full accent-[#3867C8] cursor-pointer"
+                      className="w-full accent-[#2f4bff] cursor-pointer"
                     />
                   </div>
                 </div>
 
                 {/* Preset Location Buttons */}
                 <div>
-                  <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                  <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                     Quick Position Presets
                   </label>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -851,7 +842,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                         key={pos.id}
                         type="button"
                         onClick={() => applyPresetPosition(pos.id as any)}
-                        className="py-1.5 text-[11px] font-medium text-[#667085] bg-white hover:bg-[#EDF3FF] hover:text-[#3867C8] hover:border-[#3867C8] border border-[#DFE2DF] rounded-md transition-all cursor-pointer text-center"
+                        className="py-1.5 text-[11px] font-medium text-[#56608a] bg-white hover:bg-[#f6f7fb] hover:text-[#2f4bff] hover:border-[#2f4bff] border border-[#dde1f0] rounded-md transition-all cursor-pointer text-center"
                       >
                         {pos.label}
                       </button>
@@ -861,7 +852,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
 
                 {/* Target Pages */}
                 <div>
-                  <label className="text-xs font-semibold text-[#202938] block mb-1.5">
+                  <label className="text-xs font-semibold text-[#101936] block mb-1.5">
                     Apply To Pages
                   </label>
                   <div className="grid grid-cols-3 gap-1.5 mb-2">
@@ -878,8 +869,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                         onClick={() => setTargetPages(scope.id as any)}
                         className={`py-1.5 px-2 text-center text-xs font-medium rounded-md border transition-all cursor-pointer ${
                           targetPages === scope.id
-                            ? 'border-[#3867C8] bg-[#EDF3FF] text-[#3867C8] font-semibold'
-                            : 'border-[#DFE2DF] bg-white text-[#667085] hover:bg-[#F0F1ED]'
+                            ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#2f4bff] font-semibold'
+                            : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
                         }`}
                       >
                         {scope.label}
@@ -893,7 +884,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                       value={customPagesText}
                       onChange={(e) => setCustomPagesText(e.target.value)}
                       placeholder="e.g. 1, 3, 5-8"
-                      className="w-full h-8 px-3 bg-[#F0F1ED] border border-[#DFE2DF] rounded-lg text-xs font-mono text-[#202938] focus:border-[#3867C8] focus:bg-white outline-none"
+                      className="w-full h-8 px-3 bg-[#f6f7fb] border border-[#dde1f0] rounded-lg text-xs font-mono text-[#101936] focus:border-[#2f4bff] focus:bg-white outline-none"
                     />
                   )}
                 </div>
@@ -903,7 +894,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
               <button
                 onClick={handleApply}
                 disabled={isProcessing || (watermarkType === 'text' && !text.trim()) || (watermarkType === 'image' && !imageDataUrl)}
-                className="w-full h-11 bg-[#3867C8] hover:bg-[#2E57AD] disabled:opacity-40 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+                className="w-full h-11 bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-40 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
               >
                 {isProcessing ? (
                   <>
@@ -923,29 +914,29 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
             <div className="lg:col-span-7 space-y-3">
               
               {/* Preview Bar Controls: Page Navigation & Zoom */}
-              <div className="bg-white border border-[#DFE2DF] rounded-xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-2xs">
+              <div className="bg-white border border-[#dde1f0] rounded-xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-2xs">
                 {/* Page Navigation */}
                 <div className="flex items-center gap-2 text-xs">
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage <= 1}
-                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] disabled:opacity-30 cursor-pointer"
+                    className="p-1 rounded-md border border-[#dde1f0] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer"
                     title="Previous Page"
                   >
-                    <ChevronLeft className="w-4 h-4 text-[#202938]" />
+                    <ChevronLeft className="w-4 h-4 text-[#101936]" />
                   </button>
 
-                  <span className="font-medium text-[#202938] text-xs">
+                  <span className="font-medium text-[#101936] text-xs">
                     Page <span className="font-semibold">{currentPage}</span> of {pageCount}
                   </span>
 
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(pageCount, p + 1))}
                     disabled={currentPage >= pageCount}
-                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] disabled:opacity-30 cursor-pointer"
+                    className="p-1 rounded-md border border-[#dde1f0] hover:bg-[#f6f7fb] disabled:opacity-30 cursor-pointer"
                     title="Next Page"
                   >
-                    <ChevronRight className="w-4 h-4 text-[#202938]" />
+                    <ChevronRight className="w-4 h-4 text-[#101936]" />
                   </button>
                 </div>
 
@@ -953,35 +944,35 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                 <div className="flex items-center gap-2 text-xs">
                   <button
                     onClick={() => setZoomScale((z) => Math.max(0.6, z - 0.15))}
-                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] cursor-pointer"
+                    className="p-1 rounded-md border border-[#dde1f0] hover:bg-[#f6f7fb] cursor-pointer"
                     title="Zoom Out"
                   >
-                    <ZoomOut className="w-3.5 h-3.5 text-[#202938]" />
+                    <ZoomOut className="w-3.5 h-3.5 text-[#101936]" />
                   </button>
 
-                  <span className="font-mono text-[11px] text-[#667085] min-w-[40px] text-center">
+                  <span className="font-mono text-[11px] text-[#56608a] min-w-[40px] text-center">
                     {Math.round(zoomScale * 100)}%
                   </span>
 
                   <button
                     onClick={() => setZoomScale((z) => Math.min(2.0, z + 0.15))}
-                    className="p-1 rounded-md border border-[#DFE2DF] hover:bg-[#F0F1ED] cursor-pointer"
+                    className="p-1 rounded-md border border-[#dde1f0] hover:bg-[#f6f7fb] cursor-pointer"
                     title="Zoom In"
                   >
-                    <ZoomIn className="w-3.5 h-3.5 text-[#202938]" />
+                    <ZoomIn className="w-3.5 h-3.5 text-[#101936]" />
                   </button>
                 </div>
               </div>
 
               {/* Interactive PDF Page Preview Container */}
               <div
-                className="bg-[#E7E9E7] border border-[#DFE2DF] rounded-xl p-6 flex items-center justify-center min-h-[520px] overflow-auto relative shadow-inner select-none"
+                className="bg-[#dde1f0] border border-[#dde1f0] rounded-xl p-6 flex items-center justify-center min-h-[520px] overflow-auto relative shadow-inner select-none"
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
               >
                 {isLoadingPages && (
-                  <div className="absolute inset-0 bg-white/70 backdrop-blur-2xs z-20 flex items-center justify-center gap-2 text-xs font-semibold text-[#3867C8]">
-                    <div className="w-4 h-4 border-2 border-[#3867C8] border-t-transparent rounded-full animate-spin" />
+                  <div className="absolute inset-0 bg-white/70 backdrop-blur-2xs z-20 flex items-center justify-center gap-2 text-xs font-semibold text-[#2f4bff]">
+                    <div className="w-4 h-4 border-2 border-[#2f4bff] border-t-transparent rounded-full animate-spin" />
                     <span>Loading Page {currentPage}...</span>
                   </div>
                 )}
@@ -989,7 +980,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                 {/* PDF Canvas with Drag-and-Drop Watermark Overlay */}
                 <div
                   ref={previewContainerRef}
-                  className="relative bg-white shadow-lg rounded border border-[#DFE2DF] inline-block"
+                  className="relative bg-white shadow-lg rounded border border-[#dde1f0] inline-block"
                   style={{
                     transform: `scale(${zoomScale})`,
                     transformOrigin: 'top center',
@@ -1002,7 +993,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                   {/* Drag-and-Drop Watermark Overlay Bounding Box */}
                   <div
                     onPointerDown={(e) => handlePointerDown(e, 'move')}
-                    className="absolute cursor-move border-2 border-[#3867C8] group rounded transition-colors"
+                    className="absolute cursor-move border-2 border-[#2f4bff] group rounded transition-colors"
                     style={{
                       left: `${normX * 100}%`,
                       top: `${normY * 100}%`,
@@ -1037,7 +1028,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                           className="max-w-full max-h-full object-contain pointer-events-none"
                         />
                       ) : (
-                        <div className="text-xs text-[#3867C8] font-semibold flex items-center gap-1 bg-white/80 px-2 py-1 rounded">
+                        <div className="text-xs text-[#2f4bff] font-semibold flex items-center gap-1 bg-white/80 px-2 py-1 rounded">
                           <ImageIcon className="w-3.5 h-3.5" />
                           <span>Upload Image Logo</span>
                         </div>
@@ -1047,57 +1038,57 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                     {/* Rotation Handle Top Center */}
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'rotate')}
-                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#3867C8] text-white flex items-center justify-center cursor-grab active:cursor-grabbing shadow-sm hover:scale-110 transition-transform"
+                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#2f4bff] text-white flex items-center justify-center cursor-grab active:cursor-grabbing shadow-sm hover:scale-110 transition-transform"
                       title="Drag to Rotate Angle"
                     >
                       <RotateCw className="w-3 h-3" />
                       {/* Connecting Line */}
-                      <div className="absolute top-5 left-1/2 -translate-x-1/2 w-0.5 h-2 bg-[#3867C8]" />
+                      <div className="absolute top-5 left-1/2 -translate-x-1/2 w-0.5 h-2 bg-[#2f4bff]" />
                     </div>
 
                     {/* Resize Corner Handles */}
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'nw')}
-                      className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nwse-resize shadow-xs"
+                      className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nwse-resize shadow-xs"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'ne')}
-                      className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nesw-resize shadow-xs"
+                      className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nesw-resize shadow-xs"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'se')}
-                      className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nwse-resize shadow-xs"
+                      className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nwse-resize shadow-xs"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'sw')}
-                      className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#3867C8] rounded-full cursor-nesw-resize shadow-xs"
+                      className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nesw-resize shadow-xs"
                     />
 
                     {/* Resize Edge Handles */}
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'n')}
-                      className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#3867C8] rounded-xs cursor-ns-resize"
+                      className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#2f4bff] rounded-xs cursor-ns-resize"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 's')}
-                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#3867C8] rounded-xs cursor-ns-resize"
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#2f4bff] rounded-xs cursor-ns-resize"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'w')}
-                      className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#3867C8] rounded-xs cursor-ew-resize"
+                      className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#2f4bff] rounded-xs cursor-ew-resize"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'e')}
-                      className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#3867C8] rounded-xs cursor-ew-resize"
+                      className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#2f4bff] rounded-xs cursor-ew-resize"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Helper Bar below Preview */}
-              <div className="flex items-center justify-between text-xs text-[#667085] px-1">
+              <div className="flex items-center justify-between text-xs text-[#56608a] px-1">
                 <div className="flex items-center gap-1.5">
-                  <Move className="w-3.5 h-3.5 text-[#3867C8]" />
+                  <Move className="w-3.5 h-3.5 text-[#2f4bff]" />
                   <span>Click and drag watermark box to position anywhere on page. Use top handle to rotate.</span>
                 </div>
                 <div className="tabular-nums font-mono text-[11px]">

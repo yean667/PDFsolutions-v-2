@@ -94,23 +94,23 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
   const activeCategoryLabel = activeCategoryObj?.label || 'All Tools';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 font-sans">
+    <div className="max-w-[1160px] mx-auto px-6 py-8 font-sans">
       
       {/* Compact Top Bar: Clean heading, category filters, and search aligned right */}
-      <div className="mb-4 sm:mb-5 space-y-3">
+      <div className="mb-6 space-y-4">
         
         {/* Row 1: Small Clean Heading */}
         <div className="flex items-center justify-between">
-          <h1 className="text-xl sm:text-2xl font-semibold text-[#202938] tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#101936] tracking-[-0.03em]">
             All PDF Tools
           </h1>
-          <span className="text-xs text-[#667085] font-medium hidden sm:inline">
+          <span className="text-[13px] text-[#56608a] font-bold hidden sm:inline">
             {displayedTools.length} {displayedTools.length === 1 ? 'tool' : 'tools'}
           </span>
         </div>
 
         {/* Row 2: Category Filter Bar on Left + Search Input on Right (desktop) */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           
           {/* Category Filter Buttons */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
@@ -121,10 +121,10 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`h-8 px-3 rounded-lg text-xs whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                  className={`h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer font-bold ${
                     isActive
-                      ? 'bg-[#3867C8] text-white shadow-2xs font-semibold'
-                      : 'bg-white border border-[#DFE2DF] text-[#667085] hover:bg-[#E8EDF5] hover:text-[#202938] font-medium'
+                      ? 'bg-[#101936] text-white'
+                      : 'bg-white border border-[#dde1f0] text-[#56608a] hover:border-[#2f4bff] hover:text-[#101936]'
                   }`}
                 >
                   {cat.label}
@@ -136,8 +136,8 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
           {/* Search Input Aligned to Right on Desktop */}
           <div className="relative min-w-[200px] md:w-64 shrink-0">
             <Search 
-              className="w-3.5 h-3.5 text-[#98A2B3] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" 
-              strokeWidth={1.75} 
+              className="w-4 h-4 text-[#56608a] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" 
+              strokeWidth={2} 
             />
             <input
               ref={searchInputRef}
@@ -146,7 +146,7 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={selectedCategory === 'all' ? "Search all tools..." : `Search in ${activeCategoryLabel}...`}
               aria-label="Search PDF tools"
-              className="w-full h-8 pl-8 pr-7 bg-white border border-[#DFE2DF] rounded-lg text-xs text-[#202938] placeholder-[#98A2B3] focus:border-[#3867C8] focus:ring-1 focus:ring-[#3867C8] outline-none transition-colors shadow-2xs"
+              className="w-full h-9 pl-9 pr-8 bg-white border border-[#dde1f0] rounded-full text-[13px] text-[#101936] placeholder-[#56608a] focus:border-[#2f4bff] outline-none transition-colors font-medium"
             />
             {searchQuery && (
               <button
@@ -154,7 +154,7 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
                   setSearchQuery('');
                   searchInputRef.current?.focus();
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#98A2B3] hover:text-[#202938] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#56608a] hover:text-[#101936] cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -168,12 +168,12 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
 
       {/* Single Continuous Responsive Grid for All Tools (No category headings) */}
       {displayedTools.length === 0 ? (
-        <div className="py-12 text-center bg-white rounded-xl border border-[#DFE2DF] p-6 shadow-2xs max-w-sm mx-auto my-6">
-          <div className="w-9 h-9 rounded-lg bg-[#EDF3FF] border border-[#3867C8]/20 flex items-center justify-center text-[#3867C8] mx-auto mb-2.5">
-            <Filter className="w-4 h-4 text-[#3867C8]" strokeWidth={1.75} />
+        <div className="py-12 text-center bg-white rounded-[18px] border border-[#dde1f0] p-8 max-w-sm mx-auto my-6">
+          <div className="w-10 h-10 rounded-[10px] bg-[#edf0ff] border border-[#dde1f0] flex items-center justify-center text-[#2f4bff] mx-auto mb-3">
+            <Filter className="w-4 h-4 text-[#2f4bff]" strokeWidth={2} />
           </div>
-          <h3 className="text-sm font-semibold text-[#202938]">No tools found</h3>
-          <p className="text-xs text-[#667085] mt-1 leading-relaxed">
+          <h3 className="font-display text-[17px] font-bold text-[#101936]">No tools found</h3>
+          <p className="text-[13.5px] text-[#56608a] mt-1 leading-relaxed">
             {searchQuery 
               ? `No tools matched "${searchQuery}". Try different keywords or clear your search.`
               : 'No tools in this category.'}
@@ -183,13 +183,13 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
               setSelectedCategory('all');
               setSearchQuery('');
             }}
-            className="mt-3.5 h-7.5 px-3.5 bg-[#3867C8] hover:bg-[#2E57AD] text-white text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-2xs"
+            className="mt-4 btn-pill btn-pill-primary text-[13px]"
           >
             Show All 29 Tools
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {displayedTools.map((tool) => (
             <ToolCard
               key={tool.id}
