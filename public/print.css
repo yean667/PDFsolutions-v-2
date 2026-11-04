@@ -1,0 +1,167 @@
+/**
+ * Print & PDF Generation Stylesheet (print.css)
+ * Ensures CSS Grid and Flexbox layouts from the HTML preview are inherited by the PDF print engine,
+ * prevents card-based question containers from splitting across pages, and constrains images/logos.
+ */
+
+@page {
+  size: auto;
+  margin: 8mm;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: hidden !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 1. Preserve CSS Grid and Flexbox layouts in print/PDF output */
+  .flex,
+  .d-flex,
+  .question-header,
+  .option-item,
+  .option,
+  .choice,
+  [style*="display: flex"],
+  [style*="display:flex"] {
+    display: flex !important;
+  }
+
+  .inline-flex,
+  .d-inline-flex,
+  [style*="display: inline-flex"],
+  [style*="display:inline-flex"] {
+    display: inline-flex !important;
+  }
+
+  .grid,
+  .d-grid,
+  .options-list,
+  .option-list,
+  .options-grid,
+  .choices-grid,
+  .card-grid,
+  [style*="display: grid"],
+  [style*="display:grid"] {
+    display: grid !important;
+  }
+
+  .inline-grid,
+  [style*="display: inline-grid"],
+  [style*="display:inline-grid"] {
+    display: inline-grid !important;
+  }
+
+  /* Prevent flex and grid items from overflowing page width */
+  .flex > *,
+  .grid > *,
+  .options-list > *,
+  .option-list > *,
+  .options-grid > *,
+  .card-grid > * {
+    min-width: 0;
+  }
+
+  /* 2. Explicitly prevent card-based question containers from splitting across pages */
+  .question,
+  .question-card,
+  .question-container,
+  .question-block,
+  .question-box,
+  .question-item,
+  .question-wrapper,
+  .q-card,
+  .q-item,
+  .q-block,
+  .q-container,
+  .mcq,
+  .mcq-card,
+  .mcq-item,
+  .problem,
+  .problem-card,
+  .card,
+  .section-box,
+  .diagram-box,
+  .figure-box,
+  .option-item,
+  .option,
+  .choice,
+  [data-question],
+  [data-question-id],
+  blockquote,
+  figure,
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid !important;
+  }
+
+  /* 3. Constrain all images and logos to prevent overflow during PDF rendering */
+  img,
+  .logo,
+  .logo-img,
+  [class*="logo"],
+  [id*="logo"],
+  header img,
+  .header img,
+  figure img,
+  .diagram-box img,
+  .question img,
+  .question-card img {
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  svg,
+  canvas {
+    max-width: 100% !important;
+    height: auto;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Tables & headings print rules */
+  table {
+    width: 100%;
+    max-width: 100% !important;
+    border-collapse: collapse;
+    page-break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

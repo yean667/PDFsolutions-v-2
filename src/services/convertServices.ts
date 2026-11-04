@@ -1190,100 +1190,15 @@ export async function convertPowerPointToPdf(buffer: ArrayBuffer | Uint8Array): 
 }
 
 /**
- * HTML to PDF
+ * HTML to PDF (delegates to isolated iframe renderer in htmlToPdfService)
  */
 export async function convertHtmlToPdf(
   htmlContent: string,
   pageSize: 'a4' | 'letter' = 'a4',
   orientation: 'portrait' | 'landscape' = 'portrait'
 ): Promise<Uint8Array> {
-  const pdfDoc = await PDFDocument.create();
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-
-  let pageWidth = pageSize === 'a4' ? 595.28 : 612.0;
-  let pageHeight = pageSize === 'a4' ? 841.89 : 792.0;
-
-  if (orientation === 'landscape') {
-    const temp = pageWidth;
-    pageWidth = pageHeight;
-    pageHeight = temp;
-  }
-
-  const margin = 48;
-  const maxLineWidth = pageWidth - margin * 2;
-  let currentPage = pdfDoc.addPage([pageWidth, pageHeight]);
-  let y = pageHeight - margin;
-
-  const addNewPage = () => {
-    currentPage = pdfDoc.addPage([pageWidth, pageHeight]);
-    y = pageHeight - margin;
-  };
-
-  // Strip scripts and extract text nodes/paragraphs
-  const tempDiv = document.createElement('div');
-  tempDiv.innerHTML = htmlContent;
-
-  const elements = Array.from(tempDiv.querySelectorAll('h1, h2, h3, p, li, td, th, div'));
-  const linesToDraw: { text: string; isHeading: boolean; size: number }[] = [];
-
-  if (elements.length > 0) {
-    elements.forEach((el) => {
-      const text = el.textContent?.trim();
-      if (!text) return;
-      const tagName = el.tagName.toLowerCase();
-      const isHeading = tagName.startsWith('h');
-      const size = tagName === 'h1' ? 20 : tagName === 'h2' ? 16 : tagName === 'h3' ? 13 : 10;
-      linesToDraw.push({ text, isHeading, size });
-    });
-  } else {
-    const raw = tempDiv.textContent || htmlContent;
-    raw.split('\n').forEach((l) => {
-      if (l.trim()) linesToDraw.push({ text: l.trim(), isHeading: false, size: 10 });
-    });
-  }
-
-  for (const item of linesToDraw) {
-    const activeFont = item.isHeading ? boldFont : font;
-    const lineHeight = item.size + 4;
-
-    const words = item.text.split(' ');
-    let currentLine = '';
-
-    for (const word of words) {
-      const test = currentLine ? `${currentLine} ${word}` : word;
-      const w = safeWidthOfText(activeFont, test, item.size);
-
-      if (w > maxLineWidth && currentLine) {
-        if (y - lineHeight < margin) addNewPage();
-        safeDrawText(currentPage, currentLine, {
-          x: margin,
-          y,
-          size: item.size,
-          font: activeFont,
-          color: item.isHeading ? rgb(0.1, 0.1, 0.18) : rgb(0.2, 0.2, 0.28),
-        });
-        y -= lineHeight;
-        currentLine = word;
-      } else {
-        currentLine = test;
-      }
-    }
-
-    if (currentLine) {
-      if (y - lineHeight < margin) addNewPage();
-      safeDrawText(currentPage, currentLine, {
-        x: margin,
-        y,
-        size: item.size,
-        font: activeFont,
-        color: item.isHeading ? rgb(0.1, 0.1, 0.18) : rgb(0.2, 0.2, 0.28),
-      });
-      y -= lineHeight + (item.isHeading ? 6 : 2);
-    }
-  }
-
-  return await pdfDoc.save();
+  const { convertHtmlToPdf: renderHtmlToPdf } = await import('./htmlToPdfService');
+  return renderHtmlToPdf(htmlContent, pageSize, orientation);
 }
 
 /**
