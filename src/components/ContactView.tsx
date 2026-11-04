@@ -9,8 +9,8 @@ interface ContactViewProps {
 export function ContactView({ onBackToHome, onExploreTools }: ContactViewProps) {
   const [copied, setCopied] = useState(false);
 
-  const contactEmail = 'pdfsolution123@gmail.com';
-  const mailtoUrl = `mailto:${contactEmail}?subject=PDFSolutions%20%E2%80%94%20Inquiry`;
+  const contactEmail = 'pdfsolution67@gmail.com';
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactEmail)}`;
 
   const handleCopyEmail = async () => {
     try {
@@ -73,9 +73,15 @@ export function ContactView({ onBackToHome, onExploreTools }: ContactViewProps) 
 
             {/* Selectable Email Box */}
             <div className="bg-white border border-[#E5E1F0] rounded-xl p-3.5 flex items-center justify-between gap-3 shadow-2xs group">
-              <span className="font-mono text-sm sm:text-base font-semibold text-[#242239] select-all truncate pl-1">
+              <a
+                href={gmailComposeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-sm sm:text-base font-semibold text-[#242239] hover:text-[#6756D9] select-all truncate pl-1 transition-colors cursor-pointer"
+                title="Open in Gmail"
+              >
                 {contactEmail}
-              </span>
+              </a>
               <button
                 onClick={handleCopyEmail}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#EAE5FF] hover:bg-[#6756D9] text-[#6756D9] hover:text-white rounded-lg text-xs font-medium transition-all duration-150 shrink-0 cursor-pointer"
@@ -98,7 +104,9 @@ export function ContactView({ onBackToHome, onExploreTools }: ContactViewProps) 
             {/* Direct Mailto Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <a
-                href={mailtoUrl}
+                href={gmailComposeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto h-11 px-6 bg-[#6756D9] hover:bg-[#5544C5] text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 transition-colors duration-150 shadow-xs cursor-pointer"
               >
                 <Mail className="w-4 h-4" />
