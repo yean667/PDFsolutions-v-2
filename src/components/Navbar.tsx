@@ -66,9 +66,9 @@ export const Navbar = React.memo(function Navbar({
             <img 
               src="/logo.png" 
               alt="PDFSolutions Logo" 
-              className="w-[26px] h-[26px] sm:w-[27px] sm:h-[27px] rounded-[6px] object-contain transition-transform duration-200 group-hover:scale-105 shadow-2xs shrink-0"
-              width={27}
-              height={27}
+              className="w-[28px] h-[28px] sm:w-[30px] sm:h-[30px] object-contain transition-transform duration-200 group-hover:scale-105 shrink-0"
+              width={30}
+              height={30}
               loading="eager"
             />
             <span className="font-display font-extrabold text-[20px] sm:text-[21px] leading-none tracking-[-0.025em] text-[#101936]">

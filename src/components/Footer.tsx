@@ -35,9 +35,9 @@ export const Footer = React.memo(function Footer({
               <img 
                 src="/logo.png" 
                 alt="PDFSolutions Logo" 
-                className="w-[26px] h-[26px] rounded-[6px] object-contain transition-transform duration-200 group-hover:scale-105 shadow-2xs shrink-0"
-                width={26}
-                height={26}
+                className="w-[28px] h-[28px] object-contain transition-transform duration-200 group-hover:scale-105 shrink-0"
+                width={28}
+                height={28}
                 loading="lazy"
               />
               <span className="font-['Bricolage_Grotesque'] font-bold text-[18px] tracking-[-0.02em] text-[#101936] leading-none">

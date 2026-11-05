@@ -8,14 +8,11 @@ import {
 } from '../../lib/pdfjsConfig';
 import { formatBytes } from '../../lib/formatUtils';
 import { LoadingSpinner } from '../ui/LoadingAnimations';
+import { PdfViewer } from '../PdfViewer';
 import {
   LayoutGrid,
   Columns,
-  ZoomIn,
-  ZoomOut,
   FileText,
-  ChevronLeft,
-  ChevronRight,
   X,
   ChevronDown,
   ChevronUp,
@@ -243,187 +240,49 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
   );
 });
 
-// Subcomponent: High-Resolution Page Inspector Modal
+// Subcomponent: High-Resolution Page Inspector Modal powered by continuous PdfViewer
 function PageInspectorModal({
-  pdfDoc,
+  data,
+  title,
   initialPage,
-  numPages,
   onClose,
 }: {
-  pdfDoc: pdfjsLib.PDFDocumentProxy;
+  data: ArrayBuffer | Uint8Array | Blob | File;
+  title: string;
   initialPage: number;
-  numPages: number;
   onClose: () => void;
 }) {
-  const [currentPage, setCurrentPage] = useState(initialPage);
-  const [zoom, setZoom] = useState(1.0);
-  const [rotation, setRotation] = useState(0);
-  const [isRendering, setIsRendering] = useState(true);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const renderTaskRef = useRef<any>(null);
-
-  const renderPage = useCallback(async () => {
-    try {
-      setIsRendering(true);
-      if (renderTaskRef.current) {
-        try {
-          renderTaskRef.current.cancel();
-          await renderTaskRef.current.promise.catch(() => {});
-        } catch {}
-        renderTaskRef.current = null;
-      }
-
-      const page = await pdfDoc.getPage(currentPage);
-      if (!canvasRef.current) return;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      const viewport = page.getViewport({ scale: zoom * dpr, rotation });
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext('2d', { alpha: false });
-      if (!ctx) return;
-
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
-      canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const task = page.render({
-        canvasContext: ctx,
-        viewport: viewport,
-        canvas: canvas as unknown as HTMLCanvasElement,
-      });
-      renderTaskRef.current = task;
-      await task.promise;
-      try {
-        page.cleanup();
-      } catch {}
-      setIsRendering(false);
-    } catch (err: any) {
-      if (err?.name !== 'RenderingCancelledException') {
-        console.warn('Inspector render failed:', err);
-      }
-      setIsRendering(false);
-    }
-  }, [pdfDoc, currentPage, zoom, rotation]);
-
-  useEffect(() => {
-    renderPage();
-    return () => {
-      if (renderTaskRef.current) {
-        try {
-          renderTaskRef.current.cancel();
-        } catch {}
-      }
-      if (canvasRef.current) {
-        canvasRef.current.width = 0;
-        canvasRef.current.height = 0;
-      }
-    };
-  }, [renderPage]);
-
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-        setCurrentPage((p) => Math.min(p + 1, numPages));
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        setCurrentPage((p) => Math.max(p - 1, 1));
-      }
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [numPages, onClose]);
-
   return (
     <div className="fixed inset-0 z-50 bg-[#101936]/55 backdrop-blur-xs flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in">
-      <div className="bg-white rounded-[22px] w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#dde1f0] animate-scale-in">
+      <div className="bg-white rounded-[22px] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#dde1f0] animate-scale-in">
         {/* Modal Top Bar */}
-        <div className="px-5 py-3.5 border-b border-[#dde1f0] flex items-center justify-between gap-3 bg-[#f6f7fb]">
-          <div className="flex items-center gap-2">
+        <div className="px-5 py-3 border-b border-[#dde1f0] flex items-center justify-between gap-3 bg-[#f6f7fb]">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="font-['Bricolage_Grotesque'] font-bold text-sm text-[#101936]">
-              Page Inspector
+              Document Inspector
             </span>
             <span className="text-[#56608a]">·</span>
-            <span className="text-xs text-[#56608a] font-mono">
-              Page {currentPage} of {numPages}
-            </span>
+            <span className="text-xs text-[#56608a] font-mono truncate">{title}</span>
           </div>
 
-          {/* Controls */}
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              disabled={currentPage <= 1}
-              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] disabled:opacity-40 text-[#101936] transition-colors cursor-pointer"
-              title="Previous Page (Left Arrow)"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-xs font-mono font-semibold px-2 text-[#101936]">
-              {currentPage} / {numPages}
-            </span>
-            <button
-              onClick={() => setCurrentPage((p) => Math.min(p + 1, numPages))}
-              disabled={currentPage >= numPages}
-              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] disabled:opacity-40 text-[#101936] transition-colors cursor-pointer"
-              title="Next Page (Right Arrow)"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            <div className="h-4 w-px bg-[#dde1f0] mx-1" />
-
-            <button
-              onClick={() => setZoom((z) => Math.max(0.5, z - 0.2))}
-              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] text-[#101936] transition-colors cursor-pointer"
-              title="Zoom Out"
-            >
-              <ZoomOut className="w-4 h-4" />
-            </button>
-            <span className="text-xs font-mono px-1.5 text-[#56608a]">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              onClick={() => setZoom((z) => Math.min(2.5, z + 0.2))}
-              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] text-[#101936] transition-colors cursor-pointer"
-              title="Zoom In"
-            >
-              <ZoomIn className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => setRotation((r) => (r + 90) % 360)}
-              className="p-1.5 rounded-full border border-[#dde1f0] bg-white hover:bg-[#ffd84d] text-[#101936] transition-colors cursor-pointer"
-              title="Rotate Page"
-            >
-              <RotateCw className="w-4 h-4" />
-            </button>
-
-            <div className="h-4 w-px bg-[#dde1f0] mx-1" />
-
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-full text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] transition-colors cursor-pointer"
-              title="Close (Esc)"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full text-[#56608a] hover:text-[#101936] hover:bg-[#ffd84d] transition-colors cursor-pointer"
+            title="Close (Esc)"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        {/* Modal Body Canvas */}
-        <div className="flex-1 overflow-auto p-6 bg-[#f6f7fb] flex items-center justify-center relative min-h-[380px]">
-          <div className="relative inline-block rounded-[8px] border border-[#dde1f0] bg-white shadow-xl">
-            <canvas ref={canvasRef} className="block" />
-            {isRendering && (
-              <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center">
-                <LoadingSpinner size="md" label="Rendering page..." />
-              </div>
-            )}
-          </div>
+        {/* Modal Body: Continuous Reader */}
+        <div className="flex-1 overflow-hidden p-3 sm:p-5 bg-[#f6f7fb]">
+          <PdfViewer
+            data={data}
+            title={title}
+            initialPage={initialPage}
+            defaultFitMode="width"
+            maxHeight="calc(88vh - 80px)"
+          />
         </div>
       </div>
     </div>
@@ -443,7 +302,7 @@ export function DocumentPreview({
   const [pagesMeta, setPagesMeta] = useState<PageMeta[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'grid' | 'filmstrip'>('grid');
+  const [viewMode, setViewMode] = useState<'reader' | 'grid' | 'filmstrip'>('reader');
   const [thumbSize, setThumbSize] = useState<'compact' | 'normal' | 'large'>('normal');
   const [isCollapsed, setIsCollapsed] = useState<boolean>(initialCollapsed);
   const [inspectedPage, setInspectedPage] = useState<number | null>(null);
@@ -589,6 +448,18 @@ export function DocumentPreview({
         <div className="flex items-center gap-1.5">
           <div className="flex items-center bg-white border border-[#dde1f0] rounded-full p-0.5">
             <button
+              onClick={() => setViewMode('reader')}
+              className={`px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
+                viewMode === 'reader'
+                  ? 'bg-[#101936] text-[#f6f7fb]'
+                  : 'text-[#56608a] hover:text-[#101936]'
+              }`}
+              title="Continuous Reader View"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Reader</span>
+            </button>
+            <button
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === 'grid'
@@ -612,38 +483,40 @@ export function DocumentPreview({
             </button>
           </div>
 
-          <div className="hidden md:flex items-center bg-white border border-[#dde1f0] rounded-full p-0.5 text-xs text-[#56608a]">
-            <button
-              onClick={() => setThumbSize('compact')}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                thumbSize === 'compact'
-                  ? 'bg-[#101936] text-[#f6f7fb]'
-                  : 'hover:text-[#101936]'
-              }`}
-            >
-              S
-            </button>
-            <button
-              onClick={() => setThumbSize('normal')}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                thumbSize === 'normal'
-                  ? 'bg-[#101936] text-[#f6f7fb]'
-                  : 'hover:text-[#101936]'
-              }`}
-            >
-              M
-            </button>
-            <button
-              onClick={() => setThumbSize('large')}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                thumbSize === 'large'
-                  ? 'bg-[#101936] text-[#f6f7fb]'
-                  : 'hover:text-[#101936]'
-              }`}
-            >
-              L
-            </button>
-          </div>
+          {viewMode !== 'reader' && (
+            <div className="hidden md:flex items-center bg-white border border-[#dde1f0] rounded-full p-0.5 text-xs text-[#56608a]">
+              <button
+                onClick={() => setThumbSize('compact')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                  thumbSize === 'compact'
+                    ? 'bg-[#101936] text-[#f6f7fb]'
+                    : 'hover:text-[#101936]'
+                }`}
+              >
+                S
+              </button>
+              <button
+                onClick={() => setThumbSize('normal')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                  thumbSize === 'normal'
+                    ? 'bg-[#101936] text-[#f6f7fb]'
+                    : 'hover:text-[#101936]'
+                }`}
+              >
+                M
+              </button>
+              <button
+                onClick={() => setThumbSize('large')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                  thumbSize === 'large'
+                    ? 'bg-[#101936] text-[#f6f7fb]'
+                    : 'hover:text-[#101936]'
+                }`}
+              >
+                L
+              </button>
+            </div>
+          )}
 
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
@@ -688,54 +561,70 @@ export function DocumentPreview({
             </div>
           ) : (
             <div>
-              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#56608a] pb-3 border-b border-[#dde1f0]">
-                <div className="flex items-center gap-2">
-                  <Layers className="w-3.5 h-3.5 text-[#2f4bff]" />
-                  <span>
-                    Click any thumbnail to inspect high-resolution page content before processing.
-                  </span>
-                </div>
-                <div className="text-[11px] font-mono text-[#56608a]">
-                  {numPages} page thumbnail{numPages === 1 ? '' : 's'} ready
-                </div>
-              </div>
-
-              {viewMode === 'grid' && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 max-h-[460px] overflow-y-auto p-1 scrollbar-thin">
-                  {pagesMeta.map((meta) => (
-                    <ThumbnailCard
-                      key={meta.pageNum}
-                      pdfDoc={pdfDocRef.current!}
-                      meta={meta}
-                      size={thumbSize}
-                      isSelected={activePageIndex === meta.pageNum}
-                      onInspect={() => {
-                        setActivePageIndex(meta.pageNum);
-                        setInspectedPage(meta.pageNum);
-                        onSelectPage?.(meta.pageNum);
-                      }}
-                    />
-                  ))}
+              {viewMode === 'reader' && (
+                <div className="animate-fade-in">
+                  <PdfViewer
+                    data={data}
+                    title={documentName}
+                    initialPage={activePageIndex}
+                    defaultFitMode="width"
+                    maxHeight="520px"
+                  />
                 </div>
               )}
 
-              {viewMode === 'filmstrip' && (
-                <div className="flex items-center gap-3.5 overflow-x-auto pb-3 pt-1 px-1 scrollbar-thin">
-                  {pagesMeta.map((meta) => (
-                    <div key={meta.pageNum} className="shrink-0">
-                      <ThumbnailCard
-                        pdfDoc={pdfDocRef.current!}
-                        meta={meta}
-                        size={thumbSize}
-                        isSelected={activePageIndex === meta.pageNum}
-                        onInspect={() => {
-                          setActivePageIndex(meta.pageNum);
-                          setInspectedPage(meta.pageNum);
-                          onSelectPage?.(meta.pageNum);
-                        }}
-                      />
+              {viewMode !== 'reader' && (
+                <div>
+                  <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#56608a] pb-3 border-b border-[#dde1f0]">
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-3.5 h-3.5 text-[#2f4bff]" />
+                      <span>
+                        Click any thumbnail to inspect high-resolution page content before processing.
+                      </span>
                     </div>
-                  ))}
+                    <div className="text-[11px] font-mono text-[#56608a]">
+                      {numPages} page thumbnail{numPages === 1 ? '' : 's'} ready
+                    </div>
+                  </div>
+
+                  {viewMode === 'grid' && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 max-h-[460px] overflow-y-auto p-1 scrollbar-thin">
+                      {pagesMeta.map((meta) => (
+                        <ThumbnailCard
+                          key={meta.pageNum}
+                          pdfDoc={pdfDocRef.current!}
+                          meta={meta}
+                          size={thumbSize}
+                          isSelected={activePageIndex === meta.pageNum}
+                          onInspect={() => {
+                            setActivePageIndex(meta.pageNum);
+                            setInspectedPage(meta.pageNum);
+                            onSelectPage?.(meta.pageNum);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {viewMode === 'filmstrip' && (
+                    <div className="flex items-center gap-3.5 overflow-x-auto pb-3 pt-1 px-1 scrollbar-thin">
+                      {pagesMeta.map((meta) => (
+                        <div key={meta.pageNum} className="shrink-0">
+                          <ThumbnailCard
+                            pdfDoc={pdfDocRef.current!}
+                            meta={meta}
+                            size={thumbSize}
+                            isSelected={activePageIndex === meta.pageNum}
+                            onInspect={() => {
+                              setActivePageIndex(meta.pageNum);
+                              setInspectedPage(meta.pageNum);
+                              onSelectPage?.(meta.pageNum);
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -743,11 +632,11 @@ export function DocumentPreview({
         </div>
       )}
 
-      {inspectedPage !== null && pdfDocRef.current && (
+      {inspectedPage !== null && (
         <PageInspectorModal
-          pdfDoc={pdfDocRef.current}
+          data={data}
+          title={documentName}
           initialPage={inspectedPage}
-          numPages={numPages}
           onClose={() => setInspectedPage(null)}
         />
       )}

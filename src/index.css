@@ -123,10 +123,9 @@
 
 /* Official Brand Logo Mark */
 .redesign-logo-mark {
-  width: 27px;
-  height: 27px;
+  width: 28px;
+  height: 28px;
   background: url('/logo.png') center/contain no-repeat;
-  border-radius: 6px;
   display: inline-block;
   flex-shrink: 0;
 }

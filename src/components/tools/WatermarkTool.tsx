@@ -125,6 +125,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
   // Canvas PDF Page Renderer Ref
   const pageCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const previewAreaRef = useRef<HTMLDivElement | null>(null);
+  const [pageDisplaySize, setPageDisplaySize] = useState<{ width: number; height: number }>({ width: 440, height: 620 });
 
   // Interaction State (Dragging / Resizing / Rotating)
   const [isDragging, setIsDragging] = useState(false);
@@ -150,14 +152,23 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
       const page = await pdfProxy.getPage(validPageNum);
 
       const baseViewport = page.getViewport({ scale: 1.0 });
-      // Render at responsive 1.5x - 2.0x DPI for clear preview
-      const renderScale = 1.5 * zoomScale;
-      const viewport = page.getViewport({ scale: renderScale });
+      const containerWidth = previewAreaRef.current?.clientWidth || 520;
+      const fitWidth = Math.min(Math.max(280, containerWidth - 48), 520);
+      const baseScale = fitWidth / Math.max(1, baseViewport.width);
+      const effectiveScale = baseScale * zoomScale;
+      const displayW = Math.round(baseViewport.width * effectiveScale);
+      const displayH = Math.round(baseViewport.height * effectiveScale);
+      setPageDisplaySize({ width: displayW, height: displayH });
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: effectiveScale * dpr });
 
       const canvas = pageCanvasRef.current;
       if (canvas) {
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
+        canvas.style.width = `${displayW}px`;
+        canvas.style.height = `${displayH}px`;
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.fillStyle = '#FFFFFF';
@@ -168,6 +179,9 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
             viewport,
             canvas: canvas as any,
           }).promise;
+          try {
+            page.cleanup();
+          } catch {}
         }
       }
     } catch (err) {
@@ -966,7 +980,8 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
 
               {/* Interactive PDF Page Preview Container */}
               <div
-                className="bg-[#dde1f0] border border-[#dde1f0] rounded-xl p-6 flex items-center justify-center min-h-[520px] overflow-auto relative shadow-inner select-none"
+                ref={previewAreaRef}
+                className="bg-[#f6f7fb] border border-[#dde1f0] rounded-xl p-4 sm:p-6 flex items-center justify-center min-h-[460px] max-h-[640px] overflow-auto relative shadow-inner select-none scrollbar-thin"
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
               >
@@ -980,11 +995,10 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                 {/* PDF Canvas with Drag-and-Drop Watermark Overlay */}
                 <div
                   ref={previewContainerRef}
-                  className="relative bg-white shadow-lg rounded border border-[#dde1f0] inline-block"
+                  className="relative bg-white shadow-md rounded border border-[#dde1f0] inline-block shrink-0"
                   style={{
-                    transform: `scale(${zoomScale})`,
-                    transformOrigin: 'top center',
-                    transition: isDragging ? 'none' : 'transform 0.15s ease-out',
+                    width: pageDisplaySize.width ? `${pageDisplaySize.width}px` : 'auto',
+                    height: pageDisplaySize.height ? `${pageDisplaySize.height}px` : 'auto',
                   }}
                 >
                   {/* PDF Page Canvas */}
@@ -1013,7 +1027,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                           className="text-center font-bold tracking-wider leading-tight w-full break-words select-none"
                           style={{
                             fontFamily,
-                            fontSize: `${fontSize * zoomScale * 0.75}px`,
+                            fontSize: `${Math.round(fontSize * (pageDisplaySize.width / 595.28))}px`,
                             color: textColor,
                             fontWeight: bold ? '700' : '400',
                             fontStyle: italic ? 'italic' : 'normal',
