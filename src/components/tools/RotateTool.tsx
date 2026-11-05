@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   RotateCw, 
   Download, 
@@ -17,13 +17,15 @@ import {
   Square
 } from 'lucide-react';
 import { rotatePdfDocument, formatBytes, triggerDownload } from '../../lib/pdfUtils';
-import { getSafePdfBytes, createPdfLoadingTask } from '../../lib/pdfjsConfig';
 import { FileDropzone } from '../FileDropzone';
-import { PdfViewer } from '../PdfViewer';
 import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
+
+const PdfViewer = React.lazy(() =>
+  import('../PdfViewer').then((m) => ({ default: m.PdfViewer }))
+);
 
 interface PageThumbnail {
   pageNum: number;
@@ -78,10 +80,16 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
     setSelectedPages(new Set());
 
     let pdfDoc: any = null;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    let cleanupFn: ((doc: any) => void) | null = null;
+
     try {
       const buffer = await selectedFile.arrayBuffer();
       setArrayBuffer(buffer);
 
+      const { getSafePdfBytes, createPdfLoadingTask, cleanupPdfDocument } = await import('../../lib/pdfjsConfig');
+      cleanupFn = cleanupPdfDocument;
       const safeBytes = await getSafePdfBytes(buffer);
       const loadingTask = createPdfLoadingTask(safeBytes);
       pdfDoc = await loadingTask.promise;
@@ -97,40 +105,47 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       setThumbnails(initialPlaceholders);
       setIsRenderingThumbs(false);
 
+      const pendingUpdates = new Map<number, string | null>();
+      const flushUpdates = () => {
+        if (pendingUpdates.size === 0 || !isMountedRef.current) return;
+        const batch = new Map(pendingUpdates);
+        pendingUpdates.clear();
+        setThumbnails((prev) =>
+          prev.map((item) =>
+            batch.has(item.pageNum)
+              ? { ...item, dataUrl: batch.get(item.pageNum) ?? null, loading: false }
+              : item
+          )
+        );
+      };
+
       // Render thumbnails progressively without blocking the UI
       for (let i = 1; i <= count; i++) {
         if (!isMountedRef.current) break;
         try {
           const page = await pdfDoc.getPage(i);
           const viewport = page.getViewport({ scale: 0.3 });
-          const canvas = document.createElement('canvas');
           canvas.width = Math.floor(viewport.width);
           canvas.height = Math.floor(viewport.height);
-          const ctx = canvas.getContext('2d');
           if (ctx) {
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: ctx, viewport }).promise;
             const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            if (isMountedRef.current) {
-              setThumbnails((prev) =>
-                prev.map((item) =>
-                  item.pageNum === i ? { ...item, dataUrl, loading: false } : item
-                )
-              );
-            }
+            pendingUpdates.set(i, dataUrl);
+          } else {
+            pendingUpdates.set(i, null);
           }
-          if (i % 3 === 0) {
-            await new Promise<void>((r) => requestAnimationFrame(() => r()));
-          }
+          try {
+            page.cleanup();
+          } catch {}
         } catch {
-          if (isMountedRef.current) {
-            setThumbnails((prev) =>
-              prev.map((item) =>
-                item.pageNum === i ? { ...item, loading: false } : item
-              )
-            );
-          }
+          pendingUpdates.set(i, null);
+        }
+
+        if (i <= 4 || i % 4 === 0 || i === count) {
+          flushUpdates();
+          await new Promise<void>((r) => requestAnimationFrame(() => r()));
         }
       }
     } catch (err: unknown) {
@@ -140,10 +155,15 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       setArrayBuffer(null);
       setIsRenderingThumbs(false);
     } finally {
+      canvas.width = 0;
+      canvas.height = 0;
       if (pdfDoc) {
-        try {
-          pdfDoc.destroy();
-        } catch {}
+        if (cleanupFn) cleanupFn(pdfDoc);
+        else {
+          try {
+            pdfDoc.destroy();
+          } catch {}
+        }
       }
     }
   };
@@ -322,7 +342,9 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
               <Eye className="w-4 h-4 text-[#2f4bff]" strokeWidth={2} />
               <span>Preview Rotated Document</span>
             </h3>
-            <PdfViewer data={outputBuffer} title={`${file.name} (Rotated)`} />
+            <React.Suspense fallback={<div className="h-64 rounded-2xl bg-white border border-[#dde1f0] animate-shimmer" />}>
+              <PdfViewer data={outputBuffer} title={`${file.name} (Rotated)`} />
+            </React.Suspense>
           </div>
         </div>
       ) : (
@@ -433,7 +455,9 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
 
           {showDocPreview && arrayBuffer && (
             <div className="animate-in fade-in duration-150">
-              <PdfViewer data={arrayBuffer} title={file.name} />
+              <React.Suspense fallback={<div className="h-64 rounded-2xl bg-white border border-[#dde1f0] animate-shimmer" />}>
+                <PdfViewer data={arrayBuffer} title={file.name} />
+              </React.Suspense>
             </div>
           )}
 

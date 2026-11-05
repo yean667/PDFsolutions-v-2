@@ -1,27 +1,18 @@
-import React, { useState, useEffect, lazy, Suspense, Component, ErrorInfo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense, Component, ErrorInfo } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { 
-  Zap, 
-  ShieldCheck, 
-  Layers, 
   ArrowRight, 
   Clock,
   AlertCircle
 } from 'lucide-react';
-import { TOOLS, BLOG_POSTS } from './data/toolsData';
+import { TOOLS, BLOG_SLUGS } from './data/toolsData';
 import { PDFTool, ToolCategory } from './types';
 import { Navbar } from './components/Navbar';
 import { HeroIllustration } from './components/HeroIllustration';
 import { ToolCard } from './components/ToolCard';
-import { WhyUsSection } from './components/WhyUsSection';
-import { HowItWorksSection } from './components/HowItWorksSection';
-import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { LoadingSpinner } from './components/ui/LoadingAnimations';
 import { updateSeoTags, getCanonicalUrl } from './lib/seoConfig';
-
-// Universal Workspace Container
-import { UniversalToolWorkspace } from './components/workspace/UniversalToolWorkspace';
 
 // Resilient dynamic module import with automated retry for transient network interruptions
 function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -119,6 +110,12 @@ class ToolErrorBoundary extends Component<ToolErrorBoundaryProps, ToolErrorBound
   }
 }
 
+// Lazily load below-the-fold homepage sections & UniversalToolWorkspace
+const WhyUsSection = lazyWithRetry(() => import('./components/WhyUsSection').then((m) => ({ default: m.WhyUsSection })));
+const HowItWorksSection = lazyWithRetry(() => import('./components/HowItWorksSection').then((m) => ({ default: m.HowItWorksSection })));
+const FaqSection = lazyWithRetry(() => import('./components/FaqSection').then((m) => ({ default: m.FaqSection })));
+const UniversalToolWorkspace = lazyWithRetry(() => import('./components/workspace/UniversalToolWorkspace').then((m) => ({ default: m.UniversalToolWorkspace })));
+
 // Lazily load full views & modals for superior Core Web Vitals (LCP, INP, CLS)
 const AllToolsView = lazyWithRetry(() => import('./components/AllToolsView').then((m) => ({ default: m.AllToolsView })));
 const NotFoundView = lazyWithRetry(() => import('./components/NotFoundView').then((m) => ({ default: m.NotFoundView })));
@@ -169,8 +166,7 @@ function parseCurrentPath(path: string): string {
   if (clean === 'blog') return 'blog';
   if (clean.startsWith('blog/')) {
     const slug = clean.replace('blog/', '');
-    const foundBlog = BLOG_POSTS.find((b) => b.slug === slug);
-    if (foundBlog) return `blog-${slug}`;
+    if (BLOG_SLUGS.includes(slug)) return `blog-${slug}`;
     return 'not-found';
   }
   if (clean === 'about') return 'about';
@@ -187,14 +183,14 @@ function parseCurrentPath(path: string): string {
   return 'not-found';
 }
 
-function ToolLoadingFallback() {
+function ToolLoadingFallback({ label = 'Preparing your workspace...' }: { label?: string }) {
   return (
     <div className="min-h-[420px] flex items-center justify-center p-8 animate-fade-in">
-      <div className="bg-white border border-[#dde1f0] rounded-[22px] px-8 py-7">
+      <div className="bg-white border border-[#dde1f0] rounded-[22px] px-8 py-7 shadow-xs">
         <LoadingSpinner
           size="md"
-          label="Loading workspace..."
-          sublabel="Preparing local client-side tool environment"
+          label={label}
+          sublabel="Initializing local in-browser PDF environment"
         />
       </div>
     </div>
@@ -431,7 +427,7 @@ export default function App() {
     return [];
   });
 
-  const handleSelectTool = (slug: string) => {
+  const handleSelectTool = useCallback((slug: string) => {
     const canonicalSlug = slug === 'add-watermark' ? 'watermark-pdf' : slug === 'add-page-numbers' ? 'page-numbers' : slug;
     setCurrentView(`tool-${canonicalSlug}`);
     setRecentSlugs((prev) => {
@@ -441,21 +437,25 @@ export default function App() {
       } catch {}
       return next;
     });
-  };
+  }, []);
 
   // Popular tools shown in the Bento grid alongside the wide Compress card
-  const bentoTools = [
-    TOOLS.find((t) => t.slug === 'merge-pdf')!,
-    TOOLS.find((t) => t.slug === 'split-pdf')!,
-    TOOLS.find((t) => t.slug === 'pdf-to-word')!,
-    TOOLS.find((t) => t.slug === 'sign-pdf')!,
-    TOOLS.find((t) => t.slug === 'edit-pdf')!,
-    TOOLS.find((t) => t.slug === 'pdf-to-jpg')!,
-    TOOLS.find((t) => t.slug === 'jpg-to-pdf')!,
-    TOOLS.find((t) => t.slug === 'watermark-pdf')!,
-    TOOLS.find((t) => t.slug === 'protect-pdf')!,
-    TOOLS.find((t) => t.slug === 'rotate-pdf')!,
-  ].filter(Boolean);
+  const bentoTools = useMemo(
+    () =>
+      [
+        TOOLS.find((t) => t.slug === 'merge-pdf')!,
+        TOOLS.find((t) => t.slug === 'split-pdf')!,
+        TOOLS.find((t) => t.slug === 'pdf-to-word')!,
+        TOOLS.find((t) => t.slug === 'sign-pdf')!,
+        TOOLS.find((t) => t.slug === 'edit-pdf')!,
+        TOOLS.find((t) => t.slug === 'pdf-to-jpg')!,
+        TOOLS.find((t) => t.slug === 'jpg-to-pdf')!,
+        TOOLS.find((t) => t.slug === 'watermark-pdf')!,
+        TOOLS.find((t) => t.slug === 'protect-pdf')!,
+        TOOLS.find((t) => t.slug === 'rotate-pdf')!,
+      ].filter(Boolean),
+    []
+  );
 
   // Get current active tool model
   const activeToolSlug = currentView.startsWith('tool-') ? currentView.replace('tool-', '') : '';
@@ -725,9 +725,11 @@ export default function App() {
               </div>
             </section>
 
-            <WhyUsSection />
-            <HowItWorksSection />
-            <FaqSection />
+            <Suspense fallback={null}>
+              <WhyUsSection />
+              <HowItWorksSection />
+              <FaqSection />
+            </Suspense>
           </div>
         )}
 

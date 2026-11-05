@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   RotateCw, 
   Trash2, 
@@ -17,13 +17,15 @@ import {
   Eye
 } from 'lucide-react';
 import { FileDropzone } from '../FileDropzone';
-import { PdfViewer } from '../PdfViewer';
 import { triggerDownload } from '../../lib/pdfUtils';
-import { getSafePdfBytes, createPdfLoadingTask } from '../../lib/pdfjsConfig';
 import { organizePdfPages, PageOrganizeItem } from '../../services/organizeServices';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
 import { DownloadCard } from '../workspace/DownloadCard';
 import { useUniversalWorkspace } from '../workspace/UniversalToolWorkspace';
+
+const PdfViewer = React.lazy(() =>
+  import('../PdfViewer').then((m) => ({ default: m.PdfViewer }))
+);
 
 interface PageItem extends PageOrganizeItem {
   thumbnailUrl: string;
@@ -77,7 +79,13 @@ export function OrganizeTool() {
     setSelectedIds(new Set());
 
     let pdfDoc: any = null;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    let cleanupFn: ((doc: any) => void) | null = null;
+
     try {
+      const { getSafePdfBytes, createPdfLoadingTask, cleanupPdfDocument } = await import('../../lib/pdfjsConfig');
+      cleanupFn = cleanupPdfDocument;
       const safeBytes = await getSafePdfBytes(buffer);
       const loadingTask = createPdfLoadingTask(safeBytes);
       pdfDoc = await loadingTask.promise;
@@ -95,50 +103,55 @@ export function OrganizeTool() {
       setHistory([initialPages]);
       setIsRendering(false);
 
+      const pendingUpdates = new Map<number, string>();
+      const flushUpdates = () => {
+        if (pendingUpdates.size === 0 || !isMountedRef.current) return;
+        const batch = new Map(pendingUpdates);
+        pendingUpdates.clear();
+        setPages((prev) =>
+          prev.map((p) =>
+            batch.has(p.originalPageNumber) && p.loading
+              ? { ...p, thumbnailUrl: batch.get(p.originalPageNumber) || '', loading: false }
+              : p
+          )
+        );
+        setHistory((prevHist) =>
+          prevHist.map((snapshot) =>
+            snapshot.map((p) =>
+              batch.has(p.originalPageNumber) && p.loading
+                ? { ...p, thumbnailUrl: batch.get(p.originalPageNumber) || '', loading: false }
+                : p
+            )
+          )
+        );
+      };
+
       for (let i = 1; i <= totalPages; i++) {
         if (!isMountedRef.current) break;
         try {
           const page = await pdfDoc.getPage(i);
           const viewport = page.getViewport({ scale: 0.35 });
-          const canvas = document.createElement('canvas');
           canvas.width = Math.floor(viewport.width);
           canvas.height = Math.floor(viewport.height);
-          const ctx = canvas.getContext('2d');
           if (ctx) {
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: ctx, viewport }).promise;
             const thumb = canvas.toDataURL('image/jpeg', 0.85);
-            if (isMountedRef.current) {
-              setPages((prev) =>
-                prev.map((p) =>
-                  p.originalPageNumber === i && p.loading
-                    ? { ...p, thumbnailUrl: thumb, loading: false }
-                    : p
-                )
-              );
-              setHistory((prevHist) =>
-                prevHist.map((snapshot) =>
-                  snapshot.map((p) =>
-                    p.originalPageNumber === i && p.loading
-                      ? { ...p, thumbnailUrl: thumb, loading: false }
-                      : p
-                  )
-                )
-              );
-            }
+            pendingUpdates.set(i, thumb);
+          } else {
+            pendingUpdates.set(i, '');
           }
-          if (i % 3 === 0) {
-            await new Promise<void>((r) => requestAnimationFrame(() => r()));
-          }
+          try {
+            page.cleanup();
+          } catch {}
         } catch {
-          if (isMountedRef.current) {
-            setPages((prev) =>
-              prev.map((p) =>
-                p.originalPageNumber === i ? { ...p, loading: false } : p
-              )
-            );
-          }
+          pendingUpdates.set(i, '');
+        }
+
+        if (i <= 4 || i % 4 === 0 || i === totalPages) {
+          flushUpdates();
+          await new Promise<void>((r) => requestAnimationFrame(() => r()));
         }
       }
     } catch (err: any) {
@@ -146,10 +159,15 @@ export function OrganizeTool() {
       setError(err?.message || 'Failed to read PDF pages.');
       setIsRendering(false);
     } finally {
+      canvas.width = 0;
+      canvas.height = 0;
       if (pdfDoc) {
-        try {
-          pdfDoc.destroy();
-        } catch {}
+        if (cleanupFn) cleanupFn(pdfDoc);
+        else {
+          try {
+            pdfDoc.destroy();
+          } catch {}
+        }
       }
     }
   };
@@ -360,7 +378,9 @@ export function OrganizeTool() {
             <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Reorganized Document Preview</span>
           </h3>
-          <PdfViewer data={outputBuffer} title={`organized-${file.name}`} />
+          <React.Suspense fallback={<div className="h-64 rounded-2xl bg-white border border-[#dde1f0] animate-shimmer" />}>
+            <PdfViewer data={outputBuffer} title={`organized-${file.name}`} />
+          </React.Suspense>
         </div>
       </div>
     );

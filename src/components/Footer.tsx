@@ -1,3 +1,4 @@
+import React from 'react';
 import { TOOLS } from '../data/toolsData';
 
 interface FooterProps {
@@ -7,7 +8,7 @@ interface FooterProps {
   onOpenTerms: () => void;
 }
 
-export function Footer({ 
+export const Footer = React.memo(function Footer({ 
   onNavigate, 
   onOpenContact: _onOpenContact, 
   onOpenPrivacy: _onOpenPrivacy, 
@@ -138,4 +139,4 @@ export function Footer({
       </div>
     </footer>
   );
-}
+});

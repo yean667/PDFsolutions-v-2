@@ -24,13 +24,15 @@ import {
   parsePageRangeString,
   createZipBundle
 } from '../../lib/pdfUtils';
-import { createPdfLoadingTask, cleanupPdfDocument } from '../../lib/pdfjsConfig';
 import { FileDropzone } from '../FileDropzone';
-import { PdfViewer } from '../PdfViewer';
 import { PdfProcessingAnimation, DownloadReadyState, ErrorStateAnimation } from '../ui/LoadingAnimations';
 
 import { ToolSeoContent } from '../ToolSeoContent';
 import { TOOLS } from '../../data/toolsData';
+
+const PdfViewer = React.lazy(() =>
+  import('../PdfViewer').then((m) => ({ default: m.PdfViewer }))
+);
 
 interface SplitToolProps {
   onBack: () => void;
@@ -69,10 +71,16 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
     };
   }, []);
 
-  // Generate page thumbnails using PDF.js
+  // Generate page thumbnails using PDF.js with batched state updates and canvas memory reuse
   const renderThumbnails = async (buffer: ArrayBuffer, total: number) => {
     let pdfDoc: any = null;
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { alpha: false });
+    let cleanupFn: ((doc: any) => void) | null = null;
+
     try {
+      const { createPdfLoadingTask, cleanupPdfDocument } = await import('../../lib/pdfjsConfig');
+      cleanupFn = cleanupPdfDocument;
       const loadingTask = createPdfLoadingTask(new Uint8Array(buffer.slice(0)));
       const pdf = await loadingTask.promise;
       pdfDoc = pdf;
@@ -85,46 +93,57 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
       }));
       setThumbnails(initial);
 
+      const pendingUpdates = new Map<number, string | null>();
+      const flushUpdates = () => {
+        if (pendingUpdates.size === 0 || !isMountedRef.current) return;
+        const batch = new Map(pendingUpdates);
+        pendingUpdates.clear();
+        setThumbnails((prev) =>
+          prev.map((item) =>
+            batch.has(item.pageNumber)
+              ? { ...item, dataUrl: batch.get(item.pageNumber) ?? null, loading: false }
+              : item
+          )
+        );
+      };
+
       // Render thumbnails progressively with main-thread yields
       for (let i = 1; i <= total; i++) {
         if (!isMountedRef.current) break;
         try {
           const page = await pdf.getPage(i);
           const viewport = page.getViewport({ scale: 0.35 });
-          const canvas = document.createElement('canvas');
-          const context = canvas.getContext('2d');
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
 
           if (context) {
+            context.fillStyle = '#FFFFFF';
+            context.fillRect(0, 0, canvas.width, canvas.height);
             await (page.render as any)({ canvasContext: context, viewport, canvas }).promise;
             const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-            if (isMountedRef.current) {
-              setThumbnails((prev) =>
-                prev.map((item) =>
-                  item.pageNumber === i ? { ...item, dataUrl, loading: false } : item
-                )
-              );
-            }
+            pendingUpdates.set(i, dataUrl);
+          } else {
+            pendingUpdates.set(i, null);
           }
-          if (i % 3 === 0) {
-            await new Promise<void>((r) => requestAnimationFrame(() => r()));
-          }
+          try {
+            page.cleanup();
+          } catch {}
         } catch (e) {
           console.warn(`Failed rendering thumbnail for page ${i}:`, e);
-          if (isMountedRef.current) {
-            setThumbnails((prev) =>
-              prev.map((item) =>
-                item.pageNumber === i ? { ...item, loading: false } : item
-              )
-            );
-          }
+          pendingUpdates.set(i, null);
+        }
+
+        if (i <= 4 || i % 4 === 0 || i === total) {
+          flushUpdates();
+          await new Promise<void>((r) => requestAnimationFrame(() => r()));
         }
       }
     } catch (err) {
       console.warn('Could not render PDF thumbnails:', err);
     } finally {
-      if (pdfDoc) cleanupPdfDocument(pdfDoc);
+      canvas.width = 0;
+      canvas.height = 0;
+      if (pdfDoc && cleanupFn) cleanupFn(pdfDoc);
     }
   };
 
@@ -360,7 +379,9 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
                 <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Preview Extracted Document</span>
               </h3>
-              <PdfViewer data={outputBuffer} title={`${file.name} (Extracted)`} />
+              <React.Suspense fallback={<div className="h-64 rounded-2xl bg-white border border-[#dde1f0] animate-shimmer" />}>
+                <PdfViewer data={outputBuffer} title={`${file.name} (Extracted)`} />
+              </React.Suspense>
             </div>
           )}
         </div>
@@ -404,7 +425,9 @@ export function SplitTool({ onBack: _onBack, onNavigateHome, onNavigateTools, on
           {/* Full Document Viewer if toggled */}
           {showDocPreview && arrayBuffer && (
             <div className="animate-in fade-in duration-150">
-              <PdfViewer data={arrayBuffer} title={file.name} />
+              <React.Suspense fallback={<div className="h-64 rounded-2xl bg-white border border-[#dde1f0] animate-shimmer" />}>
+                <PdfViewer data={arrayBuffer} title={file.name} />
+              </React.Suspense>
             </div>
           )}
 

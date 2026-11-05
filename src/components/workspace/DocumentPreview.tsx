@@ -144,6 +144,9 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
         });
         renderTaskRef.current = task;
         await task.promise;
+        try {
+          page.cleanup();
+        } catch {}
 
         if (active) setRendered(true);
       } catch (err: any) {
@@ -162,6 +165,10 @@ const ThumbnailCard = React.memo(function ThumbnailCard({
         try {
           renderTaskRef.current.cancel();
         } catch {}
+      }
+      if (canvasRef.current) {
+        canvasRef.current.width = 0;
+        canvasRef.current.height = 0;
       }
     };
   }, [pdfDoc, meta.pageNum, size, shouldRender]);
@@ -290,6 +297,9 @@ function PageInspectorModal({
       });
       renderTaskRef.current = task;
       await task.promise;
+      try {
+        page.cleanup();
+      } catch {}
       setIsRendering(false);
     } catch (err: any) {
       if (err?.name !== 'RenderingCancelledException') {
@@ -306,6 +316,10 @@ function PageInspectorModal({
         try {
           renderTaskRef.current.cancel();
         } catch {}
+      }
+      if (canvasRef.current) {
+        canvasRef.current.width = 0;
+        canvasRef.current.height = 0;
       }
     };
   }, [renderPage]);
@@ -406,7 +420,7 @@ function PageInspectorModal({
             <canvas ref={canvasRef} className="block" />
             {isRendering && (
               <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center">
-                <LoadingSpinner size="md" />
+                <LoadingSpinner size="md" label="Rendering page..." />
               </div>
             )}
           </div>
@@ -662,7 +676,7 @@ export function DocumentPreview({
             <div className="py-10 flex flex-col items-center justify-center">
               <LoadingSpinner
                 size="md"
-                label="Preparing PDF preview..."
+                label="Reading PDF..."
                 sublabel="Rendering document pages progressively in browser memory"
               />
             </div>

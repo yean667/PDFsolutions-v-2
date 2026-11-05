@@ -456,47 +456,289 @@ function escapeXml(unsafe: string): string {
 }
 
 /**
+ * Decode common XML/HTML entities into readable characters
+ */
+function decodeXmlEntities(str: string): string {
+  return str
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const code = parseInt(dec, 10);
+      return code > 0 && code < 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return code > 0 && code < 0x10ffff ? String.fromCodePoint(code) : '';
+    });
+}
+
+/**
+ * Extract readable text from legacy binary .doc, .ppt, .rtf, or XML/HTML files
+ * without requiring Node Buffer or the 6MB officeparser bundle.
+ */
+export function extractLegacyBinaryOfficeText(bytes: Uint8Array): string {
+  const decoderUtf8 = new TextDecoder('utf-8', { fatal: false });
+  const rawUtf8 = decoderUtf8.decode(bytes);
+
+  // 1. Check if RTF format ({\rtf...)
+  if (rawUtf8.trimStart().startsWith('{\\rtf')) {
+    const cleaned = rawUtf8
+      .replace(/\\par\b/g, '\n')
+      .replace(/\\line\b/g, '\n')
+      .replace(/\\tab\b/g, '  ')
+      .replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/\\u(-?\d+)\??/g, (_, dec) => {
+        const c = parseInt(dec, 10);
+        return String.fromCharCode(c < 0 ? c + 65536 : c);
+      })
+      .replace(/\{\\(?:fonttbl|colortbl|stylesheet|info|pict|object|header|footer)[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/gi, '')
+      .replace(/\\[a-zA-Z]+-?\d*\s?/g, '')
+      .replace(/[{}]/g, '');
+    return cleaned.trim();
+  }
+
+  // 2. Check if HTML or Word XML format
+  if (/<(?:html|body|w:document|w:wordDocument|p|div|table)\b/i.test(rawUtf8)) {
+    const withBreaks = rawUtf8
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<\/(?:p|div|h[1-6]|tr|li|w:p|w:tr)>/gi, '\n')
+      .replace(/<(?:br|w:br)\b[^>]*\/?>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ');
+    return decodeXmlEntities(withBreaks)
+      .split('\n')
+      .map((l) => l.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  // 3. Binary OLE2 (.doc / .ppt) or plain text: extract UTF-16LE and ASCII text runs
+  const ignoredTokens = new Set([
+    'Root Entry',
+    'WordDocument',
+    'SummaryInformation',
+    'DocumentSummaryInformation',
+    'CompObj',
+    '1Table',
+    '0Table',
+    'Data',
+    'ObjectPool',
+    'Microsoft Word',
+    'MSWordDoc',
+    'Word.Document.8',
+    'Normal.dotm',
+    'Normal.dot',
+    'Times New Roman',
+    'Calibri',
+    'Arial',
+    'Cambria',
+    'PowerPoint Document',
+    'Current User',
+  ]);
+
+  const chunks: string[] = [];
+
+  // Extract UTF-16LE runs (used by Word 97-2003 for Unicode text streams)
+  let currentUtf16 = '';
+  for (let i = 0; i + 1 < bytes.length; i += 2) {
+    const code = bytes[i] | (bytes[i + 1] << 8);
+    if (
+      (code >= 32 && code <= 126) ||
+      code === 9 ||
+      code === 10 ||
+      code === 13 ||
+      (code >= 0x00a0 && code <= 0x024f) ||
+      (code >= 0x2010 && code <= 0x2027)
+    ) {
+      currentUtf16 += code === 13 ? '\n' : String.fromCharCode(code);
+    } else {
+      const trimmed = currentUtf16.trim();
+      if (trimmed.length >= 6 && !ignoredTokens.has(trimmed) && /[a-zA-Z0-9]{2,}/.test(trimmed)) {
+        chunks.push(trimmed);
+      }
+      currentUtf16 = '';
+    }
+  }
+  if (currentUtf16.trim().length >= 6) {
+    chunks.push(currentUtf16.trim());
+  }
+
+  // Extract ASCII / Latin1 runs (used by Word 97-2003 compressed 8-bit text streams)
+  let currentAscii = '';
+  for (let i = 0; i < bytes.length; i++) {
+    const b = bytes[i];
+    if ((b >= 32 && b <= 126) || b === 9 || b === 10 || b === 13) {
+      currentAscii += b === 13 ? '\n' : String.fromCharCode(b);
+    } else {
+      const trimmed = currentAscii.trim();
+      if (
+        trimmed.length >= 8 &&
+        !ignoredTokens.has(trimmed) &&
+        !/^[A-Za-z0-9+/=]{32,}$/.test(trimmed) &&
+        /[a-zA-Z]{3,}/.test(trimmed) &&
+        !trimmed.startsWith('http://schemas.') &&
+        !trimmed.startsWith('<?xml')
+      ) {
+        chunks.push(trimmed);
+      }
+      currentAscii = '';
+    }
+  }
+  if (currentAscii.trim().length >= 8) {
+    chunks.push(currentAscii.trim());
+  }
+
+  return chunks.join('\n').trim();
+}
+
+/**
+ * Extract all readable text and embedded images from a .docx ZIP archive
+ */
+export async function extractDocxContentFromZip(
+  safeBytes: Uint8Array
+): Promise<{ text: string; images: { data: Uint8Array; isPng: boolean }[] }> {
+  const images: { data: Uint8Array; isPng: boolean }[] = [];
+  const paragraphs: string[] = [];
+
+  try {
+    const { default: JSZip } = await import('jszip');
+    const ab = safeBytes.buffer.slice(
+      safeBytes.byteOffset,
+      safeBytes.byteOffset + safeBytes.byteLength
+    ) as ArrayBuffer;
+    const zip = await JSZip.loadAsync(ab);
+
+    // Collect all relevant XML parts inside word/
+    const xmlPaths: string[] = [];
+    zip.forEach((relativePath) => {
+      if (
+        /^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/i.test(
+          relativePath
+        )
+      ) {
+        xmlPaths.push(relativePath);
+      }
+    });
+
+    // Ensure word/document.xml is processed first after headers
+    xmlPaths.sort((a, b) => {
+      const rank = (p: string) =>
+        p.includes('header') ? 0 : p.includes('document.xml') ? 1 : 2;
+      return rank(a) - rank(b);
+    });
+
+    for (const xmlPath of xmlPaths) {
+      const file = zip.file(xmlPath);
+      if (!file) continue;
+      const xml = await file.async('text');
+
+      // Split by paragraph or table row tags to preserve document structure
+      const blocks = xml.split(/<\/(?:w:p|w:tr|a:p)>/i);
+      for (const block of blocks) {
+        const textMatches = block.match(/<(?:w:t|a:t|w:instrText)\b[^>]*>([\s\S]*?)<\/(?:w:t|a:t|w:instrText)>/gi);
+        if (textMatches && textMatches.length > 0) {
+          const line = textMatches
+            .map((m) => decodeXmlEntities(m.replace(/<[^>]+>/g, '')))
+            .join('')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (line) paragraphs.push(line);
+        } else if (/<v:textpath\b[^>]*string="([^"]+)"/i.test(block)) {
+          const m = block.match(/<v:textpath\b[^>]*string="([^"]+)"/i);
+          if (m && m[1]) paragraphs.push(decodeXmlEntities(m[1]).trim());
+        }
+      }
+    }
+
+    // Collect embedded images in word/media/*
+    const mediaEntries: { path: string; isPng: boolean }[] = [];
+    zip.forEach((relativePath) => {
+      const lower = relativePath.toLowerCase();
+      if (lower.startsWith('word/media/')) {
+        if (lower.endsWith('.png')) {
+          mediaEntries.push({ path: relativePath, isPng: true });
+        } else if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
+          mediaEntries.push({ path: relativePath, isPng: false });
+        }
+      }
+    });
+
+    for (const entry of mediaEntries.slice(0, 25)) {
+      const mediaFile = zip.file(entry.path);
+      if (mediaFile) {
+        const imgBytes = await mediaFile.async('uint8array');
+        if (imgBytes.byteLength > 0) {
+          images.push({ data: imgBytes, isPng: entry.isPng });
+        }
+      }
+    }
+  } catch {
+    // Not a valid ZIP/DOCX archive; caller will fall back to binary/RTF parser
+  }
+
+  return {
+    text: paragraphs.join('\n').trim(),
+    images,
+  };
+}
+
+/**
  * Word to PDF (.doc and .docx -> PDF)
  */
 export async function convertWordToPdf(buffer: ArrayBuffer | Uint8Array): Promise<Uint8Array> {
   const safeBytes = buffer instanceof Uint8Array ? safeCloneUint8Array(buffer) : new Uint8Array(safeCloneArrayBuffer(buffer));
   
-  if (safeBytes.byteLength < 32) {
+  if (safeBytes.byteLength < 16) {
     throw new Error('Invalid Word document: file is empty or corrupted.');
   }
 
   let text = '';
+  let embeddedImages: { data: Uint8Array; isPng: boolean }[] = [];
 
   // 1. Try parsing as .docx using mammoth first
   try {
     const { default: mammoth } = await import('mammoth');
     const ab = safeBytes.buffer.slice(safeBytes.byteOffset, safeBytes.byteOffset + safeBytes.byteLength) as ArrayBuffer;
-    const result = await mammoth.extractRawText({ arrayBuffer: ab });
-    text = result.value || '';
-  } catch {
-    // 2. Fallback to officeparser for legacy .doc or alternate binary formats
-    try {
-      // officeparser accepts Buffer or Uint8Array
-      const parsedData = await parseOfficeAsync(Buffer.from(safeBytes));
-      text = typeof parsedData === 'string' ? parsedData : String(parsedData || '');
-    } catch (err: any) {
-      throw new Error(err?.message || 'Failed to parse Word document. The file may be corrupted, encrypted, or unsupported.');
+    const result = await mammoth.extractRawText({ arrayBuffer: ab.slice(0) });
+    text = (result.value || '').trim();
+
+    if (!text) {
+      const htmlRes = await mammoth.convertToHtml({ arrayBuffer: ab.slice(0) });
+      if (htmlRes.value) {
+        const stripped = decodeXmlEntities(
+          htmlRes.value
+            .replace(/<\/(?:p|div|h[1-6]|tr|li)>/gi, '\n')
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<[^>]+>/g, ' ')
+        )
+          .split('\n')
+          .map((l) => l.replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .join('\n');
+        if (stripped) text = stripped;
+      }
     }
+  } catch {
+    // Proceed to JSZip / legacy binary fallbacks
   }
 
-  if (!text.trim()) {
-    // Try officeparser directly if mammoth yielded empty text
-    try {
-      const parsedData = await parseOfficeAsync(Buffer.from(safeBytes));
-      text = typeof parsedData === 'string' ? parsedData : String(parsedData || '');
-    } catch {}
+  // 2. Inspect .docx ZIP structure directly for headers/footers/tables/textboxes and embedded media images
+  const zipExtracted = await extractDocxContentFromZip(safeBytes);
+  if (!text && zipExtracted.text) {
+    text = zipExtracted.text;
+  }
+  if (zipExtracted.images.length > 0) {
+    embeddedImages = zipExtracted.images;
   }
 
-  if (!text.trim()) {
-    throw new Error('No readable text found in Word document.');
+  // 3. Fallback to legacy binary .doc / .rtf / HTML / UTF-16LE / ASCII text extractor
+  if (!text && embeddedImages.length === 0) {
+    text = extractLegacyBinaryOfficeText(safeBytes);
   }
-
-  const lines = text.split('\n');
 
   const pdfDoc = await PDFDocument.create();
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -515,74 +757,88 @@ export async function convertWordToPdf(buffer: ArrayBuffer | Uint8Array): Promis
     y = pageHeight - margin;
   };
 
-  for (const rawLine of lines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) {
-      y -= 12; // paragraph break
-      if (y < margin) addNewPage();
-      continue;
-    }
+  if (text.trim()) {
+    const lines = text.split('\n');
 
-    const isHeading = trimmed.length < 50 && (rawLine === rawLine.toUpperCase() || trimmed.endsWith(':'));
-    const activeFont = isHeading ? boldFont : font;
-    const fontSize = isHeading ? 14 : 10;
-    const lineHeight = fontSize + 4;
+    for (const rawLine of lines) {
+      const trimmed = rawLine.trim();
+      if (!trimmed) {
+        y -= 12; // paragraph break
+        if (y < margin) addNewPage();
+        continue;
+      }
 
-    // Word wrapping with Unicode-safe measurement and drawing
-    const words = trimmed.split(' ');
-    let currentLine = '';
+      const isHeading = trimmed.length < 60 && (rawLine === rawLine.toUpperCase() || trimmed.endsWith(':'));
+      const activeFont = isHeading ? boldFont : font;
+      const fontSize = isHeading ? 14 : 10.5;
+      const lineHeight = fontSize + 4.5;
 
-    for (const word of words) {
-      const testLine = currentLine ? `${currentLine} ${word}` : word;
-      const testWidth = safeWidthOfText(activeFont, testLine, fontSize);
+      // Word wrapping with Unicode-safe measurement and drawing
+      const words = trimmed.split(/\s+/);
+      let currentLine = '';
 
-      if (testWidth > maxLineWidth && currentLine) {
+      for (const word of words) {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        const testWidth = safeWidthOfText(activeFont, testLine, fontSize);
+
+        if (testWidth > maxLineWidth && currentLine) {
+          if (y - lineHeight < margin) addNewPage();
+          safeDrawText(currentPage, currentLine, {
+            x: margin,
+            y,
+            size: fontSize,
+            font: activeFont,
+            color: isHeading ? rgb(0.06, 0.1, 0.21) : rgb(0.18, 0.2, 0.28),
+          });
+          y -= lineHeight;
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      }
+
+      if (currentLine) {
         if (y - lineHeight < margin) addNewPage();
         safeDrawText(currentPage, currentLine, {
           x: margin,
           y,
           size: fontSize,
           font: activeFont,
-          color: isHeading ? rgb(0.1, 0.1, 0.15) : rgb(0.2, 0.2, 0.25),
+          color: isHeading ? rgb(0.06, 0.1, 0.21) : rgb(0.18, 0.2, 0.28),
         });
         y -= lineHeight;
-        currentLine = word;
-      } else {
-        currentLine = testLine;
       }
     }
+  }
 
-    if (currentLine) {
-      if (y - lineHeight < margin) addNewPage();
-      safeDrawText(currentPage, currentLine, {
-        x: margin,
-        y,
-        size: fontSize,
-        font: activeFont,
-        color: isHeading ? rgb(0.1, 0.1, 0.15) : rgb(0.2, 0.2, 0.25),
+  // Embed any extracted images from word/media/*
+  for (const imgEntry of embeddedImages) {
+    try {
+      const pdfImg = imgEntry.isPng
+        ? await pdfDoc.embedPng(imgEntry.data)
+        : await pdfDoc.embedJpg(imgEntry.data);
+      const maxImgW = pageWidth - margin * 2;
+      const maxImgH = pageHeight - margin * 2 - 40;
+      const scale = Math.min(1, maxImgW / pdfImg.width, maxImgH / pdfImg.height);
+      const drawW = pdfImg.width * scale;
+      const drawH = pdfImg.height * scale;
+
+      if (y - drawH < margin) {
+        addNewPage();
+      }
+      currentPage.drawImage(pdfImg, {
+        x: margin + (maxImgW - drawW) / 2,
+        y: y - drawH,
+        width: drawW,
+        height: drawH,
       });
-      y -= lineHeight;
+      y -= drawH + 18;
+    } catch {
+      // Skip unsupported image stream
     }
   }
 
   return await pdfDoc.save();
-}
-
-async function parseOfficeAsync(input: Buffer): Promise<string> {
-  const { default: officeparser } = await import('officeparser');
-  return new Promise((resolve, reject) => {
-    try {
-      officeparser.parseOffice(input, (data: any, err: any) => {
-        if (err) {
-          reject(err);
-        } else {
-          resolve(typeof data === 'string' ? data : JSON.stringify(data || ''));
-        }
-      });
-    } catch (e) {
-      reject(e);
-    }
-  });
 }
 
 /**
@@ -1093,35 +1349,29 @@ export async function convertPowerPointToPdf(buffer: ArrayBuffer | Uint8Array): 
       slideTexts.push({ title, bullets: bulletTexts });
     }
   } catch {
-    // 2. Fallback to officeparser for legacy .ppt binary files
-    try {
-      const parsedData = await parseOfficeAsync(Buffer.from(safeBytes));
-      const fullText = typeof parsedData === 'string' ? parsedData : String(parsedData || '');
-      if (fullText.trim()) {
-        const lines = fullText.split('\n').map((l) => l.trim()).filter(Boolean);
-        let currentTitle = 'Slide 1';
-        let currentBullets: string[] = [];
-        let slideIndex = 1;
+    // 2. Fallback to browser-native binary extractor for legacy .ppt files
+    const fullText = extractLegacyBinaryOfficeText(safeBytes);
+    if (fullText.trim()) {
+      const lines = fullText.split('\n').map((l) => l.trim()).filter(Boolean);
+      let currentTitle = 'Slide 1';
+      let currentBullets: string[] = [];
+      let slideIndex = 1;
 
-        for (let i = 0; i < lines.length; i++) {
-          if (i > 0 && i % 8 === 0) {
-            slideTexts.push({ title: currentTitle, bullets: currentBullets });
-            slideIndex++;
-            currentTitle = `Slide ${slideIndex}`;
-            currentBullets = [];
-            currentTitle = lines[i];
-          } else if (i === 0) {
-            currentTitle = lines[i];
-          } else {
-            currentBullets.push(lines[i]);
-          }
-        }
-        if (currentBullets.length > 0 || slideTexts.length === 0) {
+      for (let i = 0; i < lines.length; i++) {
+        if (i > 0 && i % 8 === 0) {
           slideTexts.push({ title: currentTitle, bullets: currentBullets });
+          slideIndex++;
+          currentTitle = lines[i] || `Slide ${slideIndex}`;
+          currentBullets = [];
+        } else if (i === 0) {
+          currentTitle = lines[i];
+        } else {
+          currentBullets.push(lines[i]);
         }
       }
-    } catch (err: any) {
-      throw new Error(err?.message || 'Failed to parse PowerPoint presentation. The file may be corrupted, encrypted, or unsupported.');
+      if (currentBullets.length > 0 || slideTexts.length === 0) {
+        slideTexts.push({ title: currentTitle, bullets: currentBullets });
+      }
     }
   }
 

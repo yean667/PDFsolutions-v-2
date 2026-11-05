@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { 
   FileText, 
   Search, 
@@ -11,29 +11,10 @@ import {
   FileImage,
   RotateCw,
   Droplet,
-  Binary,
   LayoutGrid,
-  Crop,
-  Wrench,
-  Archive,
-  Presentation,
-  Table,
-  FileInput,
-  Tv,
-  FileSpreadsheet,
-  Code,
-  FileCode,
   PenTool,
   FileSignature,
-  Unlock,
-  Lock,
-  Square,
-  CheckSquare,
-  Camera,
-  ScanText,
-  SplitSquareVertical,
-  Sparkles,
-  Languages
+  Lock
 } from 'lucide-react';
 import { TOOLS } from '../data/toolsData';
 
@@ -44,7 +25,7 @@ interface NavbarProps {
   isSearchOpen?: boolean;
 }
 
-export function Navbar({ 
+export const Navbar = React.memo(function Navbar({ 
   currentView, 
   onNavigate, 
   onOpenSearch,
@@ -62,30 +43,10 @@ export function Navbar({
       case 'FileImage': return <FileImage {...props} />;
       case 'RotateCw': return <RotateCw {...props} />;
       case 'Droplet': return <Droplet {...props} />;
-      case 'Binary': return <Binary {...props} />;
       case 'LayoutGrid': return <LayoutGrid {...props} />;
-      case 'Crop': return <Crop {...props} />;
-      case 'Wrench': return <Wrench {...props} />;
-      case 'Archive': return <Archive {...props} />;
-      case 'FileText': return <FileText {...props} />;
-      case 'Presentation': return <Presentation {...props} />;
-      case 'Table': return <Table {...props} />;
-      case 'FileInput': return <FileInput {...props} />;
-      case 'Tv': return <Tv {...props} />;
-      case 'FileSpreadsheet': return <FileSpreadsheet {...props} />;
-      case 'Code': return <Code {...props} />;
-      case 'FileCode': return <FileCode {...props} />;
       case 'PenTool': return <PenTool {...props} />;
       case 'FileSignature': return <FileSignature {...props} />;
-      case 'Unlock': return <Unlock {...props} />;
       case 'Lock': return <Lock {...props} />;
-      case 'Square': return <Square {...props} />;
-      case 'CheckSquare': return <CheckSquare {...props} />;
-      case 'Camera': return <Camera {...props} />;
-      case 'ScanText': return <ScanText {...props} />;
-      case 'SplitSquareVertical': return <SplitSquareVertical {...props} />;
-      case 'Sparkles': return <Sparkles {...props} />;
-      case 'Languages': return <Languages {...props} />;
       default: return <FileText {...props} />;
     }
   };
@@ -282,4 +243,4 @@ export function Navbar({
       )}
     </header>
   );
-}
+});

@@ -7,12 +7,82 @@ import {
   FileText,
   X,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { formatBytes } from '../../lib/formatUtils';
 
 /**
- * 1. Reusable Loading Spinner Component
+ * Signature Lightweight Animated PDF Document Illustration
+ * Inspired by PDFSolutions – Redesign.html:
+ * - Deep navy (#101936) ink border & folded corner
+ * - Off-white (#f6f7fb) & pure white (#ffffff) paper sheet
+ * - Muted blue (#56608a / #dde1f0) document lines
+ * - Restrained yellow (#ffd84d) highlight sweeping across the document
+ */
+export function PdfDocumentIllustration({
+  size = 'md',
+  className = '',
+}: {
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}) {
+  const dims = {
+    sm: 'w-11 h-14',
+    md: 'w-14 h-[72px]',
+    lg: 'w-16 h-20',
+  }[size];
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`relative ${dims} mx-auto flex items-center justify-center select-none animate-pdf-sheet-breath ${className}`}
+    >
+      {/* Subtle offset back-sheet in off-white / yellow tint */}
+      <div className="absolute inset-0 rounded-[10px] bg-[#ffd84d]/45 border border-[#101936]/15 translate-x-1.5 translate-y-1.5 -rotate-3" />
+
+      {/* Main PDF Sheet */}
+      <div className="relative w-full h-full rounded-[10px] bg-white border-2 border-[#101936] shadow-[0_10px_24px_-10px_rgba(16,25,54,0.28)] overflow-hidden flex flex-col justify-between p-2.5">
+        {/* Top-Right Page Fold Corner */}
+        <svg
+          viewBox="0 0 20 20"
+          className="absolute top-0 right-0 w-4 h-4 text-[#101936] animate-pdf-corner-fold"
+          fill="none"
+        >
+          <path d="M0 0L20 20H4C1.79086 20 0 18.2091 0 16V0Z" fill="#f6f7fb" />
+          <path
+            d="M0 0V15C0 17.7614 2.23858 20 5 20H20"
+            stroke="#101936"
+            strokeWidth="2"
+          />
+        </svg>
+
+        {/* PDF Badge Header */}
+        <div className="flex items-center">
+          <span className="px-1.5 py-0.5 rounded-[4px] bg-[#101936] text-[#ffd84d] font-mono font-bold text-[7.5px] leading-none tracking-wider uppercase">
+            PDF
+          </span>
+        </div>
+
+        {/* Document Content Lines with Sweeping Yellow Highlight */}
+        <div className="space-y-1.5 my-auto pr-1">
+          <div className="h-[5px] w-3/5 rounded-full bg-[#101936]/85" />
+          <div className="h-[4px] w-full rounded-full bg-[#dde1f0]" />
+          <div className="relative h-[6px] w-11/12 rounded-[3px] bg-[#eef1f8] overflow-hidden">
+            <div className="absolute inset-0 bg-[#ffd84d] rounded-[3px] animate-pdf-highlight-sweep" />
+          </div>
+          <div className="h-[4px] w-4/5 rounded-full bg-[#dde1f0]" />
+        </div>
+
+        {/* Subtle Bottom Progress Accent */}
+        <div className="h-[3px] w-full rounded-full bg-[#eef1f8] overflow-hidden">
+          <div className="h-full w-full bg-[#2f4bff] rounded-full animate-progress-indeterminate" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 1. Reusable Loading Spinner & Contextual Loader Component
  */
 export interface LoadingSpinnerProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -21,60 +91,79 @@ export interface LoadingSpinnerProps {
   className?: string;
 }
 
-export function LoadingSpinner({
+export const LoadingSpinner = React.memo(function LoadingSpinner({
   size = 'md',
   label,
   sublabel,
   className = '',
 }: LoadingSpinnerProps) {
-  const sizeDims = {
-    xs: 'w-3.5 h-3.5 border-[1.75px]',
-    sm: 'w-4 h-4 border-2',
-    md: 'w-6 h-6 border-2',
-    lg: 'w-8 h-8 border-[2.5px]',
-  }[size];
+  // Compact inline spinner for buttons and badges
+  if (size === 'xs' || size === 'sm') {
+    const sizeDims =
+      size === 'xs'
+        ? 'w-3.5 h-3.5 border-[1.75px]'
+        : 'w-4 h-4 border-2';
 
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className={`inline-flex items-center justify-center gap-2 ${className}`}
+      >
+        <div
+          className={`${sizeDims} rounded-full border-[#dde1f0] border-t-[#2f4bff] animate-spin shrink-0`}
+        />
+        {label && (
+          <span className="text-xs font-bold text-[#101936]">{label}</span>
+        )}
+      </div>
+    );
+  }
+
+  // Medium / Large contextual document loader
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex flex-col items-center justify-center gap-2 ${className}`}
+      className={`inline-flex flex-col items-center justify-center text-center gap-2.5 ${className}`}
     >
-      <div
-        className={`${sizeDims} rounded-full border-[#dde1f0] border-t-[#2f4bff] animate-spin`}
-      />
+      <PdfDocumentIllustration size={size === 'lg' ? 'lg' : 'md'} />
       {label && (
-        <span className="text-xs sm:text-sm font-bold text-[#101936]">{label}</span>
+        <span className="font-display text-sm sm:text-base font-bold text-[#101936] tracking-[-0.015em] mt-1">
+          {label}
+        </span>
       )}
       {sublabel && (
-        <span className="text-[11px] text-[#56608a]">{sublabel}</span>
+        <span className="text-xs text-[#56608a] max-w-xs leading-relaxed">
+          {sublabel}
+        </span>
       )}
     </div>
   );
-}
+});
 
 /**
- * 2. Reusable File Upload Progress Component
+ * 2. Reusable File Upload / File Reading Progress Component
  */
 export interface FileUploadProgressProps {
   fileName: string;
   fileSize?: number;
   statusLabel?: string;
-  progressPercent?: number | null; // 0-100 when measurable; omit for smooth indeterminate progress
+  progressPercent?: number | null; // 0-100 when measurable; omit for honest indeterminate progress
   onCancel?: () => void;
 }
 
-export function FileUploadProgress({
+export const FileUploadProgress = React.memo(function FileUploadProgress({
   fileName,
   fileSize,
-  statusLabel = 'Reading file into browser sandbox...',
+  statusLabel = 'Reading PDF...',
   progressPercent,
   onCancel,
 }: FileUploadProgressProps) {
   const isDeterminate =
     typeof progressPercent === 'number' && !Number.isNaN(progressPercent);
   const clampedPercent = isDeterminate
-    ? Math.min(100, Math.max(4, Math.round(progressPercent!)))
+    ? Math.min(100, Math.max(2, Math.round(progressPercent!)))
     : undefined;
 
   return (
@@ -123,7 +212,7 @@ export function FileUploadProgress({
       {/* Reference .bar Progress Track */}
       <div className="mt-4">
         <div className="flex items-center justify-between text-[11px] text-[#56608a] mb-1.5">
-          <span>Preparing local document buffer</span>
+          <span>Preparing your document...</span>
           {isDeterminate && (
             <span className="font-mono font-bold text-[#101936] tabular-nums">
               {clampedPercent}%
@@ -133,11 +222,9 @@ export function FileUploadProgress({
         <div className="w-full h-2 bg-[#dde1f0] rounded-full overflow-hidden">
           {isDeterminate ? (
             <div
-              className="relative h-full bg-[#ffd84d] rounded-full transition-all duration-300 ease-out overflow-hidden"
+              className="relative h-full bg-[#ffd84d] rounded-full transition-all duration-200 ease-out overflow-hidden"
               style={{ width: `${clampedPercent}%` }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-progress-shine" />
-            </div>
+            />
           ) : (
             <div className="h-full w-full bg-[#ffd84d] rounded-full animate-progress-indeterminate" />
           )}
@@ -145,7 +232,7 @@ export function FileUploadProgress({
       </div>
     </div>
   );
-}
+});
 
 /**
  * 3. Reusable PDF Processing Animation Component
@@ -159,9 +246,9 @@ export interface PdfProcessingAnimationProps {
   compact?: boolean;
 }
 
-export function PdfProcessingAnimation({
+export const PdfProcessingAnimation = React.memo(function PdfProcessingAnimation({
   statusMessage = 'Processing your PDF...',
-  subMessage = 'Running locally in your browser sandbox — your files never leave your device.',
+  subMessage = 'Running locally in your browser — your files never leave your device.',
   progressPercent,
   currentStep,
   onCancel,
@@ -170,7 +257,7 @@ export function PdfProcessingAnimation({
   const isDeterminate =
     typeof progressPercent === 'number' && !Number.isNaN(progressPercent);
   const clampedPercent = isDeterminate
-    ? Math.min(100, Math.max(4, Math.round(progressPercent!)))
+    ? Math.min(100, Math.max(2, Math.round(progressPercent!)))
     : undefined;
 
   return (
@@ -181,50 +268,34 @@ export function PdfProcessingAnimation({
         compact ? 'p-5 sm:p-6' : 'p-6 sm:p-8'
       } text-center max-w-md mx-auto shadow-xs animate-scale-in`}
     >
-      {/* Animated PDF Document Illustration */}
-      <div className="relative w-16 h-20 mx-auto mb-5 flex items-center justify-center select-none">
-        <div className="absolute inset-0 rounded-2xl bg-[#ffd84d]/40 rotate-3 scale-95 transition-transform" />
+      {/* Signature Animated PDF Document Illustration */}
+      <PdfDocumentIllustration size="lg" className="mb-5" />
 
-        {/* Main Document Sheet */}
-        <div className="relative w-14 h-18 rounded-xl bg-white border-2 border-[#101936] shadow-xs overflow-hidden flex flex-col justify-between p-2.5">
-          <div className="flex items-center justify-between">
-            <span className="px-1.5 py-0.2 rounded bg-[#ffd84d] text-[#101936] font-mono font-bold text-[8px] tracking-wider uppercase">
-              PDF
-            </span>
-            <Sparkles className="w-2.5 h-2.5 text-[#2f4bff]" />
-          </div>
-
-          <div className="space-y-1.5 my-auto">
-            <div className="h-1.5 w-full rounded-full bg-[#101936]/80 animate-pdf-line-1" />
-            <div className="h-1.5 w-4/5 rounded-full bg-[#dde1f0] animate-pdf-line-2" />
-            <div className="h-1.5 w-11/12 rounded-full bg-[#ffd84d] animate-pdf-line-3" />
-            <div className="h-1.5 w-3/5 rounded-full bg-[#dde1f0] animate-pdf-line-1" />
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#2f4bff]/0 via-[#2f4bff]/20 to-[#2f4bff]/0 border-b border-[#2f4bff] animate-pdf-scan"
-          />
-        </div>
-      </div>
-
-      {/* Operation Title */}
+      {/* Contextual Operation Title */}
       <h3 className="font-display text-lg sm:text-xl font-bold text-[#101936] tracking-[-0.02em]">
         {statusMessage}
       </h3>
 
       {currentStep && (
-        <p className="text-xs font-semibold text-[#2f4bff] mt-1 animate-fade-in">{currentStep}</p>
+        <p className="text-xs font-semibold text-[#2f4bff] mt-1 animate-fade-in">
+          {currentStep}
+        </p>
       )}
 
       <p className="text-xs sm:text-sm text-[#56608a] mt-1.5 max-w-xs mx-auto leading-relaxed">
         {subMessage}
       </p>
 
-      {/* Reference .bar Progress Bar (uses --hi #ffd84d on --line #dde1f0) */}
+      {/* Honest Determinate or Indeterminate Progress Bar */}
       <div className="mt-5 max-w-xs mx-auto">
         <div className="flex items-center justify-between text-xs text-[#56608a] mb-1.5 font-medium">
-          <span>{isDeterminate ? 'Progress' : 'Processing in browser'}</span>
+          <span>
+            {isDeterminate
+              ? clampedPercent! >= 95
+                ? 'Almost ready...'
+                : 'Progress'
+              : 'Working in browser'}
+          </span>
           {isDeterminate && (
             <span className="font-mono tabular-nums text-[#101936] font-bold">
               {clampedPercent}%
@@ -234,11 +305,9 @@ export function PdfProcessingAnimation({
         <div className="w-full bg-[#dde1f0] h-2 rounded-full overflow-hidden">
           {isDeterminate ? (
             <div
-              className="relative bg-[#ffd84d] h-full rounded-full transition-all duration-300 ease-out overflow-hidden"
+              className="bg-[#ffd84d] h-full rounded-full transition-all duration-200 ease-out"
               style={{ width: `${clampedPercent}%` }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-progress-shine" />
-            </div>
+            />
           ) : (
             <div className="bg-[#ffd84d] h-full w-full rounded-full animate-progress-indeterminate" />
           )}
@@ -257,7 +326,7 @@ export function PdfProcessingAnimation({
       )}
     </div>
   );
-}
+});
 
 /**
  * 4. Reusable Skeleton Loader & PDF Page Skeleton Components
@@ -267,9 +336,17 @@ export interface SkeletonLoaderProps {
   lines?: number;
 }
 
-export function SkeletonLoader({ className = 'h-4 w-full', lines = 1 }: SkeletonLoaderProps) {
+export const SkeletonLoader = React.memo(function SkeletonLoader({
+  className = 'h-4 w-full',
+  lines = 1,
+}: SkeletonLoaderProps) {
   if (lines <= 1) {
-    return <div className={`rounded-lg animate-shimmer ${className}`} aria-hidden="true" />;
+    return (
+      <div
+        className={`rounded-lg animate-shimmer ${className}`}
+        aria-hidden="true"
+      />
+    );
   }
   return (
     <div className="space-y-2" aria-hidden="true">
@@ -283,7 +360,7 @@ export function SkeletonLoader({ className = 'h-4 w-full', lines = 1 }: Skeleton
       ))}
     </div>
   );
-}
+});
 
 export interface PdfPageSkeletonProps {
   pageNumber?: number;
@@ -291,7 +368,7 @@ export interface PdfPageSkeletonProps {
   className?: string;
 }
 
-export function PdfPageSkeleton({
+export const PdfPageSkeleton = React.memo(function PdfPageSkeleton({
   pageNumber,
   size = 'normal',
   className = '',
@@ -311,7 +388,7 @@ export function PdfPageSkeleton({
         <div className="h-2 w-1/3 rounded bg-[#101936]/10" />
         <div className="space-y-1.5 my-auto">
           <div className="h-1.5 w-full rounded bg-[#101936]/10" />
-          <div className="h-1.5 w-5/6 rounded bg-[#101936]/10" />
+          <div className="h-1.5 w-5/6 rounded bg-[#ffd84d]/50" />
           <div className="h-1.5 w-4/6 rounded bg-[#101936]/10" />
         </div>
         {pageNumber !== undefined && (
@@ -326,7 +403,7 @@ export function PdfPageSkeleton({
       </div>
     </div>
   );
-}
+});
 
 /**
  * 5. Reusable Success Animation Component
@@ -336,7 +413,10 @@ export interface SuccessAnimationProps {
   className?: string;
 }
 
-export function SuccessAnimation({ size = 'md', className = '' }: SuccessAnimationProps) {
+export const SuccessAnimation = React.memo(function SuccessAnimation({
+  size = 'md',
+  className = '',
+}: SuccessAnimationProps) {
   const boxDims = {
     sm: 'w-9 h-9 rounded-xl',
     md: 'w-12 h-12 rounded-2xl',
@@ -360,10 +440,10 @@ export function SuccessAnimation({ size = 'md', className = '' }: SuccessAnimati
       <CheckCircle2 className={iconDims} strokeWidth={2.2} />
     </div>
   );
-}
+});
 
 /**
- * 6. Reusable Error State Component (matches .err #d6336c from Reference)
+ * 6. Reusable Error State Component
  */
 export interface ErrorStateAnimationProps {
   title?: string;
@@ -374,7 +454,7 @@ export interface ErrorStateAnimationProps {
   className?: string;
 }
 
-export function ErrorStateAnimation({
+export const ErrorStateAnimation = React.memo(function ErrorStateAnimation({
   title = 'Unable to Process File',
   message,
   onRetry,
@@ -426,11 +506,10 @@ export function ErrorStateAnimation({
       )}
     </div>
   );
-}
+});
 
 /**
  * 7. Reusable Download-Ready State Component
- * Incorporates the signature .res yellow highlight banner and .btn-pill from PDFSolutions – Redesign.html
  */
 export interface DownloadReadyStateProps {
   fileName: string;
@@ -446,7 +525,7 @@ export interface DownloadReadyStateProps {
   customDetails?: { label: string; value: string | number }[];
 }
 
-export function DownloadReadyState({
+export const DownloadReadyState = React.memo(function DownloadReadyState({
   fileName,
   fileSize,
   originalSize,
@@ -497,7 +576,10 @@ export function DownloadReadyState({
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#101936]/80">
               {fileSize !== undefined && (
                 <span className="font-mono tabular-nums font-bold text-[#101936]">
-                  Done: {originalSize && originalSize > fileSize ? `${formatBytes(originalSize)} → ${formatBytes(fileSize)}` : formatBytes(fileSize)}
+                  Done:{' '}
+                  {originalSize && originalSize > fileSize
+                    ? `${formatBytes(originalSize)} → ${formatBytes(fileSize)}`
+                    : formatBytes(fileSize)}
                 </span>
               )}
               {percentageReduced > 0 && (
@@ -555,4 +637,4 @@ export function DownloadReadyState({
       </div>
     </div>
   );
-}
+});

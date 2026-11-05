@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BLOG_POSTS } from '../data/toolsData';
+import { BLOG_POSTS } from '../data/blogData';
 import { ArrowLeft, ChevronRight, Clock, Calendar, User, ArrowRight, ShieldCheck, Bookmark, Share2, Check } from 'lucide-react';
 import { updateSeoTags, getCanonicalUrl } from '../lib/seoConfig';
 

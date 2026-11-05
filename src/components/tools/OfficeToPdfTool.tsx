@@ -1,11 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { FileInput, Tv, FileSpreadsheet, Download, RotateCcw, FileCheck, Check, Eye, Layers } from 'lucide-react';
 import { FileDropzone } from '../FileDropzone';
-import { PdfViewer } from '../PdfViewer';
-import { convertWordToPdf, convertPowerPointToPdf, convertExcelToPdf } from '../../services/convertServices';
+import {
+  convertWordToPdf,
+  convertPowerPointToPdf,
+  convertExcelToPdf,
+  extractDocxContentFromZip,
+  extractLegacyBinaryOfficeText,
+} from '../../services/convertServices';
 import { triggerDownload, formatBytes } from '../../lib/pdfUtils';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
 import { DownloadCard } from '../workspace/DownloadCard';
+import { LoadingSpinner } from '../ui/LoadingAnimations';
+
+const PdfViewer = lazy(() => import('../PdfViewer').then((m) => ({ default: m.PdfViewer })));
 
 interface OfficeToPdfToolProps {
   sourceType: 'word' | 'powerpoint' | 'excel';
@@ -88,9 +96,25 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
               mammoth.convertToHtml({ arrayBuffer: cloned.slice(0) }).catch(() => ({ value: '' })),
               mammoth.extractRawText({ arrayBuffer: cloned.slice(0) }).catch(() => ({ value: '' })),
             ]);
+            let htmlVal = htmlRes.value?.trim() || null;
+            let textVal = textRes.value?.trim() || null;
+
+            if (!htmlVal && !textVal) {
+              const safeBytes = new Uint8Array(cloned.slice(0));
+              const zipExtracted = await extractDocxContentFromZip(safeBytes);
+              if (zipExtracted.text) {
+                textVal = zipExtracted.text;
+              } else if (zipExtracted.images.length > 0) {
+                textVal = `Document contains ${zipExtracted.images.length} embedded image${zipExtracted.images.length === 1 ? '' : 's'} ready for PDF conversion.`;
+              } else {
+                const legacyText = extractLegacyBinaryOfficeText(safeBytes);
+                textVal = legacyText || 'Document loaded and ready for PDF conversion.';
+              }
+            }
+
             if (!cancelled) {
-              setWordHtmlPreview(htmlRes.value?.trim() || null);
-              setWordTextPreview(textRes.value?.trim() || null);
+              setWordHtmlPreview(htmlVal);
+              setWordTextPreview(textVal);
             }
           } catch {
             if (!cancelled) {
@@ -270,7 +294,9 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
             <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
             <span>Converted PDF Preview</span>
           </h3>
-          <PdfViewer data={outputBuffer} title={`${baseName}.pdf`} />
+          <Suspense fallback={<div className="py-8 flex justify-center"><LoadingSpinner size="md" label="Rendering PDF preview..." /></div>}>
+            <PdfViewer data={outputBuffer} title={`${baseName}.pdf`} />
+          </Suspense>
         </div>
       </div>
     );

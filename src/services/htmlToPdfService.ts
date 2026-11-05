@@ -1,6 +1,3 @@
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
-
 export interface HtmlToPdfOptions {
   pageSize?: 'a4' | 'letter';
   orientation?: 'portrait' | 'landscape';
@@ -1100,6 +1097,7 @@ export async function convertHtmlToPdf(
 
   // Headless Node.js fallback for CLI test scripts (browser runtime always uses the iframe + html2canvas pipeline below)
   if (typeof document === 'undefined') {
+    const { jsPDF } = await import('jspdf');
     const synchronizedHtml = buildSynchronizedDocumentHtml(htmlContent, cleanPrintMode);
     const pdf = new jsPDF({
       unit: 'mm',
@@ -1228,7 +1226,13 @@ export async function convertHtmlToPdf(
     iframe.style.height = `${fullScrollHeight + 40}px`;
     await new Promise((r) => setTimeout(r, 80));
 
-    // 6. Render isolated iframe body directly via html2canvas (preserving 100% of <head><style>)
+    // 6. Dynamically import html2canvas and jsPDF only when converting
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      import('html2canvas'),
+      import('jspdf'),
+    ]);
+
+    // Render isolated iframe body directly via html2canvas (preserving 100% of <head><style>)
     const scale = 2;
     const canvas = await html2canvas(doc.body, {
       scale,
@@ -1317,8 +1321,16 @@ export async function convertHtmlToPdf(
         pageIndex++;
       }
 
+      // Release slice canvas backing store immediately
+      pageCanvas.width = 0;
+      pageCanvas.height = 0;
+
       currentY = nextY;
     }
+
+    // Release full-page canvas backing store
+    canvas.width = 0;
+    canvas.height = 0;
 
     const arrayBuffer = pdf.output('arraybuffer');
     if (!arrayBuffer || arrayBuffer.byteLength === 0) {

@@ -94,6 +94,9 @@ const PdfThumbnailItem = React.memo(function PdfThumbnailItem({
         });
         renderTaskRef.current = task;
         await task.promise;
+        try {
+          page.cleanup();
+        } catch {}
 
         if (active) setRendered(true);
       } catch (err: any) {
@@ -111,6 +114,10 @@ const PdfThumbnailItem = React.memo(function PdfThumbnailItem({
         try {
           renderTaskRef.current.cancel();
         } catch {}
+      }
+      if (canvasRef.current) {
+        canvasRef.current.width = 0;
+        canvasRef.current.height = 0;
       }
     };
   }, [pdfDoc, pageNum, shouldRender]);
@@ -177,6 +184,10 @@ export function PdfViewer({
         try {
           renderTaskRef.current.cancel();
         } catch {}
+      }
+      if (canvasRef.current) {
+        canvasRef.current.width = 0;
+        canvasRef.current.height = 0;
       }
       if (pdfDocRef.current) {
         cleanupPdfDocument(pdfDocRef.current);
@@ -288,6 +299,9 @@ export function PdfViewer({
       const task = page.render(renderContext);
       renderTaskRef.current = task;
       await task.promise;
+      try {
+        page.cleanup();
+      } catch {}
 
       if (currentSeq === renderSeqRef.current) {
         renderTaskRef.current = null;
@@ -485,8 +499,8 @@ export function PdfViewer({
           {isLoading ? (
             <LoadingSpinner
               size="md"
-              label="Preparing document preview..."
-              sublabel="Rendering page in browser sandbox"
+              label="Reading PDF..."
+              sublabel="Preparing document preview in browser"
             />
           ) : loadError ? (
             <div className="text-center p-5 max-w-sm text-xs text-[#d6336c] bg-white border border-[#d6336c]/30 rounded-[16px]">
@@ -504,7 +518,7 @@ export function PdfViewer({
               />
               {isPageRendering && (
                 <div className="absolute inset-0 bg-white/45 backdrop-blur-[1px] flex items-center justify-center animate-fade-in">
-                  <LoadingSpinner size="sm" />
+                  <LoadingSpinner size="sm" label="Rendering page..." />
                 </div>
               )}
             </div>
