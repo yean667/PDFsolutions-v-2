@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Archive, CheckCircle2, ShieldCheck, Download, Check, AlertCircle } from 'lucide-react';
+import { Archive, CheckCircle2, ShieldCheck, Check, Eye } from 'lucide-react';
 import { FileDropzone } from '../FileDropzone';
+import { PdfViewer } from '../PdfViewer';
 import { convertToPdfA, PdfAResult } from '../../services/optimizeServices';
 import { triggerDownload } from '../../lib/pdfUtils';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
@@ -45,6 +46,7 @@ export function PdfToPdfaTool() {
       await new Promise<void>((r) => requestAnimationFrame(() => r()));
       const res = await convertToPdfA(buffer, profile);
       setResult(res);
+      workspace?.setShowPreview(false);
       setIsProcessing(false);
     } catch (err: any) {
       console.error(err);
@@ -58,6 +60,7 @@ export function PdfToPdfaTool() {
     setBuffer(null);
     setResult(null);
     setError(null);
+    workspace?.setShowPreview(true);
     workspace?.setUploadedPdf(null, null);
   };
 
@@ -78,18 +81,53 @@ export function PdfToPdfaTool() {
 
   if (result) {
     return (
-      <DownloadCard
-        fileName={`pdfa-${profile}-${file.name}`}
-        fileSize={result.outputBuffer.byteLength}
-        originalSize={buffer.byteLength}
-        onDownload={() => triggerDownload(result.outputBuffer, `pdfa-${profile}-${file.name}`)}
-        onReset={handleReset}
-        successMessage={`Validated ISO 19005 Conformance:B (${profile.toUpperCase()}) profile injected.`}
-        customDetails={[
-          { label: 'PDF/A Profile', value: `PDF/A-${profile.toUpperCase()} (ISO 19005)` },
-          { label: 'Color Space', value: 'sRGB OutputIntent IEC61966' }
-        ]}
-      />
+      <div className="space-y-6 font-sans">
+        <DownloadCard
+          fileName={`pdfa-${profile}-${file.name}`}
+          fileSize={result.outputBuffer.byteLength}
+          originalSize={buffer.byteLength}
+          onDownload={() => triggerDownload(result.outputBuffer, `pdfa-${profile}-${file.name}`)}
+          onReset={handleReset}
+          successMessage={`Validated ISO 19005 Conformance:B (${profile.toUpperCase()}) profile injected.`}
+          customDetails={[
+            { label: 'PDF/A Profile', value: `PDF/A-${profile.toUpperCase()} (ISO 19005)` },
+            { label: 'Color Space', value: 'sRGB OutputIntent IEC61966-2.1' },
+          ]}
+        />
+
+        {/* ISO 19005 Validation Report */}
+        <div className="max-w-3xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-5 shadow-2xs space-y-3">
+          <div className="flex items-center justify-between border-b border-[#dde1f0] pb-2.5">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#101936] flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-[#16845B]" />
+              <span>ISO 19005-{profile === '1b' ? '1' : '2'} Conformance Verification</span>
+            </h4>
+            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-[#16845B] border border-emerald-200 text-[11px] font-semibold">
+              PASSED
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {result.validationChecks.map((chk, idx) => (
+              <div key={idx} className="p-3 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#16845B] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-[#101936]">{chk.name}</p>
+                  <p className="text-[11px] text-[#56608a] mt-0.5">{chk.details}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Live PDF/A Preview */}
+        <div className="max-w-3xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#56608a] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
+            <span>Archived PDF/A Document Preview</span>
+          </h4>
+          <PdfViewer data={result.outputBuffer} title={`pdfa-${profile}-${file.name}`} />
+        </div>
+      </div>
     );
   }
 

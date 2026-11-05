@@ -19,6 +19,13 @@ export function OcrTool() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    workspace?.setShowPreview(false);
+    return () => {
+      workspace?.setShowPreview(true);
+    };
+  }, [workspace]);
+
+  useEffect(() => {
     if (workspace?.uploadedFile && workspace?.uploadedBuffer && !file) {
       setFile(workspace.uploadedFile);
       setBuffer(workspace.uploadedBuffer);

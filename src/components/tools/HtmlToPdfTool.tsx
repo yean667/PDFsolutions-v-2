@@ -7,6 +7,7 @@ import {
 } from '../../services/htmlToPdfService';
 import { triggerDownload } from '../../lib/pdfUtils';
 import { FileDropzone } from '../FileDropzone';
+import { PdfViewer } from '../PdfViewer';
 import { PdfProcessingAnimation, DownloadReadyState } from '../ui/LoadingAnimations';
 
 export function HtmlToPdfTool() {
@@ -130,24 +131,30 @@ export function HtmlToPdfTool() {
   }
 
   if (outputBuffer) {
+    const outFileName = uploadedFile ? `${uploadedFile.name.replace(/\.[^/.]+$/, '')}.pdf` : 'converted-document.pdf';
     return (
-      <DownloadReadyState
-        fileName={uploadedFile ? `${uploadedFile.name.replace(/\.[^/.]+$/, '')}.pdf` : 'converted-document.pdf'}
-        fileSize={outputBuffer.byteLength}
-        onDownload={() =>
-          triggerDownload(
-            outputBuffer,
-            uploadedFile ? `${uploadedFile.name.replace(/\.[^/.]+$/, '')}.pdf` : 'converted-document.pdf'
-          )
-        }
-        onReset={handleReset}
-        downloadLabel="Download PDF Document"
-        customDetails={[
-          { label: 'Paper Size', value: pageSize.toUpperCase() },
-          { label: 'Orientation', value: orientation === 'portrait' ? 'Portrait' : 'Landscape' },
-          { label: 'Margins', value: `${marginMm} mm` },
-        ]}
-      />
+      <div className="space-y-6 font-sans">
+        <DownloadReadyState
+          fileName={outFileName}
+          fileSize={outputBuffer.byteLength}
+          onDownload={() => triggerDownload(outputBuffer, outFileName)}
+          onReset={handleReset}
+          downloadLabel="Download PDF Document"
+          customDetails={[
+            { label: 'Paper Size', value: pageSize.toUpperCase() },
+            { label: 'Orientation', value: orientation === 'portrait' ? 'Portrait' : 'Landscape' },
+            { label: 'Margins', value: `${marginMm} mm` },
+          ]}
+        />
+
+        <div className="max-w-4xl mx-auto bg-white border border-[#dde1f0] rounded-xl p-4 shadow-2xs">
+          <h3 className="text-xs uppercase tracking-wider font-semibold text-[#56608a] mb-3 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#2f4bff]" />
+            <span>Generated PDF Document Preview</span>
+          </h3>
+          <PdfViewer data={outputBuffer} title={outFileName} />
+        </div>
+      </div>
     );
   }
 

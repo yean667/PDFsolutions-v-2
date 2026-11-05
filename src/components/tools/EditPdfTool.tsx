@@ -158,9 +158,9 @@ export function EditPdfTool() {
     }
   };
 
-  // Dragging annotations on the live page preview
+  // Dragging annotations on the live page preview (Mouse & Touch)
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const updateDragPosition = (clientX: number, clientY: number) => {
       const drag = draggingRef.current;
       const container = previewContainerRef.current;
       if (!drag || !container) return;
@@ -168,8 +168,8 @@ export function EditPdfTool() {
       const rect = container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
-      const dxPt = ((e.clientX - drag.startClientX) / rect.width) * pageSizePt.width;
-      const dyPt = ((e.clientY - drag.startClientY) / rect.height) * pageSizePt.height;
+      const dxPt = ((clientX - drag.startClientX) / rect.width) * pageSizePt.width;
+      const dyPt = ((clientY - drag.startClientY) / rect.height) * pageSizePt.height;
 
       setAnnotations((prev) =>
         prev.map((a) => {
@@ -181,15 +181,29 @@ export function EditPdfTool() {
       );
     };
 
-    const handleMouseUp = () => {
+    const handleMouseMove = (e: MouseEvent) => {
+      updateDragPosition(e.clientX, e.clientY);
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (!draggingRef.current || e.touches.length === 0) return;
+      e.preventDefault();
+      updateDragPosition(e.touches[0].clientX, e.touches[0].clientY);
+    };
+
+    const handleEnd = () => {
       draggingRef.current = null;
     };
 
     window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('mouseup', handleEnd);
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleEnd);
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mouseup', handleEnd);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleEnd);
     };
   }, [pageSizePt]);
 
@@ -445,6 +459,18 @@ export function EditPdfTool() {
                           origY: ann.y,
                         };
                       }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        if (e.touches.length === 0) return;
+                        setSelectedAnnId(ann.id);
+                        draggingRef.current = {
+                          id: ann.id,
+                          startClientX: e.touches[0].clientX,
+                          startClientY: e.touches[0].clientY,
+                          origX: ann.x,
+                          origY: ann.y,
+                        };
+                      }}
                       onClick={(e) => e.stopPropagation()}
                       style={{
                         left: `${leftPct}%`,
@@ -452,7 +478,7 @@ export function EditPdfTool() {
                         color: ann.color,
                         fontSize: `${Math.max(10, Math.round(ann.fontSize * 0.9))}px`,
                       }}
-                      className={`absolute px-1.5 py-0.5 rounded cursor-move whitespace-nowrap font-sans font-medium flex items-center gap-1 transition-shadow ${
+                      className={`absolute px-1.5 py-0.5 rounded cursor-move touch-none whitespace-nowrap font-sans font-medium flex items-center gap-1 transition-shadow ${
                         isSelected
                           ? 'ring-2 ring-[#2f4bff] bg-white/90 shadow-xs'
                           : 'hover:ring-1 hover:ring-[#2f4bff]/60 bg-white/60'
@@ -484,6 +510,18 @@ export function EditPdfTool() {
                         origY: ann.y,
                       };
                     }}
+                    onTouchStart={(e) => {
+                      e.stopPropagation();
+                      if (e.touches.length === 0) return;
+                      setSelectedAnnId(ann.id);
+                      draggingRef.current = {
+                        id: ann.id,
+                        startClientX: e.touches[0].clientX,
+                        startClientY: e.touches[0].clientY,
+                        origX: ann.x,
+                        origY: ann.y,
+                      };
+                    }}
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       left: `${leftPct}%`,
@@ -496,7 +534,7 @@ export function EditPdfTool() {
                       borderWidth: ann.type === 'rectangle' ? '2px' : undefined,
                       borderStyle: ann.type === 'rectangle' ? 'solid' : undefined,
                     }}
-                    className={`absolute cursor-move rounded-xs ${
+                    className={`absolute cursor-move touch-none rounded-xs ${
                       isSelected ? 'ring-2 ring-[#2f4bff]' : 'hover:ring-1 hover:ring-[#2f4bff]/60'
                     }`}
                     title="Drag to reposition annotation"

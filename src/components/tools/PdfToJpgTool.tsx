@@ -178,7 +178,8 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
       const pages = await convertPdfToImages(
         arrayBuffer,
         selectedPages,
-        (current, total) => setProgress({ current, total })
+        (current, total) => setProgress({ current, total }),
+        quality
       );
       setConvertedPages(pages);
     } catch (err: unknown) {
@@ -329,7 +330,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                   <button
                     type="button"
                     onClick={() => setInspectModal({ pageNumber: page.pageNumber, url: page.dataUrl })}
-                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-[#101936]/75 hover:bg-[#101936] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-[#101936]/75 hover:bg-[#101936] text-white opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-opacity cursor-pointer"
                     title={`Inspect Page ${page.pageNumber}`}
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -503,7 +504,7 @@ export function PdfToJpgTool({ onBack: _onBack, onNavigateHome, onNavigateTools,
                             e.stopPropagation();
                             setInspectModal({ pageNumber: pNum, url: thumbUrl });
                           }}
-                          className="absolute top-1.5 right-1.5 p-1 rounded bg-[#101936]/75 hover:bg-[#101936] text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          className="absolute top-1.5 right-1.5 p-1 rounded bg-[#101936]/75 hover:bg-[#101936] text-white opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-opacity cursor-pointer"
                           title={`Preview Page ${pNum}`}
                         >
                           <Eye className="w-3 h-3" />

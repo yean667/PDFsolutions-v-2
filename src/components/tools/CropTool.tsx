@@ -148,6 +148,14 @@ export function CropTool() {
   });
   const [activeDragMode, setActiveDragMode] = useState<DragInteractionMode>('none');
 
+  // Suppress UniversalToolWorkspace's redundant top DocumentPreview because CropTool renders its own interactive crop canvas
+  useEffect(() => {
+    workspace?.setShowPreview(false);
+    return () => {
+      workspace?.setShowPreview(true);
+    };
+  }, [workspace]);
+
   // Sync from UniversalToolWorkspace
   useEffect(() => {
     if (workspace?.uploadedFile && workspace?.uploadedBuffer && !file) {
@@ -254,10 +262,12 @@ export function CropTool() {
         });
 
         if (viewportContainerRef.current) {
-          const availW = Math.max(320, viewportContainerRef.current.clientWidth - 64);
+          const cw = viewportContainerRef.current.clientWidth;
+          const isMobile = cw < 640;
+          const availW = Math.max(isMobile ? 220 : 320, cw - (isMobile ? 24 : 64));
           const availH = 500;
           const fitScale = Math.min(availW / unscaledVp.width, availH / unscaledVp.height, 1.25);
-          setScale(Number(Math.max(0.45, fitScale).toFixed(2)));
+          setScale(Number(Math.max(isMobile ? 0.25 : 0.45, fitScale).toFixed(2)));
         }
 
         setIsLoadingDoc(false);
@@ -318,7 +328,8 @@ export function CropTool() {
         height: Math.round(unscaledViewport.height * 100) / 100,
       });
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2.5);
       const viewport = page.getViewport({ scale: scale * dpr });
 
       const canvas = canvasRef.current;
@@ -559,16 +570,18 @@ export function CropTool() {
 
   // Zoom controls
   const handleZoomIn = () => setScale((s) => Math.min(2.5, Number((s + 0.2).toFixed(2))));
-  const handleZoomOut = () => setScale((s) => Math.max(0.4, Number((s - 0.2).toFixed(2))));
+  const handleZoomOut = () => setScale((s) => Math.max(0.25, Number((s - 0.2).toFixed(2))));
   const handleFitPage = async () => {
     if (!pdfDocRef.current || !viewportContainerRef.current) return;
     try {
       const page = await pdfDocRef.current.getPage(currentPage);
       const vp = page.getViewport({ scale: 1.0 });
-      const availW = Math.max(280, viewportContainerRef.current.clientWidth - 64);
+      const cw = viewportContainerRef.current.clientWidth;
+      const isMobile = cw < 640;
+      const availW = Math.max(isMobile ? 220 : 280, cw - (isMobile ? 24 : 64));
       const availH = 500;
       const fit = Math.min(availW / vp.width, availH / vp.height, 1.5);
-      setScale(Number(Math.max(0.4, fit).toFixed(2)));
+      setScale(Number(Math.max(isMobile ? 0.25 : 0.4, fit).toFixed(2)));
     } catch {}
   };
 
@@ -1046,44 +1059,44 @@ export function CropTool() {
                           {/* Corner Handles (NW, NE, SW, SE) */}
                           <div
                             onPointerDown={(e) => startInteraction(e, 'nw')}
-                            className="absolute -top-2 -left-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nwse-resize shadow-xs touch-none"
+                            className="absolute -top-2 -left-2 max-sm:-top-2.5 max-sm:-left-2.5 w-4 h-4 max-sm:w-5 max-sm:h-5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nwse-resize shadow-xs touch-none"
                             title="Resize Top-Left"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'ne')}
-                            className="absolute -top-2 -right-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nesw-resize shadow-xs touch-none"
+                            className="absolute -top-2 -right-2 max-sm:-top-2.5 max-sm:-right-2.5 w-4 h-4 max-sm:w-5 max-sm:h-5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nesw-resize shadow-xs touch-none"
                             title="Resize Top-Right"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'sw')}
-                            className="absolute -bottom-2 -left-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nesw-resize shadow-xs touch-none"
+                            className="absolute -bottom-2 -left-2 max-sm:-bottom-2.5 max-sm:-left-2.5 w-4 h-4 max-sm:w-5 max-sm:h-5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nesw-resize shadow-xs touch-none"
                             title="Resize Bottom-Left"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'se')}
-                            className="absolute -bottom-2 -right-2 w-4 h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nwse-resize shadow-xs touch-none"
+                            className="absolute -bottom-2 -right-2 max-sm:-bottom-2.5 max-sm:-right-2.5 w-4 h-4 max-sm:w-5 max-sm:h-5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-nwse-resize shadow-xs touch-none"
                             title="Resize Bottom-Right"
                           />
 
                           {/* Edge Handles (N, S, W, E) */}
                           <div
                             onPointerDown={(e) => startInteraction(e, 'n')}
-                            className="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-3.5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ns-resize shadow-xs touch-none"
+                            className="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-3.5 max-sm:w-7 max-sm:h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ns-resize shadow-xs touch-none"
                             title="Resize Top Edge"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 's')}
-                            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-6 h-3.5 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ns-resize shadow-xs touch-none"
+                            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-6 h-3.5 max-sm:w-7 max-sm:h-4 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ns-resize shadow-xs touch-none"
                             title="Resize Bottom Edge"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'w')}
-                            className="absolute top-1/2 -left-2 -translate-y-1/2 w-3.5 h-6 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ew-resize shadow-xs touch-none"
+                            className="absolute top-1/2 -left-2 -translate-y-1/2 w-3.5 h-6 max-sm:w-4 max-sm:h-7 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ew-resize shadow-xs touch-none"
                             title="Resize Left Edge"
                           />
                           <div
                             onPointerDown={(e) => startInteraction(e, 'e')}
-                            className="absolute top-1/2 -right-2 -translate-y-1/2 w-3.5 h-6 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ew-resize shadow-xs touch-none"
+                            className="absolute top-1/2 -right-2 -translate-y-1/2 w-3.5 h-6 max-sm:w-4 max-sm:h-7 bg-white border-2 border-[#2f4bff] rounded-xs cursor-ew-resize shadow-xs touch-none"
                             title="Resize Right Edge"
                           />
                         </div>

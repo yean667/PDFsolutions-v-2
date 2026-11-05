@@ -153,14 +153,15 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
 
       const baseViewport = page.getViewport({ scale: 1.0 });
       const containerWidth = previewAreaRef.current?.clientWidth || 520;
-      const fitWidth = Math.min(Math.max(280, containerWidth - 48), 520);
+      const isMobile = containerWidth < 640;
+      const fitWidth = Math.min(Math.max(isMobile ? 220 : 280, containerWidth - (isMobile ? 24 : 48)), 520);
       const baseScale = fitWidth / Math.max(1, baseViewport.width);
       const effectiveScale = baseScale * zoomScale;
       const displayW = Math.round(baseViewport.width * effectiveScale);
       const displayH = Math.round(baseViewport.height * effectiveScale);
       setPageDisplaySize({ width: displayW, height: displayH });
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2);
       const viewport = page.getViewport({ scale: effectiveScale * dpr });
 
       const canvas = pageCanvasRef.current;
@@ -288,13 +289,16 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
     }
   };
 
-  // Mouse Interaction Handlers for Drag-and-Drop, Resizing & Rotating
+  // Mouse & Touch Pointer Interaction Handlers for Drag-and-Drop, Resizing & Rotating
   const handlePointerDown = (
     e: React.PointerEvent<HTMLDivElement>,
     mode: 'move' | 'nw' | 'ne' | 'se' | 'sw' | 'n' | 's' | 'e' | 'w' | 'rotate'
   ) => {
     e.stopPropagation();
     e.preventDefault();
+    try {
+      previewAreaRef.current?.setPointerCapture(e.pointerId);
+    } catch {}
 
     setIsDragging(true);
     setDragMode(mode);
@@ -1007,7 +1011,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                   {/* Drag-and-Drop Watermark Overlay Bounding Box */}
                   <div
                     onPointerDown={(e) => handlePointerDown(e, 'move')}
-                    className="absolute cursor-move border-2 border-[#2f4bff] group rounded transition-colors"
+                    className="absolute cursor-move touch-none border-2 border-[#2f4bff] group rounded transition-colors"
                     style={{
                       left: `${normX * 100}%`,
                       top: `${normY * 100}%`,
@@ -1052,7 +1056,7 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                     {/* Rotation Handle Top Center */}
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'rotate')}
-                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-[#2f4bff] text-white flex items-center justify-center cursor-grab active:cursor-grabbing shadow-sm hover:scale-110 transition-transform"
+                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 max-sm:w-6 max-sm:h-6 rounded-full bg-[#2f4bff] text-white flex items-center justify-center cursor-grab active:cursor-grabbing touch-none shadow-sm hover:scale-110 transition-transform"
                       title="Drag to Rotate Angle"
                     >
                       <RotateCw className="w-3 h-3" />
@@ -1063,37 +1067,37 @@ export function WatermarkTool({ onBack: _onBack, onNavigateHome, onNavigateTools
                     {/* Resize Corner Handles */}
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'nw')}
-                      className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nwse-resize shadow-xs"
+                      className="absolute -top-1.5 -left-1.5 w-3 h-3 max-sm:w-5 max-sm:h-5 max-sm:-top-2.5 max-sm:-left-2.5 bg-white border-2 border-[#2f4bff] rounded-full cursor-nwse-resize touch-none shadow-xs"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'ne')}
-                      className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nesw-resize shadow-xs"
+                      className="absolute -top-1.5 -right-1.5 w-3 h-3 max-sm:w-5 max-sm:h-5 max-sm:-top-2.5 max-sm:-right-2.5 bg-white border-2 border-[#2f4bff] rounded-full cursor-nesw-resize touch-none shadow-xs"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'se')}
-                      className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nwse-resize shadow-xs"
+                      className="absolute -bottom-1.5 -right-1.5 w-3 h-3 max-sm:w-5 max-sm:h-5 max-sm:-bottom-2.5 max-sm:-right-2.5 bg-white border-2 border-[#2f4bff] rounded-full cursor-nwse-resize touch-none shadow-xs"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'sw')}
-                      className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-[#2f4bff] rounded-full cursor-nesw-resize shadow-xs"
+                      className="absolute -bottom-1.5 -left-1.5 w-3 h-3 max-sm:w-5 max-sm:h-5 max-sm:-bottom-2.5 max-sm:-left-2.5 bg-white border-2 border-[#2f4bff] rounded-full cursor-nesw-resize touch-none shadow-xs"
                     />
 
                     {/* Resize Edge Handles */}
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'n')}
-                      className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#2f4bff] rounded-xs cursor-ns-resize"
+                      className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-2 max-sm:w-6 max-sm:h-3.5 max-sm:-top-2 bg-white border border-[#2f4bff] rounded-xs cursor-ns-resize touch-none"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 's')}
-                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-2 bg-white border border-[#2f4bff] rounded-xs cursor-ns-resize"
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-2 max-sm:w-6 max-sm:h-3.5 max-sm:-bottom-2 bg-white border border-[#2f4bff] rounded-xs cursor-ns-resize touch-none"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'w')}
-                      className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#2f4bff] rounded-xs cursor-ew-resize"
+                      className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-4 max-sm:w-3.5 max-sm:h-6 max-sm:-left-2 bg-white border border-[#2f4bff] rounded-xs cursor-ew-resize touch-none"
                     />
                     <div
                       onPointerDown={(e) => handlePointerDown(e, 'e')}
-                      className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-4 bg-white border border-[#2f4bff] rounded-xs cursor-ew-resize"
+                      className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-4 max-sm:w-3.5 max-sm:h-6 max-sm:-right-2 bg-white border border-[#2f4bff] rounded-xs cursor-ew-resize touch-none"
                     />
                   </div>
                 </div>

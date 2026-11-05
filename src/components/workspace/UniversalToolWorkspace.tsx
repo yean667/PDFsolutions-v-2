@@ -105,32 +105,51 @@ export function UniversalToolWorkspace({
           </a>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {!uploadedFile ? (
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#ffd84d] text-[#101936] font-semibold text-xs border border-[#dde1f0] hover:border-[#ffd84d] transition-colors cursor-pointer"
-                title="Upload PDF to preview thumbnails before processing"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Preview Document</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => setShowPreview(!showPreview)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ffd84d] text-[#101936] font-semibold text-xs border border-[#ffd84d] transition-colors cursor-pointer"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>{showPreview ? 'Hide Preview' : 'Show Thumbnails'}</span>
-              </button>
-            )}
+            {![
+              'word-to-pdf',
+              'powerpoint-to-pdf',
+              'excel-to-pdf',
+              'html-to-pdf',
+              'scan-to-pdf',
+              'compare-pdf',
+              'organize-pdf',
+              'crop-pdf',
+              'edit-pdf',
+              'sign-pdf',
+              'redact-pdf',
+              'pdf-forms',
+              'ocr-pdf',
+              'unlock-pdf',
+            ].includes(tool.slug) && (
+              <>
+                {!uploadedFile ? (
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#ffd84d] text-[#101936] font-semibold text-xs border border-[#dde1f0] hover:border-[#ffd84d] transition-colors cursor-pointer"
+                    title="Upload PDF to preview thumbnails before processing"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Preview Document</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setShowPreview(!showPreview)}
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ffd84d] text-[#101936] font-semibold text-xs border border-[#ffd84d] transition-colors cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>{showPreview ? 'Hide Preview' : 'Show Thumbnails'}</span>
+                  </button>
+                )}
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,application/pdf"
-              className="hidden"
-              onChange={handleHeaderFileUpload}
-            />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  className="hidden"
+                  onChange={handleHeaderFileUpload}
+                />
+              </>
+            )}
 
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-xs font-semibold text-[#101936]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#2f4bff]" strokeWidth={2.2} />

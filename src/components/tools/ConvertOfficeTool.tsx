@@ -39,6 +39,7 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
   const [extractedPages, setExtractedPages] = useState<ExtractedPageData[] | null>(null);
   const [activePreviewPage, setActivePreviewPage] = useState<number>(0);
   const [copiedMd, setCopiedMd] = useState(false);
+  const [conversionMode, setConversionMode] = useState<'editable' | 'exact'>('editable');
   const [error, setError] = useState<string | null>(null);
 
   // Suppress UniversalToolWorkspace's redundant top DocumentPreview because ConvertOfficeTool renders its own side-by-side PdfViewer
@@ -115,14 +116,22 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
     try {
       await new Promise<void>((r) => requestAnimationFrame(() => r()));
-      const pagesPromise = extractPdfStructuredPages(buffer.slice(0)).catch(() => [] as ExtractedPageData[]);
+      const pagesPromise = extractPdfStructuredPages(buffer.slice(0), {
+        renderPageImages: conversionMode === 'exact',
+      }).catch(() => [] as ExtractedPageData[]);
 
       if (targetFormat === 'word') {
-        const [blob, pages] = await Promise.all([convertPdfToWordDocx(buffer), pagesPromise]);
+        const [blob, pages] = await Promise.all([
+          convertPdfToWordDocx(buffer, { mode: conversionMode }),
+          pagesPromise,
+        ]);
         setExtractedPages(pages);
         setOutputBlob(blob);
       } else if (targetFormat === 'powerpoint') {
-        const [blob, pages] = await Promise.all([convertPdfToPowerPoint(buffer), pagesPromise]);
+        const [blob, pages] = await Promise.all([
+          convertPdfToPowerPoint(buffer, { mode: conversionMode }),
+          pagesPromise,
+        ]);
         setExtractedPages(pages);
         setOutputBlob(blob);
       } else if (targetFormat === 'excel') {
@@ -171,6 +180,13 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
 
   // Helper to group page items into lines for Word/PowerPoint preview
   const getPageLines = (page: ExtractedPageData) => {
+    if (page.lines && page.lines.length > 0) {
+      return page.lines.map((l) => ({
+        y: l.y,
+        fontSize: l.fontSize,
+        text: l.text,
+      }));
+    }
     const lines: { y: number; fontSize: number; text: string }[] = [];
     let currentLine: { y: number; fontSize: number; text: string } | null = null;
     for (const item of page.items) {
@@ -188,8 +204,48 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
     return lines;
   };
 
-  // Helper to group page items into table rows for Excel preview
+  // Helper to group page items into aligned table rows for Excel preview
   const getExcelRows = (page: ExtractedPageData) => {
+    if (page.lines && page.lines.length > 0) {
+      const multiSegLines = page.lines.filter((l) => l.segments.length >= 2);
+      const sourceLines = multiSegLines.length > 0 ? multiSegLines : page.lines;
+      const rawXs: number[] = [];
+      for (const l of sourceLines) {
+        for (const seg of l.segments) rawXs.push(seg.x);
+      }
+      rawXs.sort((a, b) => a - b);
+      const colAnchors: number[] = [];
+      for (const xVal of rawXs) {
+        if (colAnchors.length === 0 || Math.abs(xVal - colAnchors[colAnchors.length - 1]) > 28) {
+          colAnchors.push(xVal);
+        } else {
+          colAnchors[colAnchors.length - 1] = (colAnchors[colAnchors.length - 1] * 2 + xVal) / 3;
+        }
+      }
+      if (colAnchors.length === 0) colAnchors.push(48);
+      const numCols = Math.min(colAnchors.length, 16);
+
+      return page.lines.map((line) => {
+        if (line.segments.length === 1 && numCols > 1 && line.segments[0].x <= colAnchors[0] + 35) {
+          return [line.segments[0].text];
+        }
+        const row = new Array(numCols).fill('');
+        for (const seg of line.segments) {
+          let bestCol = 0;
+          let bestDist = Math.abs(seg.x - colAnchors[0]);
+          for (let c = 1; c < numCols; c++) {
+            const dist = Math.abs(seg.x - colAnchors[c]);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestCol = c;
+            }
+          }
+          row[bestCol] = row[bestCol] ? `${row[bestCol]} ${seg.text}` : seg.text;
+        }
+        return row;
+      });
+    }
+
     const rowsMap = new Map<number, { x: number; text: string }[]>();
     for (const item of page.items) {
       const rowKey = Math.round(item.y / 8) * 8;
@@ -240,6 +296,9 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
           fileExtension={formatConfig.ext}
           customDetails={[
             { label: 'Target Format', value: `Microsoft ${formatConfig.ext.toUpperCase()}` },
+            ...(targetFormat === 'powerpoint' || targetFormat === 'word'
+              ? [{ label: 'Conversion Mode', value: conversionMode === 'exact' ? 'Exact Layout' : 'Editable Elements' }]
+              : []),
             { label: 'Processing', value: 'Client-Side Export' },
           ]}
         />
@@ -273,39 +332,66 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
             <div className="flex items-center justify-between mb-4 border-b border-[#dde1f0] pb-3">
               <h4 className="text-sm font-semibold text-[#101936] flex items-center gap-1.5">
                 <Eye className="w-4 h-4 text-[#2f4bff]" />
-                <span>Extracted Word Document Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Page' : 'Pages'})</span>
+                <span>
+                  Extracted Word Document Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Page' : 'Pages'} · {conversionMode === 'exact' ? 'Exact Layout' : 'Editable'})
+                </span>
               </h4>
               <span className="text-xs font-mono text-[#56608a]">{baseName}.docx</span>
             </div>
             <div className="max-h-96 overflow-y-auto p-5 bg-[#f6f7fb] rounded-xl border border-[#dde1f0] space-y-4">
-              {extractedPages.map((pg) => {
-                const lines = getPageLines(pg);
-                return (
-                  <div key={pg.pageNumber} className="bg-white p-4 rounded-lg border border-[#dde1f0] space-y-2">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#56608a] border-b border-[#dde1f0] pb-1">
-                      Page {pg.pageNumber}
-                    </div>
-                    {lines.length > 0 ? (
-                      lines.map((line, idx) => (
-                        <p
-                          key={idx}
-                          className={
-                            line.fontSize >= 18
-                              ? 'text-base font-bold text-[#101936]'
-                              : line.fontSize >= 14
-                              ? 'text-sm font-semibold text-[#101936]'
-                              : 'text-xs text-[#56608a] leading-relaxed'
-                          }
-                        >
-                          {line.text}
-                        </p>
-                      ))
-                    ) : (
-                      <p className="text-xs text-[#56608a] italic">No selectable text on this page.</p>
-                    )}
+              {extractedPages.map((pg) => (
+                <div key={pg.pageNumber} className="bg-white p-4 rounded-lg border border-[#dde1f0] space-y-2.5">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#56608a] border-b border-[#dde1f0] pb-1 flex items-center justify-between">
+                    <span>Page {pg.pageNumber}</span>
+                    <span>{Math.round(pg.width)} × {Math.round(pg.height)} pt</span>
                   </div>
-                );
-              })}
+                  {pg.blocks && pg.blocks.length > 0 ? (
+                    pg.blocks.map((block, bIdx) => {
+                      if (block.type === 'table' && block.table) {
+                        return (
+                          <div key={bIdx} className="overflow-x-auto border border-[#dde1f0] rounded-lg my-2">
+                            <table className="w-full border-collapse text-left text-[11px]">
+                              <tbody>
+                                {block.table.rows.map((r, rIdx) => (
+                                  <tr key={rIdx} className={rIdx === 0 ? 'bg-[#f6f7fb] font-semibold text-[#101936]' : 'bg-white'}>
+                                    {r.cells.map((c, cIdx) => (
+                                      <td key={cIdx} className="border border-[#dde1f0] px-2 py-1 text-[#101936]">
+                                        {c.text}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        );
+                      }
+                      if (block.type === 'paragraph' && block.paragraph) {
+                        const p = block.paragraph;
+                        return (
+                          <p
+                            key={bIdx}
+                            className={
+                              p.headingLevel === 1
+                                ? 'text-base font-bold text-[#101936]'
+                                : p.headingLevel === 2
+                                ? 'text-sm font-semibold text-[#101936]'
+                                : p.isBold
+                                ? 'text-xs font-semibold text-[#101936]'
+                                : 'text-xs text-[#56608a] leading-relaxed'
+                            }
+                          >
+                            {p.text}
+                          </p>
+                        );
+                      }
+                      return null;
+                    })
+                  ) : (
+                    <p className="text-xs text-[#56608a] italic">Full-page visual graphic embedded in DOCX.</p>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -316,7 +402,9 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
             <div className="flex items-center justify-between mb-4 border-b border-[#dde1f0] pb-3">
               <h4 className="text-sm font-semibold text-[#101936] flex items-center gap-1.5">
                 <Eye className="w-4 h-4 text-[#2f4bff]" />
-                <span>Generated Slide Deck Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Slide' : 'Slides'})</span>
+                <span>
+                  Generated Slide Deck Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Slide' : 'Slides'} · {conversionMode === 'exact' ? 'Exact Layout Mode' : 'Editable Mode'})
+                </span>
               </h4>
               <span className="text-xs font-mono text-[#56608a]">{baseName}.pptx</span>
             </div>
@@ -324,16 +412,21 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
               {extractedPages.map((pg) => {
                 const lines = getPageLines(pg);
                 const slideTitle = lines[0]?.text || `Slide ${pg.pageNumber}`;
-                const bullets = lines.slice(1, 7).map((l) => l.text);
+                const bullets = lines.slice(1, 8).map((l) => l.text);
                 return (
                   <div
                     key={pg.pageNumber}
                     className="aspect-[16/9] bg-[#f6f7fb] border border-[#dde1f0] rounded-xl p-4 flex flex-col justify-between shadow-2xs"
                   >
                     <div>
-                      <span className="inline-block px-2 py-0.5 rounded bg-[#f6f7fb] text-[#2f4bff] text-[10px] font-mono font-semibold mb-1.5">
-                        Slide {pg.pageNumber}
-                      </span>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="inline-block px-2 py-0.5 rounded bg-white border border-[#dde1f0] text-[#2f4bff] text-[10px] font-mono font-semibold">
+                          Slide {pg.pageNumber}
+                        </span>
+                        <span className="text-[10px] text-[#56608a]">
+                          {conversionMode === 'exact' ? 'High-DPI Visual Slide' : `${pg.blocks?.length || lines.length} Editable Shapes`}
+                        </span>
+                      </div>
                       <h5 className="text-xs sm:text-sm font-bold text-[#101936] line-clamp-1 mb-1.5">
                         {slideTitle}
                       </h5>
@@ -399,7 +492,7 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
                     </div>
                   );
                 }
-                const maxCols = Math.min(10, rows.reduce((m, r) => Math.max(m, r.length), 1));
+                const maxCols = Math.min(12, rows.reduce((m, r) => Math.max(m, r.length), 1));
                 return (
                   <table className="w-full border-collapse text-left text-[11px]">
                     <tbody>
@@ -466,10 +559,59 @@ export function ConvertOfficeTool({ targetFormat }: ConvertOfficeToolProps) {
           </div>
         </div>
 
+        {(targetFormat === 'powerpoint' || targetFormat === 'word') && (
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-[#101936] block">
+              Conversion Mode
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConversionMode('editable')}
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  conversionMode === 'editable'
+                    ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#101936] ring-1 ring-[#2f4bff]/20'
+                    : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
+                }`}
+              >
+                <div className="text-xs font-semibold text-[#101936] flex items-center justify-between">
+                  <span>Editable Mode</span>
+                  {conversionMode === 'editable' && <Check className="w-3.5 h-3.5 text-[#2f4bff]" />}
+                </div>
+                <p className="text-[11px] text-[#56608a] mt-1 leading-snug">
+                  {targetFormat === 'powerpoint'
+                    ? 'Editable text boxes, tables & positioned shapes'
+                    : 'Editable paragraphs, headings, lists & Word tables'}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setConversionMode('exact')}
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  conversionMode === 'exact'
+                    ? 'border-[#2f4bff] bg-[#f6f7fb] text-[#101936] ring-1 ring-[#2f4bff]/20'
+                    : 'border-[#dde1f0] bg-white text-[#56608a] hover:bg-[#f6f7fb]'
+                }`}
+              >
+                <div className="text-xs font-semibold text-[#101936] flex items-center justify-between">
+                  <span>Exact Layout</span>
+                  {conversionMode === 'exact' && <Check className="w-3.5 h-3.5 text-[#2f4bff]" />}
+                </div>
+                <p className="text-[11px] text-[#56608a] mt-1 leading-snug">
+                  {targetFormat === 'powerpoint'
+                    ? 'High-DPI slide renders preserving 100% visual layout'
+                    : 'Pixel-accurate page layout snapshots inside DOCX'}
+                </p>
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="p-4 rounded-xl bg-[#f6f7fb] border border-[#dde1f0] space-y-2 text-xs text-[#56608a]">
           <p className="font-semibold text-[#101936]">Conversion Details</p>
           <p>• Output Format: <span className="font-mono text-[#2f4bff] font-medium">.{formatConfig.ext}</span></p>
-          <p>• Retains paragraphs, headings, and formatting</p>
+          <p>• Retains paragraphs, headings, tables, and formatting</p>
           <p>• 100% private in-browser generation</p>
         </div>
 

@@ -344,6 +344,14 @@ export function SignPdfTool() {
   const interactionRef = useRef<ActiveInteractionState | null>(null);
   const hasInitializedDefaultRef = useRef<boolean>(false);
 
+  // Suppress UniversalToolWorkspace's redundant top DocumentPreview because SignPdfTool renders its own interactive signature canvas
+  useEffect(() => {
+    workspace?.setShowPreview(false);
+    return () => {
+      workspace?.setShowPreview(true);
+    };
+  }, [workspace]);
+
   // Sync with UniversalToolWorkspace
   useEffect(() => {
     if (workspace?.uploadedFile && workspace?.uploadedBuffer && !file) {
@@ -414,8 +422,10 @@ export function SignPdfTool() {
         setPageSizePt({ width: ptW, height: ptH });
 
         if (viewportContainerRef.current) {
-          const availW = Math.max(320, viewportContainerRef.current.clientWidth - 48);
-          const fitScale = clamp(Number((availW / ptW).toFixed(2)), 0.55, 1.35);
+          const cw = viewportContainerRef.current.clientWidth;
+          const isMobile = cw < 640;
+          const availW = Math.max(isMobile ? 220 : 320, cw - (isMobile ? 24 : 48));
+          const fitScale = clamp(Number((availW / ptW).toFixed(2)), isMobile ? 0.25 : 0.55, 1.35);
           setScale(fitScale);
         }
 
@@ -524,7 +534,8 @@ export function SignPdfTool() {
       const ptH = baseVp.height || 792;
       setPageSizePt({ width: ptW, height: ptH });
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2.5);
       const viewport = page.getViewport({ scale: scale * dpr });
 
       const canvas = pdfCanvasRef.current;
@@ -1231,12 +1242,14 @@ export function SignPdfTool() {
   };
 
   // Zoom controls
-  const handleZoomIn = () => setScale((prev) => clamp(Number((prev + 0.2).toFixed(2)), 0.4, 2.6));
-  const handleZoomOut = () => setScale((prev) => clamp(Number((prev - 0.2).toFixed(2)), 0.4, 2.6));
+  const handleZoomIn = () => setScale((prev) => clamp(Number((prev + 0.2).toFixed(2)), 0.25, 2.6));
+  const handleZoomOut = () => setScale((prev) => clamp(Number((prev - 0.2).toFixed(2)), 0.25, 2.6));
   const handleFitWidth = () => {
     if (!viewportContainerRef.current) return;
-    const availW = Math.max(300, viewportContainerRef.current.clientWidth - 48);
-    const fitScale = clamp(Number((availW / Math.max(1, pageSizePt.width)).toFixed(2)), 0.45, 2.0);
+    const cw = viewportContainerRef.current.clientWidth;
+    const isMobile = cw < 640;
+    const availW = Math.max(isMobile ? 220 : 300, cw - (isMobile ? 24 : 48));
+    const fitScale = clamp(Number((availW / Math.max(1, pageSizePt.width)).toFixed(2)), isMobile ? 0.25 : 0.45, 2.0);
     setScale(fitScale);
   };
 

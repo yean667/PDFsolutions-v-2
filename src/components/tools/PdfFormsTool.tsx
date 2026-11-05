@@ -20,6 +20,13 @@ export function PdfFormsTool() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    workspace?.setShowPreview(false);
+    return () => {
+      workspace?.setShowPreview(true);
+    };
+  }, [workspace]);
+
+  useEffect(() => {
     if (workspace?.uploadedFile && workspace?.uploadedBuffer && !file) {
       handleFileInit(workspace.uploadedFile, workspace.uploadedBuffer);
     }

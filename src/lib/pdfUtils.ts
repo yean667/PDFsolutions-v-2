@@ -247,7 +247,8 @@ export interface ConvertedPage {
 export async function convertPdfToImages(
   buffer: ArrayBuffer | Uint8Array,
   selectedPages?: number[],
-  onProgress?: (current: number, total: number) => void
+  onProgress?: (current: number, total: number) => void,
+  quality: 'high' | 'medium' = 'high'
 ): Promise<ConvertedPage[]> {
   let pdf: pdfjsLib.PDFDocumentProxy | null = null;
   try {
@@ -261,44 +262,109 @@ export async function convertPdfToImages(
         : Array.from({ length: totalPages }, (_, i) => i + 1);
 
     const results: ConvertedPage[] = [];
+    const renderScale = quality === 'medium' ? 1.5 : 2.0;
+    const jpegQuality = quality === 'medium' ? 0.8 : 0.92;
 
     for (let idx = 0; idx < pagesToProcess.length; idx++) {
       const pageNum = pagesToProcess[idx];
       if (onProgress) onProgress(idx + 1, pagesToProcess.length);
 
       const page = await pdf.getPage(pageNum);
-      // Render at crisp 2x resolution for high quality JPG
-      const viewport = page.getViewport({ scale: 2.0 });
+      const viewport = page.getViewport({ scale: renderScale });
+      const canvasWidth = Math.max(1, Math.floor(viewport.width));
+      const canvasHeight = Math.max(1, Math.floor(viewport.height));
 
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-      if (!context) continue;
+      let renderedInBrowser = false;
 
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
+      if (typeof document !== 'undefined') {
+        try {
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          if (context) {
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
 
-      // Fill white background for transparent PDF elements
-      context.fillStyle = '#FFFFFF';
-      context.fillRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = '#FFFFFF';
+            context.fillRect(0, 0, canvas.width, canvas.height);
 
-      await page.render({
-        canvasContext: context,
-        viewport: viewport,
-        canvas: canvas as unknown as HTMLCanvasElement,
-      }).promise;
+            await page.render({
+              canvasContext: context,
+              viewport: viewport,
+              canvas: canvas as unknown as HTMLCanvasElement,
+            }).promise;
 
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-      const blob = await new Promise<Blob>((resolve) => {
-        canvas.toBlob((b) => resolve(b || new Blob()), 'image/jpeg', 0.92);
-      });
+            const dataUrl = canvas.toDataURL('image/jpeg', jpegQuality);
+            if (dataUrl && dataUrl.startsWith('data:image/jpeg')) {
+              const blob = await new Promise<Blob>((resolve) => {
+                if (typeof canvas.toBlob === 'function') {
+                  canvas.toBlob(
+                    (b) => {
+                      if (b && b.size > 0) {
+                        resolve(b);
+                      } else {
+                        const b64 = dataUrl.split(',')[1] || '';
+                        const bin = atob(b64);
+                        const arr = new Uint8Array(bin.length);
+                        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                        resolve(new Blob([arr], { type: 'image/jpeg' }));
+                      }
+                    },
+                    'image/jpeg',
+                    jpegQuality
+                  );
+                } else {
+                  const b64 = dataUrl.split(',')[1] || '';
+                  const bin = atob(b64);
+                  const arr = new Uint8Array(bin.length);
+                  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                  resolve(new Blob([arr], { type: 'image/jpeg' }));
+                }
+              });
 
-      results.push({
-        pageNumber: pageNum,
-        dataUrl,
-        blob,
-        width: Math.round(viewport.width / 2),
-        height: Math.round(viewport.height / 2),
-      });
+              results.push({
+                pageNumber: pageNum,
+                dataUrl,
+                blob,
+                width: canvasWidth,
+                height: canvasHeight,
+              });
+              renderedInBrowser = true;
+            }
+          }
+        } catch {
+          // Fall back to Node canvas below if in headless test environment
+        }
+      }
+
+      if (!renderedInBrowser) {
+        const napi = await getNodeCanvas();
+        if (napi && typeof napi.createCanvas === 'function') {
+          const canvas = napi.createCanvas(canvasWidth, canvasHeight);
+          const context = canvas.getContext('2d');
+          context.fillStyle = '#FFFFFF';
+          context.fillRect(0, 0, canvasWidth, canvasHeight);
+
+          await page.render({
+            canvasContext: context as any,
+            viewport: viewport,
+            canvas: canvas as any,
+          }).promise;
+
+          const jpgBuf: Uint8Array = canvas.toBuffer('image/jpeg', Math.round(jpegQuality * 100));
+          const jpgBytes = new Uint8Array(jpgBuf);
+          const b64 = Buffer.from(jpgBytes).toString('base64');
+          const dataUrl = `data:image/jpeg;base64,${b64}`;
+          const blob = new Blob([jpgBytes], { type: 'image/jpeg' });
+
+          results.push({
+            pageNumber: pageNum,
+            dataUrl,
+            blob,
+            width: canvasWidth,
+            height: canvasHeight,
+          });
+        }
+      }
     }
 
     return results;
@@ -793,9 +859,6 @@ export async function addPageNumbersToPdf(
 }
 
 async function getNodeCanvas() {
-  if (typeof window !== 'undefined' || typeof document !== 'undefined') {
-    return null;
-  }
   try {
     const dynamicImport = new Function('specifier', 'return import(specifier)');
     const mod = await dynamicImport('node:module');
@@ -804,6 +867,42 @@ async function getNodeCanvas() {
   } catch {
     return null;
   }
+}
+
+/**
+ * Inspect image binary magic bytes to determine true format regardless of file extension or MIME header
+ */
+function detectImageMagicFormat(bytes: Uint8Array): 'jpg' | 'png' | 'webp' | 'other' {
+  if (bytes.byteLength >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return 'jpg';
+  }
+  if (
+    bytes.byteLength >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return 'png';
+  }
+  if (
+    bytes.byteLength >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return 'webp';
+  }
+  return 'other';
 }
 
 /**
@@ -816,22 +915,20 @@ export async function prepareImageForPdf(
   rotation = 0
 ): Promise<{ buffer: Uint8Array; format: 'jpg' | 'png' }> {
   const normRotation = ((rotation % 360) + 360) % 360;
-  const isWebP = mimeType.toLowerCase().includes('webp');
-  const isJpg = mimeType.toLowerCase().includes('jpeg') || mimeType.toLowerCase().includes('jpg');
-  const isPng = mimeType.toLowerCase().includes('png');
+  const rawBytes = inputBuffer instanceof Uint8Array ? inputBuffer : new Uint8Array(inputBuffer);
+  const magicFormat = detectImageMagicFormat(rawBytes);
+  const isPng = magicFormat === 'png' || (magicFormat === 'other' && mimeType.toLowerCase().includes('png'));
 
-  // If already standard JPG/PNG AND rotation is 0, use raw buffer directly for lossless speed
-  if (normRotation === 0 && (isJpg || isPng) && !isWebP) {
-    const rawBytes = inputBuffer instanceof Uint8Array ? inputBuffer : new Uint8Array(inputBuffer);
+  // If verified magic bytes are standard JPG or PNG AND rotation is 0, use raw buffer directly for lossless speed
+  if (normRotation === 0 && (magicFormat === 'jpg' || magicFormat === 'png')) {
     return {
       buffer: rawBytes,
-      format: isPng ? 'png' : 'jpg',
+      format: magicFormat,
     };
   }
 
   // 1. Browser environment using HTMLImageElement and Canvas
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-    const rawBytes = inputBuffer instanceof Uint8Array ? inputBuffer : new Uint8Array(inputBuffer);
     const cleanBytes = safeCloneUint8Array(rawBytes);
     const blob = new Blob([cleanBytes.buffer as ArrayBuffer], { type: mimeType || 'image/jpeg' });
     const objectUrl = URL.createObjectURL(blob);
@@ -995,9 +1092,12 @@ export async function convertImagesToPdf(
 
     const page = pdfDoc.addPage([pageWidth, pageHeight]);
 
-    const maxWidth = pageWidth - pad * 2;
-    const maxHeight = pageHeight - pad * 2;
-    const scale = Math.min(maxWidth / embeddedImage.width, maxHeight / embeddedImage.height, 1);
+    const maxWidth = Math.max(1, pageWidth - pad * 2);
+    const maxHeight = Math.max(1, pageHeight - pad * 2);
+    const scale =
+      options.pageSize === 'fit'
+        ? 1
+        : Math.min(maxWidth / embeddedImage.width, maxHeight / embeddedImage.height);
 
     const drawWidth = embeddedImage.width * scale;
     const drawHeight = embeddedImage.height * scale;

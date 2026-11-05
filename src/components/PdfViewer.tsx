@@ -164,7 +164,8 @@ const ContinuousPageView = React.memo(function ContinuousPageView({
         const page = await doc.getPage(meta.pageNum);
         if (!active || !canvasRef.current) return;
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2.5);
         const viewport = page.getViewport({ scale: scale * dpr, rotation });
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d', { alpha: false });
@@ -503,25 +504,61 @@ export function PdfViewer({
       const containerW = scrollEl.clientWidth;
       const containerH = scrollEl.clientHeight;
 
-      const paddingX = containerW > 640 ? 48 : 24;
+      const isMobile = containerW < 640;
+      const paddingX = containerW > 640 ? 48 : 20;
       const availW = Math.max(160, containerW - paddingX - (showThumbnails ? 144 : 0));
+      const minAutoScale = isMobile ? 0.22 : 0.35;
 
       if (mode === 'width') {
         const rawScale = availW / Math.max(1, refWidth);
         // Clamp scale within comfortable limits
-        return Math.max(0.35, Math.min(parseFloat(rawScale.toFixed(2)), 2.0));
+        return Math.max(minAutoScale, Math.min(parseFloat(rawScale.toFixed(2)), 2.0));
       } else {
         // Fit Page: fit both width and height inside the viewport
-        const paddingY = 40;
+        const paddingY = isMobile ? 24 : 40;
         const availH = Math.max(160, containerH - paddingY);
         const scaleW = availW / Math.max(1, refWidth);
         const scaleH = availH / Math.max(1, refHeight);
         const rawScale = Math.min(scaleW, scaleH);
-        return Math.max(0.3, Math.min(parseFloat(rawScale.toFixed(2)), 1.8));
+        return Math.max(isMobile ? 0.2 : 0.3, Math.min(parseFloat(rawScale.toFixed(2)), 1.8));
       }
     },
     [pagesMeta, maxDimensions, rotation, showThumbnails]
   );
+
+  // Two-finger pinch-to-zoom support on mobile touchscreens
+  const pinchStartDistRef = useRef<number | null>(null);
+  const pinchStartScaleRef = useRef<number>(1.0);
+
+  const handleViewportTouchStart = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDistRef.current = Math.hypot(dx, dy);
+        pinchStartScaleRef.current = scale;
+      }
+    },
+    [scale]
+  );
+
+  const handleViewportTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && pinchStartDistRef.current && pinchStartDistRef.current > 10) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const ratio = dist / pinchStartDistRef.current;
+      const nextScale = parseFloat(
+        Math.min(2.5, Math.max(0.22, pinchStartScaleRef.current * ratio)).toFixed(2)
+      );
+      setFitMode('custom');
+      setScale(nextScale);
+    }
+  }, []);
+
+  const handleViewportTouchEnd = useCallback(() => {
+    pinchStartDistRef.current = null;
+  }, []);
 
   // Apply auto-fit when fitMode, rotation, or document loads
   useEffect(() => {
@@ -608,7 +645,7 @@ export function PdfViewer({
 
   const handleZoomOut = () => {
     setFitMode('custom');
-    setScale((prev) => Math.max(parseFloat((prev - 0.15).toFixed(2)), 0.35));
+    setScale((prev) => Math.max(parseFloat((prev - 0.15).toFixed(2)), 0.22));
   };
 
   const handleToggleFitWidth = () => {
@@ -814,6 +851,9 @@ export function PdfViewer({
         {/* Independent Continuous Vertical Scroll Area */}
         <div
           ref={scrollViewportRef}
+          onTouchStart={handleViewportTouchStart}
+          onTouchMove={handleViewportTouchMove}
+          onTouchEnd={handleViewportTouchEnd}
           className="flex-1 overflow-y-auto overflow-x-auto p-4 sm:p-7 overscroll-contain scrollbar-thin flex flex-col items-center gap-5 sm:gap-6 relative"
         >
           {isLoading ? (

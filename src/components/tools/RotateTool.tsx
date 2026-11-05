@@ -30,6 +30,8 @@ const PdfViewer = React.lazy(() =>
 interface PageThumbnail {
   pageNum: number;
   dataUrl: string | null;
+  width: number;
+  height: number;
   loading?: boolean;
 }
 
@@ -54,6 +56,8 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
   const [error, setError] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [showDocPreview, setShowDocPreview] = useState(false);
+  const [previewDocBuffer, setPreviewDocBuffer] = useState<Uint8Array | null>(null);
+  const [previewKey, setPreviewKey] = useState<string>('0');
 
   const isMountedRef = useRef(true);
   useEffect(() => {
@@ -100,22 +104,31 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       const initialPlaceholders: PageThumbnail[] = Array.from({ length: count }, (_, idx) => ({
         pageNum: idx + 1,
         dataUrl: null,
+        width: 595,
+        height: 842,
         loading: true,
       }));
       setThumbnails(initialPlaceholders);
       setIsRenderingThumbs(false);
 
-      const pendingUpdates = new Map<number, string | null>();
+      const pendingUpdates = new Map<number, { dataUrl: string | null; width: number; height: number }>();
       const flushUpdates = () => {
         if (pendingUpdates.size === 0 || !isMountedRef.current) return;
         const batch = new Map(pendingUpdates);
         pendingUpdates.clear();
         setThumbnails((prev) =>
-          prev.map((item) =>
-            batch.has(item.pageNum)
-              ? { ...item, dataUrl: batch.get(item.pageNum) ?? null, loading: false }
-              : item
-          )
+          prev.map((item) => {
+            const update = batch.get(item.pageNum);
+            return update
+              ? {
+                  ...item,
+                  dataUrl: update.dataUrl,
+                  width: update.width,
+                  height: update.height,
+                  loading: false,
+                }
+              : item;
+          })
         );
       };
 
@@ -124,23 +137,30 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
         if (!isMountedRef.current) break;
         try {
           const page = await pdfDoc.getPage(i);
-          const viewport = page.getViewport({ scale: 0.3 });
+          const baseViewport = page.getViewport({ scale: 1.0 });
+          const pageWidth = Math.round(baseViewport.width) || 595;
+          const pageHeight = Math.round(baseViewport.height) || 842;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const targetScale = Math.min(320 / Math.max(pageWidth, pageHeight), 0.45) * dpr;
+          const viewport = page.getViewport({ scale: targetScale });
+
           canvas.width = Math.floor(viewport.width);
           canvas.height = Math.floor(viewport.height);
           if (ctx) {
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: ctx, viewport }).promise;
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            pendingUpdates.set(i, dataUrl);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            pendingUpdates.set(i, { dataUrl, width: pageWidth, height: pageHeight });
           } else {
-            pendingUpdates.set(i, null);
+            pendingUpdates.set(i, { dataUrl: null, width: pageWidth, height: pageHeight });
           }
           try {
             page.cleanup();
           } catch {}
         } catch {
-          pendingUpdates.set(i, null);
+          pendingUpdates.set(i, { dataUrl: null, width: 595, height: 842 });
         }
 
         if (i <= 4 || i % 4 === 0 || i === count) {
@@ -168,11 +188,22 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
     }
   };
 
+  const getNormalizedRotations = (rawRotations: Record<number, number>) => {
+    const normalized: Record<number, number> = {};
+    for (const [key, val] of Object.entries(rawRotations)) {
+      const pageNum = Number(key);
+      const norm = ((val % 360) + 360) % 360;
+      if (norm !== 0) {
+        normalized[pageNum] = norm;
+      }
+    }
+    return normalized;
+  };
+
   const rotateSinglePage = (pageNum: number, delta: number) => {
     setRotations((prev) => {
       const current = prev[pageNum] || 0;
-      const next = (current + delta + 360) % 360;
-      return { ...prev, [pageNum]: next };
+      return { ...prev, [pageNum]: current + delta };
     });
   };
 
@@ -181,7 +212,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       const updated: Record<number, number> = {};
       for (let i = 1; i <= pageCount; i++) {
         const current = prev[i] || 0;
-        updated[i] = (current + delta + 360) % 360;
+        updated[i] = current + delta;
       }
       return updated;
     });
@@ -193,7 +224,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
       const updated = { ...prev };
       selectedPages.forEach((pageNum) => {
         const current = prev[pageNum] || 0;
-        updated[pageNum] = (current + delta + 360) % 360;
+        updated[pageNum] = current + delta;
       });
       return updated;
     });
@@ -218,7 +249,44 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
 
   const resetAllRotations = () => {
     setRotations({});
+    setPreviewDocBuffer(null);
+    setPreviewKey('0');
   };
+
+  // Synchronize Full Viewer preview with live rotations
+  useEffect(() => {
+    if (!showDocPreview || !arrayBuffer) return;
+
+    const normRotations = getNormalizedRotations(rotations);
+    const hasMods = Object.keys(normRotations).length > 0;
+    const currentKey = Object.entries(normRotations)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(',');
+
+    if (!hasMods) {
+      setPreviewDocBuffer(null);
+      setPreviewKey('0');
+      return;
+    }
+
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const rotatedBytes = await rotatePdfDocument(arrayBuffer, normRotations);
+        if (active) {
+          setPreviewDocBuffer(rotatedBytes);
+          setPreviewKey(currentKey);
+        }
+      } catch (err) {
+        console.warn('Failed to update live preview rotated PDF:', err);
+      }
+    }, 60);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [showDocPreview, rotations, arrayBuffer]);
 
   const handleSave = async () => {
     if (!arrayBuffer) return;
@@ -227,7 +295,8 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
 
     try {
       await new Promise<void>((r) => requestAnimationFrame(() => r()));
-      const result = await rotatePdfDocument(arrayBuffer, rotations);
+      const normRotations = getNormalizedRotations(rotations);
+      const result = await rotatePdfDocument(arrayBuffer, normRotations);
       setOutputBuffer(result);
     } catch (err: unknown) {
       console.error(err);
@@ -251,6 +320,8 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
     setThumbnails([]);
     setRotations({});
     setSelectedPages(new Set());
+    setPreviewDocBuffer(null);
+    setPreviewKey('0');
   };
 
   const handleCopyLink = () => {
@@ -259,7 +330,9 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
     setTimeout(() => setCopiedUrl(false), 2000);
   };
 
-  const hasModifications = Object.values(rotations).some((angle) => angle !== 0);
+  const hasModifications = Object.values(rotations).some(
+    (angle) => ((angle % 360) + 360) % 360 !== 0
+  );
 
   return (
     <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in font-sans">
@@ -332,7 +405,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
             successMessage="Your PDF page orientations have been permanently updated."
             customDetails={[
               { label: 'Total Pages', value: pageCount },
-              { label: 'Rotated Pages', value: Object.values(rotations).filter((a) => a !== 0).length },
+              { label: 'Rotated Pages', value: Object.values(rotations).filter((a) => ((a % 360) + 360) % 360 !== 0).length },
             ]}
           />
 
@@ -456,7 +529,11 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
           {showDocPreview && arrayBuffer && (
             <div className="animate-in fade-in duration-150">
               <React.Suspense fallback={<div className="h-64 rounded-2xl bg-white border border-[#dde1f0] animate-shimmer" />}>
-                <PdfViewer data={arrayBuffer} title={file.name} />
+                <PdfViewer
+                  key={previewDocBuffer ? `rotated-${previewKey}` : 'original'}
+                  data={previewDocBuffer || arrayBuffer}
+                  title={`${file.name}${hasModifications ? ' (Rotated Preview)' : ''}`}
+                />
               </React.Suspense>
             </div>
           )}
@@ -470,9 +547,25 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((pageNum) => {
-                const currentAngle = rotations[pageNum] || 0;
+                const rawAngle = rotations[pageNum] || 0;
+                const normalizedAngle = ((rawAngle % 360) + 360) % 360;
                 const isSelected = selectedPages.has(pageNum);
                 const thumb = thumbnails.find((t) => t.pageNum === pageNum);
+                const width = thumb?.width || 595;
+                const height = thumb?.height || 842;
+                const pageAspect = width / height;
+
+                // Frame aspect ratio: 1 / 1.25 = 0.8
+                const Rbox = 0.8;
+                const isRotated90or270 = Math.abs(rawAngle) % 180 !== 0;
+                let scaleFactor = 1;
+                if (isRotated90or270) {
+                  if (pageAspect <= Rbox) {
+                    scaleFactor = Rbox;
+                  } else {
+                    scaleFactor = Math.min(1, pageAspect, 1 / Rbox);
+                  }
+                }
 
                 return (
                   <div
@@ -481,20 +574,27 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                     className={`bg-white border rounded-xl p-2.5 flex flex-col justify-between shadow-2xs transition-all cursor-pointer select-none group ${
                       isSelected
                         ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/25 bg-[#f6f7fb]/30'
-                        : currentAngle !== 0
+                        : normalizedAngle !== 0
                         ? 'border-[#2f4bff]/60 bg-[#f6f7fb]/15'
                         : 'border-[#dde1f0] hover:border-[#2f4bff]/40'
                     }`}
                   >
                     {/* Thumbnail Canvas Frame */}
-                    <div className="relative aspect-[1/1.3] bg-[#dde1f0] border border-[#dde1f0] rounded-lg overflow-hidden flex items-center justify-center p-1 mb-2 shadow-2xs">
+                    <div className="relative aspect-[1/1.25] bg-[#f6f7fb] border border-[#dde1f0] rounded-xl overflow-hidden flex items-center justify-center p-2 mb-2 shadow-2xs">
                       {thumb?.dataUrl ? (
-                        <img
-                          src={thumb.dataUrl}
-                          alt={`Page ${pageNum}`}
-                          className="max-h-full max-w-full object-contain pointer-events-none transition-transform duration-200 animate-fade-in"
-                          style={{ transform: `rotate(${currentAngle}deg)` }}
-                        />
+                        <div className="w-full h-full flex items-center justify-center pointer-events-none">
+                          <img
+                            src={thumb.dataUrl}
+                            alt={`Page ${pageNum}`}
+                            className="max-h-full max-w-full object-contain pointer-events-none shadow-xs border border-[#dde1f0]/80 rounded-[2px] bg-white select-none"
+                            style={{
+                              transform: `rotate(${rawAngle}deg) scale(${isRotated90or270 ? scaleFactor : 1})`,
+                              transition: 'transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1)',
+                              transformOrigin: 'center center',
+                              willChange: 'transform',
+                            }}
+                          />
+                        </div>
                       ) : thumb?.loading ? (
                         <div className="w-full h-full animate-shimmer rounded flex items-center justify-center">
                           <span className="text-[10px] font-mono text-[#56608a]">p. {pageNum}</span>
@@ -504,23 +604,23 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                       )}
 
                       {/* Header tags: page number + selection checkbox */}
-                      <div className="absolute top-1.5 left-1.5 flex items-center gap-1.5">
+                      <div className="absolute top-1.5 left-1.5 flex items-center gap-1.5 z-10">
                         <span className="px-1.5 py-0.5 rounded bg-[#101936]/80 text-white text-[10px] font-mono font-semibold">
                           p. {pageNum}
                         </span>
                         <div
                           onClick={(e) => { e.stopPropagation(); togglePageSelect(pageNum); }}
-                          className={`w-4 h-4 rounded flex items-center justify-center transition-colors ${
-                            isSelected ? 'bg-[#2f4bff] text-white' : 'bg-white/80 text-[#56608a]'
+                          className={`w-4 h-4 rounded flex items-center justify-center transition-colors cursor-pointer ${
+                            isSelected ? 'bg-[#2f4bff] text-white' : 'bg-white/90 text-[#56608a] border border-[#dde1f0]'
                           }`}
                         >
                           {isSelected ? <CheckSquare className="w-3 h-3" /> : <Square className="w-3 h-3" />}
                         </div>
                       </div>
 
-                      {currentAngle !== 0 && (
-                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#2f4bff] text-white text-[10px] font-mono font-medium shadow-xs">
-                          +{currentAngle}°
+                      {normalizedAngle !== 0 && (
+                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#2f4bff] text-white text-[10px] font-mono font-semibold shadow-xs z-10">
+                          +{normalizedAngle}°
                         </span>
                       )}
                     </div>
@@ -528,6 +628,7 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                     {/* Rotation buttons */}
                     <div className="flex items-center justify-between pt-1 border-t border-[#dde1f0]">
                       <button
+                        type="button"
                         onClick={(e) => { e.stopPropagation(); rotateSinglePage(pageNum, -90); }}
                         className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Rotate -90° (Counter-clockwise)"
@@ -535,11 +636,12 @@ export function RotateTool({ onBack: _onBack, onNavigateHome, onNavigateTools, o
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
 
-                      <span className="text-[11px] font-mono font-medium text-[#101936]">
-                        {currentAngle}°
+                      <span className="text-[11px] font-mono font-semibold text-[#101936]">
+                        {normalizedAngle}°
                       </span>
 
                       <button
+                        type="button"
                         onClick={(e) => { e.stopPropagation(); rotateSinglePage(pageNum, 90); }}
                         className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Rotate +90° (Clockwise)"

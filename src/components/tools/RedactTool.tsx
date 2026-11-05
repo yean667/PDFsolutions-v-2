@@ -197,6 +197,39 @@ export function RedactTool() {
     setDragDrawRect((prev) => (prev ? { ...prev, curXPt: xPt, curYTopPt: yTopPt } : null));
   };
 
+  const handleCanvasTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) return;
+    const container = previewContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const touch = e.touches[0];
+    const xPt = ((touch.clientX - rect.left) / rect.width) * pageSizePt.width;
+    const yTopPt = ((touch.clientY - rect.top) / rect.height) * pageSizePt.height;
+
+    setDragDrawRect({
+      startXPt: xPt,
+      startYTopPt: yTopPt,
+      curXPt: xPt,
+      curYTopPt: yTopPt,
+    });
+  };
+
+  const handleCanvasTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!dragDrawRect || e.touches.length !== 1) return;
+    const container = previewContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const touch = e.touches[0];
+    const xPt = Math.max(0, Math.min(pageSizePt.width, ((touch.clientX - rect.left) / rect.width) * pageSizePt.width));
+    const yTopPt = Math.max(0, Math.min(pageSizePt.height, ((touch.clientY - rect.top) / rect.height) * pageSizePt.height));
+
+    setDragDrawRect((prev) => (prev ? { ...prev, curXPt: xPt, curYTopPt: yTopPt } : null));
+  };
+
   const handleCanvasMouseUp = () => {
     if (!dragDrawRect) return;
     const minX = Math.min(dragDrawRect.startXPt, dragDrawRect.curXPt);
@@ -386,7 +419,10 @@ export function RedactTool() {
               onMouseMove={handleCanvasMouseMove}
               onMouseUp={handleCanvasMouseUp}
               onMouseLeave={handleCanvasMouseUp}
-              className="relative w-full max-w-[540px] bg-white shadow-sm border border-[#dde1f0] select-none cursor-crosshair overflow-hidden"
+              onTouchStart={handleCanvasTouchStart}
+              onTouchMove={handleCanvasTouchMove}
+              onTouchEnd={handleCanvasMouseUp}
+              className="relative w-full max-w-[540px] bg-white shadow-sm border border-[#dde1f0] select-none touch-none cursor-crosshair overflow-hidden"
               style={{ aspectRatio: `${pageSizePt.width} / ${pageSizePt.height}` }}
             >
               {pageImageUrl ? (
@@ -449,6 +485,7 @@ export function RedactTool() {
                   <div
                     key={red.id}
                     onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
                     style={{
                       left: `${(red.x / pageSizePt.width) * 100}%`,
                       top: `${(topPt / pageSizePt.height) * 100}%`,
@@ -467,7 +504,7 @@ export function RedactTool() {
                         e.stopPropagation();
                         removeRedaction(red.id);
                       }}
-                      className="absolute top-0 right-0 bg-red-600 text-white p-0.5 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      className="absolute top-0 right-0 bg-red-600 text-white p-0.5 opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-opacity cursor-pointer"
                       title="Remove redaction box"
                     >
                       <Trash2 className="w-2.5 h-2.5" />

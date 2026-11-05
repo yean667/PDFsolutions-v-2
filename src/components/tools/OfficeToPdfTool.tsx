@@ -51,21 +51,24 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
   const config = {
     word: {
       name: 'Word to PDF',
-      accept: '.docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      accept:
+        '.docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword',
       desc: 'Convert Word DOCX documents into clean, standardized PDF files',
       icon: FileInput,
       defaultOrientation: 'portrait' as const,
     },
     powerpoint: {
       name: 'PowerPoint to PDF',
-      accept: '.pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      accept:
+        '.pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint',
       desc: 'Convert PowerPoint presentations into widescreen PDF slides',
       icon: Tv,
       defaultOrientation: 'landscape' as const,
     },
     excel: {
       name: 'Excel to PDF',
-      accept: '.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      accept:
+        '.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel',
       desc: 'Convert Excel spreadsheets into cleanly structured PDF tables',
       icon: FileSpreadsheet,
       defaultOrientation: 'landscape' as const,
@@ -145,13 +148,20 @@ export function OfficeToPdfTool({ sourceType }: OfficeToPdfToolProps) {
               const slideEntry = zip.file(`ppt/slides/${slideFiles[i].name}`);
               if (slideEntry) {
                 const xml = await slideEntry.async('text');
-                const matches = xml.match(/<a:t[^>]*>(.*?)<\/a:t>/g);
-                if (matches && matches.length > 0) {
-                  const extracted = matches
-                    .map((m) => m.replace(/<\/?[^>]+(>|$)/g, '').trim())
-                    .filter(Boolean);
-                  if (extracted[0]) title = extracted[0];
-                  extracted.slice(1, 10).forEach((b) => bullets.push(b));
+                const pMatches = xml.match(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/gi) || [];
+                const paragraphs: string[] = [];
+                for (const pBlock of pMatches) {
+                  const tMatches = pBlock.match(/<a:t\b[^>]*>([\s\S]*?)<\/a:t>/gi) || [];
+                  const combined = tMatches
+                    .map((m) => m.replace(/<\/?[^>]+(>|$)/g, ''))
+                    .join('')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                  if (combined) paragraphs.push(combined);
+                }
+                if (paragraphs.length > 0) {
+                  title = paragraphs[0];
+                  paragraphs.slice(1).forEach((b) => bullets.push(b));
                 }
               }
               parsedSlides.push({ slideNumber: i + 1, title, bullets });
