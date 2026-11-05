@@ -899,6 +899,14 @@ export async function redactPdfDocument(
         width: pageWidthPt,
         height: pageHeightPt,
       });
+
+      if (typeof canvas !== 'undefined' && canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      try {
+        pdfjsPage.cleanup?.();
+      } catch {}
     }
 
     const resultBytes = await outputDoc.save();

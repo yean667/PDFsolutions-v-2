@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { SplitSquareVertical, Upload, FileText, CheckCircle2, RotateCcw, ArrowRight, ShieldCheck } from 'lucide-react';
+import { SplitSquareVertical, FileText, ArrowRight } from 'lucide-react';
 import { comparePdfDocuments, CompareResult } from '../../services/advancedServices';
 import { PdfViewer } from '../PdfViewer';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
+import { validateUploadedFile } from '../../lib/fileValidation';
 
 export function CompareTool() {
   const [fileA, setFileA] = useState<File | null>(null);
@@ -17,18 +18,44 @@ export function CompareTool() {
   const handleSelectA = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const f = e.target.files[0];
-      setFileA(f);
-      const b = await f.arrayBuffer();
-      setBufferA(b);
+      const validation = await validateUploadedFile(f, '.pdf,application/pdf', 100);
+      if (!validation.valid) {
+        setError(validation.error || 'Please select a valid PDF file for Document A.');
+        e.target.value = '';
+        return;
+      }
+      try {
+        setFileA(f);
+        const b = await f.arrayBuffer();
+        setBufferA(b);
+        setError(null);
+      } catch (err: any) {
+        setError(err?.message || 'Failed to read Document A.');
+      } finally {
+        e.target.value = '';
+      }
     }
   };
 
   const handleSelectB = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const f = e.target.files[0];
-      setFileB(f);
-      const b = await f.arrayBuffer();
-      setBufferB(b);
+      const validation = await validateUploadedFile(f, '.pdf,application/pdf', 100);
+      if (!validation.valid) {
+        setError(validation.error || 'Please select a valid PDF file for Document B.');
+        e.target.value = '';
+        return;
+      }
+      try {
+        setFileB(f);
+        const b = await f.arrayBuffer();
+        setBufferB(b);
+        setError(null);
+      } catch (err: any) {
+        setError(err?.message || 'Failed to read Document B.');
+      } finally {
+        e.target.value = '';
+      }
     }
   };
 
@@ -85,7 +112,7 @@ export function CompareTool() {
               </p>
               <label className="inline-block px-4 py-2 bg-[#f6f7fb] hover:bg-[#2f4bff] text-[#2f4bff] hover:text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-2xs">
                 <span>{fileA ? 'Change Document A' : 'Choose Document A'}</span>
-                <input type="file" accept=".pdf" onChange={handleSelectA} className="hidden" />
+                <input type="file" accept=".pdf,application/pdf" onChange={handleSelectA} className="hidden" />
               </label>
             </div>
 
@@ -102,7 +129,7 @@ export function CompareTool() {
               </p>
               <label className="inline-block px-4 py-2 bg-emerald-50 hover:bg-[#16845B] text-[#16845B] hover:text-white text-xs font-medium rounded-lg cursor-pointer transition-colors shadow-2xs">
                 <span>{fileB ? 'Change Document B' : 'Choose Document B'}</span>
-                <input type="file" accept=".pdf" onChange={handleSelectB} className="hidden" />
+                <input type="file" accept=".pdf,application/pdf" onChange={handleSelectB} className="hidden" />
               </label>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload } from 'lucide-react';
 import { FileUploadProgress, ErrorStateAnimation } from './ui/LoadingAnimations';
+import { validateFileList } from '../lib/fileValidation';
 
 interface FileDropzoneProps {
   onFilesSelected: (files: File[]) => void | Promise<void>;
@@ -35,24 +36,25 @@ export function FileDropzone({
     const filesArray = Array.from(fileList);
     if (filesArray.length === 0) return;
 
-    // Check size limit
-    const maxSizeBytes = maxSizeMB * 1024 * 1024;
-    const oversized = filesArray.find((f) => f.size > maxSizeBytes);
-    if (oversized) {
-      setErrorMessage(
-        `"${oversized.name}" exceeds the maximum allowed file size of ${maxSizeMB}MB.`
-      );
+    // Strict client-side validation: MIME, magic-bytes, file size & batch limits
+    const validation = await validateFileList(filesArray, accept, maxSizeMB);
+    if (!validation.valid) {
+      setErrorMessage(validation.error || 'Invalid file selected.');
+      if (inputRef.current) {
+        inputRef.current.value = '';
+      }
       return;
     }
 
-    const primaryFile = filesArray[0];
-    const totalBytes = filesArray.reduce((sum, f) => sum + f.size, 0);
+    const verifiedFiles = validation.validFiles;
+    const primaryFile = verifiedFiles[0];
+    const totalBytes = verifiedFiles.reduce((sum, f) => sum + f.size, 0);
 
     // Show smooth file upload progress state while loading into browser memory
     setUploadingFile({
       name:
-        filesArray.length > 1
-          ? `${primaryFile.name} (+${filesArray.length - 1} more)`
+        verifiedFiles.length > 1
+          ? `${primaryFile.name} (+${verifiedFiles.length - 1} more)`
           : primaryFile.name,
       size: totalBytes,
       progress: 35,
@@ -66,7 +68,9 @@ export function FileDropzone({
           requestAnimationFrame(() => resolve());
         })
       );
-      await onFilesSelected(filesArray);
+      await onFilesSelected(verifiedFiles);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'An error occurred while loading the file.');
     } finally {
       setUploadingFile(null);
       if (inputRef.current) {

@@ -120,25 +120,30 @@ async function renderPdfPageToPngBytes(page: any, scale: number = 1.75): Promise
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, width, height);
-        await page.render({
-          canvasContext: ctx,
-          canvas: canvas as unknown as HTMLCanvasElement,
-          viewport,
-        }).promise;
-        const dataUrl = canvas.toDataURL('image/png');
-        const base64 = dataUrl.split(',')[1];
-        if (base64) {
-          const binaryStr = atob(base64);
-          const bytes = new Uint8Array(binaryStr.length);
-          for (let i = 0; i < binaryStr.length; i++) {
-            bytes[i] = binaryStr.charCodeAt(i);
+      try {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          await page.render({
+            canvasContext: ctx,
+            canvas: canvas as unknown as HTMLCanvasElement,
+            viewport,
+          }).promise;
+          const dataUrl = canvas.toDataURL('image/png');
+          const base64 = dataUrl.split(',')[1];
+          if (base64) {
+            const binaryStr = atob(base64);
+            const bytes = new Uint8Array(binaryStr.length);
+            for (let i = 0; i < binaryStr.length; i++) {
+              bytes[i] = binaryStr.charCodeAt(i);
+            }
+            return bytes;
           }
-          return bytes;
         }
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
       }
     } catch {
       // Fallback below
@@ -658,6 +663,9 @@ export async function extractPdfStructuredPages(
         hasEmbeddedImages,
         renderedImageBytes,
       });
+      try {
+        page.cleanup();
+      } catch {}
     }
 
     return pages;
@@ -914,6 +922,11 @@ export async function convertPdfToWordDocx(
     });
   }
 
+  if (sections.length === 0) {
+    sections.push({
+      children: [new Paragraph({ children: [new TextRun('No content found in PDF document.')] })],
+    });
+  }
   const doc = new Document({ sections });
   return await Packer.toBlob(doc);
 }
@@ -945,6 +958,10 @@ export async function convertPdfToExcel(buffer: ArrayBuffer | Uint8Array): Promi
     return val;
   };
 
+  if (pages.length === 0) {
+    const ws = XLSX.utils.aoa_to_sheet([['No structured data found in document']]);
+    XLSX.utils.book_append_sheet(workbook, ws, 'Sheet 1');
+  }
   pages.forEach((page, idx) => {
     const lines = page.lines;
     if (lines.length === 0) {
@@ -1497,6 +1514,14 @@ export async function convertPdfToPowerPoint(
   );
 
   // 7. Write slides & slide rels
+  if (slideXmlList.length === 0) {
+    slideXmlList.push({
+      xml: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>
+</p:sld>`,
+    });
+  }
   slideXmlList.forEach((entry, i) => {
     const slideNum = i + 1;
     zip.file(`ppt/slides/slide${slideNum}.xml`, entry.xml);

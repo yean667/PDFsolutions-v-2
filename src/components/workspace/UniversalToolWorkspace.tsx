@@ -4,9 +4,9 @@ import {
   Eye,
 } from 'lucide-react';
 import { PDFTool } from '../../types';
-import { TOOLS } from '../../data/toolsData';
 import { ToolSeoContent } from '../ToolSeoContent';
 import { LoadingSpinner } from '../ui/LoadingAnimations';
+import { validateUploadedFile } from '../../lib/fileValidation';
 
 // Lazy-load DocumentPreview so PDF.js is only loaded when a PDF preview is actually rendered
 const DocumentPreview = lazy(() =>
@@ -70,12 +70,20 @@ export function UniversalToolWorkspace({
   const handleHeaderFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const f = e.target.files[0];
+      const validation = await validateUploadedFile(f, '.pdf,application/pdf', 100);
+      if (!validation.valid) {
+        alert(validation.error || 'Please select a valid PDF file.');
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
       try {
         const b = await f.arrayBuffer();
         setUploadedPdf(f, b);
         setShowPreview(true);
       } catch (err) {
         console.error('Failed to read uploaded PDF:', err);
+      } finally {
+        if (fileInputRef.current) fileInputRef.current.value = '';
       }
     }
   };

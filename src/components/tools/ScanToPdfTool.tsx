@@ -1,9 +1,10 @@
-import { useState, useRef } from 'react';
-import { Camera, RefreshCw, Plus, Trash2, RotateCw, Download, FileCheck, Sliders, Image } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Camera, Download, RotateCw, Trash2, Image } from 'lucide-react';
 import { compileScanPagesToPdf, ScanPageItem } from '../../services/advancedServices';
 import { triggerDownload } from '../../lib/pdfUtils';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
 import { DownloadCard } from '../workspace/DownloadCard';
+import { validateUploadedFile } from '../../lib/fileValidation';
 
 export function ScanToPdfTool() {
   const [pages, setPages] = useState<ScanPageItem[]>([]);
@@ -16,6 +17,18 @@ export function ScanToPdfTool() {
   const [outputBuffer, setOutputBuffer] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Guarantee device camera tracks are powered down immediately on unmount
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        try {
+          streamRef.current.getTracks().forEach((track) => track.stop());
+        } catch {}
+        streamRef.current = null;
+      }
+    };
+  }, []);
+
   const startCamera = async () => {
     setError(null);
     try {
@@ -25,7 +38,7 @@ export function ScanToPdfTool() {
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        videoRef.current.play().catch(() => {});
       }
       setIsCameraActive(true);
     } catch (err: any) {
@@ -36,7 +49,9 @@ export function ScanToPdfTool() {
 
   const stopCamera = () => {
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
+      try {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      } catch {}
       streamRef.current = null;
     }
     setIsCameraActive(false);
@@ -55,8 +70,12 @@ export function ScanToPdfTool() {
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
 
+    // Release canvas memory immediately
+    canvas.width = 0;
+    canvas.height = 0;
+
     const newPage: ScanPageItem = {
-      id: `scan-${Date.now()}`,
+      id: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       dataUrl,
       filter: selectedFilter,
       rotation: 0,
@@ -65,15 +84,22 @@ export function ScanToPdfTool() {
     setPages((prev) => [...prev, newPage]);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      Array.from(e.target.files).forEach((f) => {
+      const files = Array.from(e.target.files);
+      for (const f of files) {
+        const validation = await validateUploadedFile(f, 'image/*,.jpg,.jpeg,.png,.webp', 50);
+        if (!validation.valid) {
+          setError(validation.error || 'Please select valid image files.');
+          continue;
+        }
+
         const reader = new FileReader();
         reader.onload = () => {
           setPages((prev) => [
             ...prev,
             {
-              id: `scan-${Date.now()}-${Math.random()}`,
+              id: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
               dataUrl: reader.result as string,
               filter: selectedFilter,
               rotation: 0,
@@ -81,7 +107,8 @@ export function ScanToPdfTool() {
           ]);
         };
         reader.readAsDataURL(f);
-      });
+      }
+      e.target.value = '';
     }
   };
 
@@ -180,7 +207,7 @@ export function ScanToPdfTool() {
           <label className="px-4 h-10 bg-white border border-[#dde1f0] hover:bg-[#f6f7fb] text-xs font-medium text-[#101936] rounded-lg flex items-center gap-2 cursor-pointer transition-colors">
             <Image className="w-4 h-4 text-[#2f4bff]" />
             <span>Upload Photos</span>
-            <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
+            <input type="file" accept="image/*,.jpg,.jpeg,.png,.webp" multiple onChange={handleImageUpload} className="hidden" />
           </label>
         </div>
 
@@ -209,7 +236,7 @@ export function ScanToPdfTool() {
       {/* Live Camera Viewport */}
       {isCameraActive && (
         <div className="max-w-2xl mx-auto rounded-xl overflow-hidden border border-[#dde1f0] shadow-md relative bg-black aspect-[4/3] flex items-center justify-center">
-          <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
+          <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
             <button
               onClick={capturePhoto}

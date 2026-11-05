@@ -66,6 +66,8 @@ export async function compileScanPagesToPdf(pages: ScanPageItem[]): Promise<Uint
     }
 
     const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), 'image/jpeg', 0.92));
+    canvas.width = 0;
+    canvas.height = 0;
     const buffer = await blob.arrayBuffer();
     const safeBuffer = safeCloneArrayBuffer(buffer);
     const embeddedImg = await pdfDoc.embedJpg(safeBuffer);
@@ -146,6 +148,12 @@ export async function performOcrOnPdf(
       }).promise;
 
       const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), 'image/png'));
+      canvas.width = 0;
+      canvas.height = 0;
+      try {
+        page.cleanup();
+      } catch {}
+
       const { data: { text } } = await worker.recognize(blob);
 
       results.push({ pageNumber: i, text: text.trim() });
@@ -225,6 +233,9 @@ export async function comparePdfDocuments(
         const textContent = await page.getTextContent();
         const pageStr = (textContent.items as any[]).map((it) => it.str).join(' ');
         textPieces.push(pageStr);
+        try {
+          page.cleanup();
+        } catch {}
       }
       return textPieces.join('\n\n');
     };

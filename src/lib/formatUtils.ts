@@ -27,7 +27,7 @@ export function triggerDownload(
   } else if (raw instanceof Uint8Array) {
     const copy = new Uint8Array(raw.byteLength);
     copy.set(raw);
-    blob = new Blob([copy.buffer], { type: mimeType });
+    blob = new Blob([copy], { type: mimeType });
   } else if (raw instanceof ArrayBuffer) {
     const copy = raw.slice(0);
     blob = new Blob([copy], { type: mimeType });
@@ -48,9 +48,11 @@ export function triggerDownload(
   link.click();
 
   setTimeout(() => {
-    if (document.body.contains(link)) {
-      document.body.removeChild(link);
-    }
-    URL.revokeObjectURL(url);
-  }, 5000);
+    try {
+      if (document.body.contains(link)) {
+        document.body.removeChild(link);
+      }
+      URL.revokeObjectURL(url);
+    } catch {}
+  }, 60000);
 }

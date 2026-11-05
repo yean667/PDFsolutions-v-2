@@ -329,6 +329,8 @@ export async function convertPdfToImages(
                 height: canvasHeight,
               });
               renderedInBrowser = true;
+              canvas.width = 0;
+              canvas.height = 0;
             }
           }
         } catch {
@@ -365,6 +367,9 @@ export async function convertPdfToImages(
           });
         }
       }
+      try {
+        page.cleanup();
+      } catch {}
     }
 
     return results;
@@ -417,9 +422,14 @@ export async function mergePdfDocuments(
       : (item as ArrayBuffer | Uint8Array);
 
     const safeData = rawBuffer instanceof Uint8Array ? safeCloneUint8Array(rawBuffer) : safeCloneArrayBuffer(rawBuffer);
-    const sourcePdf = await PDFDocument.load(safeData, { ignoreEncryption: true });
-    const copiedPages = await mergedPdf.copyPages(sourcePdf, sourcePdf.getPageIndices());
-    copiedPages.forEach((page) => mergedPdf.addPage(page));
+    try {
+      const sourcePdf = await PDFDocument.load(safeData, { ignoreEncryption: true });
+      const copiedPages = await mergedPdf.copyPages(sourcePdf, sourcePdf.getPageIndices());
+      copiedPages.forEach((page) => mergedPdf.addPage(page));
+    } catch (err: any) {
+      const itemName = (item && typeof item === 'object' && 'name' in item && item.name) ? item.name : `Document #${i + 1}`;
+      throw new Error(`Failed to merge "${itemName}": ${err?.message || 'corrupted or encrypted PDF'}`);
+    }
   }
 
   return await mergedPdf.save();
