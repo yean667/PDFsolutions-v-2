@@ -121,25 +121,14 @@
    Reference Design System Classes & Keyframes (PDFSolutions – Redesign.html)
    ========================================================================== */
 
-/* Reference Logo Mark with Yellow Highlight Bar */
+/* Official Brand Logo Mark */
 .redesign-logo-mark {
-  width: 26px;
+  width: 30px;
   height: 30px;
-  background: var(--ink);
-  border-radius: 4px 10px 4px 4px;
-  position: relative;
+  background: url('/logo.png') center/cover no-repeat;
+  border-radius: 7px;
   display: inline-block;
   flex-shrink: 0;
-}
-.redesign-logo-mark::after {
-  content: "";
-  position: absolute;
-  left: 5px;
-  right: 5px;
-  top: 14px;
-  height: 7px;
-  background: var(--hi);
-  border-radius: 1px;
 }
 
 /* Reference Primary Pill Button (.btn) */
