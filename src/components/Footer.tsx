@@ -30,17 +30,17 @@ export const Footer = React.memo(function Footer({
             <a 
               href="/"
               onClick={(e) => { e.preventDefault(); onNavigate('home'); }}
-              className="inline-flex items-center gap-2.5 cursor-pointer group select-none mb-3"
+              className="inline-flex items-center gap-2 cursor-pointer group select-none mb-3"
             >
               <img 
                 src="/logo.png" 
                 alt="PDFSolutions Logo" 
-                className="w-[28px] h-[28px] rounded-[7px] object-cover transition-transform duration-200 group-hover:scale-105 shadow-2xs shrink-0"
-                width={28}
-                height={28}
+                className="w-[26px] h-[26px] rounded-[6px] object-contain transition-transform duration-200 group-hover:scale-105 shadow-2xs shrink-0"
+                width={26}
+                height={26}
                 loading="lazy"
               />
-              <span className="font-['Bricolage_Grotesque'] font-bold text-[18px] tracking-[-0.02em] text-[#101936]">
+              <span className="font-['Bricolage_Grotesque'] font-bold text-[18px] tracking-[-0.02em] text-[#101936] leading-none">
                 PDFSolutions
               </span>
             </a>

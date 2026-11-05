@@ -56,28 +56,28 @@ export const Navbar = React.memo(function Navbar({
       <div className="max-w-[1120px] mx-auto px-5 sm:px-6 h-[72px] flex items-center justify-between gap-4">
         
         {/* Left: Brand Logo & Creator Badge */}
-        <div className="flex items-center gap-3 shrink-0 lg:flex-1 min-w-0">
+        <div className="flex items-center gap-3.5 sm:gap-4 shrink-0 lg:flex-1 min-w-0">
           <a 
             href="/"
             onClick={(e) => { e.preventDefault(); onNavigate('home'); }}
-            className="inline-flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
+            className="inline-flex items-center gap-2 cursor-pointer group select-none shrink-0"
             aria-label="PDFSolutions Home"
           >
             <img 
               src="/logo.png" 
               alt="PDFSolutions Logo" 
-              className="w-[30px] h-[30px] rounded-[7px] object-cover transition-transform duration-200 group-hover:scale-105 shadow-2xs shrink-0"
-              width={30}
-              height={30}
+              className="w-[26px] h-[26px] sm:w-[27px] sm:h-[27px] rounded-[6px] object-contain transition-transform duration-200 group-hover:scale-105 shadow-2xs shrink-0"
+              width={27}
+              height={27}
               loading="eager"
             />
-            <span className="font-display font-extrabold text-[20px] leading-none tracking-[-0.02em] text-[#101936]">
+            <span className="font-display font-extrabold text-[20px] sm:text-[21px] leading-none tracking-[-0.025em] text-[#101936]">
               PDFSolutions
             </span>
           </a>
 
-          <span className="hidden sm:inline-flex items-center gap-1 h-6 px-2.5 rounded-full text-[11px] font-semibold leading-none bg-[#ffd84d]/35 text-[#101936] border border-[#101936]/15 select-none shrink-0">
-            Built with <span className="text-rose-600 mx-0.5 leading-none">♥</span> by Aru
+          <span className="hidden sm:inline-flex items-center gap-1 h-[22px] px-2.5 rounded-full text-[10.5px] font-medium leading-none bg-[#ffd84d]/25 text-[#101936]/85 border border-[#101936]/10 select-none shrink-0 transition-colors">
+            Built with <span className="text-rose-500 mx-0.5 text-[10px] leading-none">♥</span> by Aru
           </span>
         </div>
 
@@ -178,8 +178,8 @@ export const Navbar = React.memo(function Navbar({
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-[#dde1f0] bg-[#f6f7fb] px-4 py-4 space-y-3.5 max-h-[82vh] overflow-y-auto animate-slide-down">
           <div className="flex justify-center sm:hidden pb-0.5">
-            <span className="inline-flex items-center gap-1 h-6 px-3 rounded-full text-[11px] font-semibold leading-none bg-[#ffd84d]/40 text-[#101936] border border-[#101936]/15">
-              Built with <span className="text-rose-600">♥</span> by Aru
+            <span className="inline-flex items-center gap-1 h-[22px] px-2.5 rounded-full text-[10.5px] font-medium leading-none bg-[#ffd84d]/25 text-[#101936]/85 border border-[#101936]/10 select-none">
+              Built with <span className="text-rose-500 mx-0.5 text-[10px] leading-none">♥</span> by Aru
             </span>
           </div>
 
