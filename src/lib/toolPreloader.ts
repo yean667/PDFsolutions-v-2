@@ -87,5 +87,8 @@ export function preloadToolBySlug(slug: string): void {
     case 'compare-pdf':
       import('../components/tools/CompareTool').catch(() => {});
       break;
+    case 'invert-pdf':
+      import('../components/tools/InvertPdfTool').catch(() => {});
+      break;
   }
 }

@@ -154,6 +154,7 @@ const PdfFormsTool = lazyWithRetry(() => import('./components/tools/PdfFormsTool
 const ScanToPdfTool = lazyWithRetry(() => import('./components/tools/ScanToPdfTool').then((m) => ({ default: m.ScanToPdfTool })));
 const OcrTool = lazyWithRetry(() => import('./components/tools/OcrTool').then((m) => ({ default: m.OcrTool })));
 const CompareTool = lazyWithRetry(() => import('./components/tools/CompareTool').then((m) => ({ default: m.CompareTool })));
+const InvertPdfTool = lazyWithRetry(() => import('./components/tools/InvertPdfTool').then((m) => ({ default: m.InvertPdfTool })));
 
 function parseCurrentPath(path: string): string {
   const clean = path.replace(/^\//, '').replace(/\/+$/, '');
@@ -448,6 +449,7 @@ export default function App() {
         TOOLS.find((t) => t.slug === 'pdf-to-word')!,
         TOOLS.find((t) => t.slug === 'sign-pdf')!,
         TOOLS.find((t) => t.slug === 'edit-pdf')!,
+        TOOLS.find((t) => t.slug === 'invert-pdf')!,
         TOOLS.find((t) => t.slug === 'pdf-to-jpg')!,
         TOOLS.find((t) => t.slug === 'jpg-to-pdf')!,
         TOOLS.find((t) => t.slug === 'watermark-pdf')!,
@@ -1214,6 +1216,18 @@ export default function App() {
             >
               <CompareTool />
             </UniversalToolWorkspace>
+          </Suspense>
+        )}
+
+        {/* 30. Invert PDF */}
+        {currentView === 'tool-invert-pdf' && (
+          <Suspense fallback={<ToolLoadingFallback />}>
+            <InvertPdfTool
+              onBack={() => setCurrentView('home')}
+              onNavigateHome={() => setCurrentView('home')}
+              onNavigateTools={() => setCurrentView('tools')}
+              onSelectTool={handleSelectTool}
+            />
           </Suspense>
         )}
         </ToolErrorBoundary>

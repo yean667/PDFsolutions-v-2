@@ -988,6 +988,46 @@ export const TOOLS: PDFTool[] = [
     privacyNote: 'Your form answers (including personal identifiers) remain stored only in your browser tab.',
     relatedSlugs: ['sign-pdf', 'edit-pdf', 'protect-pdf', 'compress-pdf']
   },
+  {
+    id: 'invert-pdf',
+    slug: 'invert-pdf',
+    name: 'Invert PDF',
+    h1: 'Invert PDF Colors Online - Dark Mode PDF Converter',
+    shortDesc: 'Invert all colors in a PDF for dark-mode reading.',
+    fullDesc: 'Invert all colors across your PDF document — turning white backgrounds black, black text white, and every color into its complementary shade. Supports full-document or selected-page color inversion with before/after preview.',
+    category: 'edit',
+    categoryLabel: 'Edit & Protect',
+    iconName: 'Contrast',
+    accentBg: '#EEF2FF',
+    darkAccentBg: 'rgba(47, 75, 255, 0.15)',
+    accentColor: '#2F4BFF',
+    popular: true,
+    isNew: true,
+    metaTitle: 'Invert PDF Colors Online - Dark Mode PDF Free | PDFSolutions',
+    metaDesc: 'Invert all colors in any PDF document online for free. Turn white pages black and black text white with live before/after preview. 100% private in-browser processing.',
+    features: [
+      'True pixel-level color inversion across text, backgrounds, images, diagrams, and tables',
+      'Invert all pages at once or select specific pages (including odd/even or custom ranges)',
+      'Instant Original vs. Inverted preview toggle and side-by-side comparison modal',
+      '100% client-side processing with zero server uploads and preserved page dimensions'
+    ],
+    instructions: [
+      { step: 1, title: 'Upload PDF Document', desc: 'Drag and drop or select the PDF file whose colors you want to invert.' },
+      { step: 2, title: 'Preview & Select Pages', desc: 'Toggle between Original and Inverted previews, or choose specific pages to invert.' },
+      { step: 3, title: 'Invert & Download', desc: 'Click "Invert Colors & Generate PDF" to download your permanently inverted PDF.' }
+    ],
+    faqs: [
+      { question: 'Does Invert PDF invert images and diagrams as well as text?', answer: 'Yes! Invert PDF performs true pixel-level color inversion across the entire page, converting white to black, black to white, red to cyan, blue to yellow, and inverting all graphics and diagrams.' },
+      { question: 'Can I invert only specific pages in my PDF?', answer: 'Yes. You can click individual page thumbnails, select Odd or Even pages, or type custom page ranges (such as 1-3, 5) while leaving other pages in their original colors.' },
+      { question: 'Will text still be selectable after inverting colors?', answer: 'To guarantee that all backgrounds, embedded photos, vector diagrams, and text invert identically in every PDF viewer, inverted pages are rendered as high-resolution images where text is flattened. Un-inverted pages keep their original selectable text.' }
+    ],
+    supportedFormats: {
+      input: ['.pdf'],
+      output: ['.pdf']
+    },
+    privacyNote: 'All pixel-level color inversion and PDF compilation happen 100% locally inside your browser tab.',
+    relatedSlugs: ['edit-pdf', 'compress-pdf', 'redact-pdf', 'pdf-to-jpg']
+  },
 
   // ==========================================
   // ADVANCED TOOLS (3 tools)
@@ -1106,18 +1146,18 @@ export const TOOLS: PDFTool[] = [
 ];
 
 export const CATEGORIES: { id: ToolCategory | 'all'; label: string; count: number; slug: string }[] = [
-  { id: 'all', label: 'All Tools', count: 29, slug: 'tools' },
+  { id: 'all', label: 'All Tools', count: 30, slug: 'tools' },
   { id: 'organize', label: 'Organize PDF', count: 5, slug: 'tools/organize-pdf' },
   { id: 'optimize', label: 'Compress & Optimize', count: 3, slug: 'tools/compress-pdf' },
   { id: 'convert', label: 'Convert PDF', count: 10, slug: 'tools/convert-pdf' },
-  { id: 'edit', label: 'Edit & Protect', count: 8, slug: 'tools/edit-pdf' },
+  { id: 'edit', label: 'Edit & Protect', count: 9, slug: 'tools/edit-pdf' },
   { id: 'advanced', label: 'Advanced Tools', count: 3, slug: 'tools' }
 ];
 
 export const FAQS: FaqItem[] = [
   {
     question: 'Is PDFSolutions completely free to use?',
-    answer: 'Yes! All 29 tools on PDFSolutions are 100% free with no hidden paywalls, no file count quotas, and no watermarks added to your exported documents. You can use any tool as many times as you need.',
+    answer: 'Yes! All 30 tools on PDFSolutions are 100% free with no hidden paywalls, no file count quotas, and no watermarks added to your exported documents. You can use any tool as many times as you need.',
     category: 'general'
   },
   {

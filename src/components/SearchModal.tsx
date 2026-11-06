@@ -33,7 +33,8 @@ import {
   ScanText, 
   SplitSquareVertical, 
   Sparkles, 
-  Languages 
+  Languages,
+  Contrast
 } from 'lucide-react';
 import { TOOLS } from '../data/toolsData';
 import { PDFTool } from '../types';
@@ -53,11 +54,14 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
   const pointerDownOnBackdropRef = useRef(false);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
 
+  const q = query.trim().toLowerCase();
   const filteredTools = TOOLS.filter(
     (tool) =>
-      tool.name.toLowerCase().includes(query.toLowerCase()) ||
-      tool.shortDesc.toLowerCase().includes(query.toLowerCase()) ||
-      tool.categoryLabel.toLowerCase().includes(query.toLowerCase())
+      tool.name.toLowerCase().includes(q) ||
+      tool.shortDesc.toLowerCase().includes(q) ||
+      tool.fullDesc.toLowerCase().includes(q) ||
+      tool.categoryLabel.toLowerCase().includes(q) ||
+      tool.features.some((f) => f.toLowerCase().includes(q))
   );
 
   // Focus management and keyboard focus restoration
@@ -162,6 +166,7 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
       case 'SplitSquareVertical': return <SplitSquareVertical {...props} />;
       case 'Sparkles': return <Sparkles {...props} />;
       case 'Languages': return <Languages {...props} />;
+      case 'Contrast': return <Contrast {...props} />;
       default: return <FileText {...props} />;
     }
   };
@@ -192,7 +197,7 @@ export function SearchModal({ isOpen, onClose, onSelectTool }: SearchModalProps)
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search all 29 tools..."
+            placeholder="Search all 30 tools..."
             className="flex-1 bg-transparent text-sm text-[#101936] placeholder-[#56608a] outline-none font-medium min-w-0"
           />
           {query && (

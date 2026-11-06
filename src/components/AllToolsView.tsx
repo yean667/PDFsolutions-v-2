@@ -40,7 +40,7 @@ export const FILTER_CATEGORIES: FilterCategory[] = [
   {
     id: 'edit',
     label: 'Edit',
-    toolSlugs: ['edit-pdf', 'page-numbers', 'watermark-pdf', 'pdf-forms'],
+    toolSlugs: ['edit-pdf', 'invert-pdf', 'page-numbers', 'watermark-pdf', 'pdf-forms'],
   },
   {
     id: 'security',
@@ -125,8 +125,8 @@ export function AllToolsView({
       });
     } else {
       updateSeoTags({
-        title: 'All 29 PDF Tools - Free, Private & In-Browser | PDFSolutions',
-        description: 'Explore the complete collection of 29 browser-based PDF utilities: compress, merge, split, convert, rotate, sign, edit, and organize documents.',
+        title: 'All 30 PDF Tools - Free, Private & In-Browser | PDFSolutions',
+        description: 'Explore the complete collection of 30 browser-based PDF utilities: compress, merge, split, convert, rotate, invert, sign, edit, and organize documents.',
         path: '/tools',
       });
     }
@@ -158,6 +158,7 @@ export function AllToolsView({
         return (
           tool.name.toLowerCase().includes(q) ||
           tool.shortDesc.toLowerCase().includes(q) ||
+          tool.fullDesc.toLowerCase().includes(q) ||
           tool.categoryLabel.toLowerCase().includes(q) ||
           tool.features.some((f) => f.toLowerCase().includes(q))
         );
@@ -188,7 +189,7 @@ export function AllToolsView({
               Pick the job. Get the file.
             </h1>
             <p className="mt-2 text-[15px] text-[#56608a]">
-              All 29 client-side PDF tools · Zero uploads · Works offline after load
+              All 30 client-side PDF tools · Zero uploads · Works offline after load
             </p>
           </div>
           <span className="text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full self-start sm:self-auto">
@@ -229,7 +230,7 @@ export function AllToolsView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={activeCategory === 'all' ? "Search all 29 tools..." : `Search in ${activeCategoryLabel}...`}
+              placeholder={activeCategory === 'all' ? "Search all 30 tools..." : `Search in ${activeCategoryLabel}...`}
               aria-label="Search PDF tools"
               className="w-full h-9 pl-9 pr-8 bg-white border border-[#dde1f0] rounded-full text-[13px] text-[#101936] placeholder-[#56608a] focus:border-[#2f4bff] outline-none transition-colors"
             />
@@ -268,7 +269,7 @@ export function AllToolsView({
             }}
             className="mt-4 btn-pill text-xs px-4 py-2 cursor-pointer"
           >
-            Show All 29 Tools
+            Show All 30 Tools
           </button>
         </div>
       ) : (

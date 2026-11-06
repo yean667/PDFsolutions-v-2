@@ -32,6 +32,7 @@ import {
   SplitSquareVertical,
   Sparkles,
   Languages,
+  Contrast,
 } from 'lucide-react';
 import { PDFTool } from '../types';
 import { preloadToolBySlug } from '../lib/toolPreloader';
@@ -115,6 +116,8 @@ export const ToolCard = React.memo(function ToolCard({
         return <Sparkles {...props} />;
       case 'Languages':
         return <Languages {...props} />;
+      case 'Contrast':
+        return <Contrast {...props} />;
       default:
         return <FileText {...props} />;
     }
