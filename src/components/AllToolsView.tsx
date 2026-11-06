@@ -182,7 +182,7 @@ export function AllToolsView({
       </button>
 
       {/* Top Bar: Heading, category filter pills, and search */}
-      <div className="mb-7 space-y-5">
+      <div data-reveal className="mb-7 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[44px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.06]">

@@ -131,6 +131,7 @@ export const ToolCard = React.memo(function ToolCard({
     return (
       <a
         href={`/${tool.slug}`}
+        data-reveal
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
         onClick={(e) => {
@@ -166,6 +167,7 @@ export const ToolCard = React.memo(function ToolCard({
   return (
     <a
       href={`/${tool.slug}`}
+      data-reveal
       onMouseEnter={handlePrefetch}
       onFocus={handlePrefetch}
       onClick={(e) => {

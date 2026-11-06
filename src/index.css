@@ -460,11 +460,41 @@
 }
 
 .animate-fade-in {
-  animation: vin 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: vin 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-up {
-  animation: uiFadeUp 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: uiFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Viewport Scroll-Reveal Animation (14px upward fade-in, triggers once via IntersectionObserver) */
+[data-reveal],
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms;
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-revealed,
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 .animate-scale-in {
@@ -589,7 +619,16 @@
 
 /* Reusable Interactive Surface & Card Classes (.tool from Reference) */
 .interactive-card {
-  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.interactive-card.is-revealed {
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
               border-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
               box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
               background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1);

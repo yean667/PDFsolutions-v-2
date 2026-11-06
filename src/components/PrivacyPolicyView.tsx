@@ -17,7 +17,7 @@ export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
       </button>
 
       {/* Header */}
-      <div className="max-w-2xl mb-8">
+      <div data-reveal className="max-w-2xl mb-8">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
           <span>Legal &amp; Compliance · Last Updated: November 2, 2026</span>
         </div>
@@ -29,7 +29,7 @@ export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
         </p>
       </div>
 
-      <div className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-10 space-y-8 text-sm sm:text-[15px] text-[#101936] leading-relaxed">
+      <div data-reveal className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-10 space-y-8 text-sm sm:text-[15px] text-[#101936] leading-relaxed">
         {/* Core Guarantee Card */}
         <div className="p-5 sm:p-6 rounded-[16px] bg-[#ffd84d] text-[#101936] flex items-start gap-3.5">
           <ShieldCheck className="w-6 h-6 text-[#101936] shrink-0 mt-0.5" strokeWidth={2.2} />
@@ -43,7 +43,7 @@ export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
           </div>
         </div>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             1. Information We Do Not Collect
           </h2>
@@ -58,7 +58,7 @@ export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
           </ul>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             2. Local Storage &amp; Session Data
           </h2>
@@ -67,7 +67,7 @@ export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
           </p>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             3. Third-Party Services &amp; Analytics
           </h2>
@@ -76,7 +76,7 @@ export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
           </p>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             4. Regulatory Compliance (GDPR, CCPA &amp; HIPAA)
           </h2>
@@ -85,7 +85,7 @@ export function PrivacyPolicyView({ onBackToHome }: PrivacyPolicyViewProps) {
           </p>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             5. Contact Information
           </h2>

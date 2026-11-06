@@ -33,7 +33,7 @@ export function ContactView({ onBackToHome, onExploreTools }: ContactViewProps) 
       </button>
 
       {/* Hero Header */}
-      <div className="mb-8">
+      <div data-reveal className="mb-8">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
           <span>Support &amp; Inquiries</span>
         </div>
@@ -46,7 +46,7 @@ export function ContactView({ onBackToHome, onExploreTools }: ContactViewProps) 
       </div>
 
       {/* MAIN CONTACT PANEL */}
-      <div className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-9">
+      <div data-reveal className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-9">
         <div className="bg-[#f6f7fb] border border-[#dde1f0] rounded-[18px] p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-[12px] bg-[#ffd84d] flex items-center justify-center text-[#101936]">
@@ -117,7 +117,7 @@ export function ContactView({ onBackToHome, onExploreTools }: ContactViewProps) 
       </div>
 
       {/* Bottom Helper Bar */}
-      <div className="mt-6 flex flex-col sm:flex-row items-center justify-between p-4 bg-white border border-[#dde1f0] rounded-[16px] gap-3 text-[13px] text-[#56608a]">
+      <div data-reveal className="mt-6 flex flex-col sm:flex-row items-center justify-between p-4 bg-white border border-[#dde1f0] rounded-[16px] gap-3 text-[13px] text-[#56608a]">
         <div className="flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-[#2f4bff]" />
           <span>Need immediate document tools?</span>

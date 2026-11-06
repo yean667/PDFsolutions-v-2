@@ -210,7 +210,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
             {/* Structured Article Sections */}
             <div className="mt-8 space-y-8 text-sm sm:text-[15.5px] text-[#101936] leading-relaxed">
               {activePost.sections.map((section) => (
-                <section key={section.id} id={section.id} className="scroll-mt-20">
+                <section key={section.id} id={section.id} data-reveal className="scroll-mt-20">
                   <h2 className="font-['Bricolage_Grotesque'] text-[22px] sm:text-[26px] font-bold text-[#101936] tracking-[-0.02em] mb-3">
                     {section.heading}
                   </h2>
@@ -271,7 +271,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
 
           {/* Related Articles Section */}
           {activePost.relatedArticleSlugs && activePost.relatedArticleSlugs.length > 0 && (
-            <div className="pt-6 border-t border-[#dde1f0]">
+            <div data-reveal className="pt-6 border-t border-[#dde1f0]">
               <h2 className="font-['Bricolage_Grotesque'] text-[22px] font-bold text-[#101936] mb-4 tracking-[-0.015em]">
                 Related Articles &amp; Tutorials
               </h2>
@@ -282,6 +282,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                   return (
                     <a
                       key={relPost.id}
+                      data-reveal
                       href={`/blog/${relPost.slug}`}
                       onClick={(e) => {
                         e.preventDefault();
@@ -313,7 +314,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
       ) : (
         /* Blog Index Listing */
         <div>
-          <div className="max-w-2xl mb-8">
+          <div data-reveal className="max-w-2xl mb-8">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
               <span>Knowledge Base · Engineering, Tutorials &amp; Document Security</span>
             </div>
@@ -329,6 +330,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
             {BLOG_POSTS.map((post) => (
               <a
                 key={post.id}
+                data-reveal
                 href={`/blog/${post.slug}`}
                 onClick={(e) => {
                   e.preventDefault();

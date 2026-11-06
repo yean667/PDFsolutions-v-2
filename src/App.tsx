@@ -13,6 +13,7 @@ import { ToolCard } from './components/ToolCard';
 import { Footer } from './components/Footer';
 import { LoadingSpinner } from './components/ui/LoadingAnimations';
 import { updateSeoTags, getCanonicalUrl } from './lib/seoConfig';
+import { useScrollReveal } from './lib/useScrollReveal';
 
 // Resilient dynamic module import with automated retry for transient network interruptions
 function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -211,6 +212,9 @@ export default function App() {
   const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
   const [isHeroDragging, setIsHeroDragging] = useState(false);
   const [compressInView, setCompressInView] = useState(false);
+
+  // Subtle viewport scroll-reveal (14px upward fade-in, triggers once per element)
+  useScrollReveal(currentView);
 
   // Animate wide Compress card Before/After bar when scrolled into view
   useEffect(() => {
@@ -485,7 +489,7 @@ export default function App() {
                 <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-9 lg:gap-12 items-center">
                   
                   {/* Hero Left: Copy & Interactive Dropzone */}
-                  <div>
+                  <div data-reveal>
                     <h1 className="font-['Bricolage_Grotesque'] font-extrabold tracking-[-0.03em] leading-[1.03] text-[38px] sm:text-[52px] lg:text-[62px] text-[#101936]">
                       Every PDF job, done in your browser.
                     </h1>
@@ -571,7 +575,7 @@ export default function App() {
                   </div>
 
                   {/* Hero Right: 3-Files-Fold-Into-1 Stage Animation */}
-                  <div className="flex justify-center">
+                  <div data-reveal className="flex justify-center">
                     <HeroIllustration onSelectTool={handleSelectTool} />
                   </div>
 
@@ -613,7 +617,7 @@ export default function App() {
                 )}
 
                 {/* Section Header */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+                <div data-reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
                   <div>
                     <h2 className="font-['Bricolage_Grotesque'] text-[30px] sm:text-[38px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.1]">
                       Pick the job. Get the file.
@@ -638,6 +642,7 @@ export default function App() {
                   {/* Featured Wide Dark-Ink Compress Card (4 columns on lg) */}
                   <a
                     id="wide-compress-card"
+                    data-reveal
                     href="/compress-pdf"
                     onClick={(e) => {
                       e.preventDefault();
@@ -694,7 +699,7 @@ export default function App() {
             <section id="privacy" className="py-16 sm:py-20 border-t border-[#dde1f0]">
               <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-9 lg:gap-12 items-center">
-                  <div>
+                  <div data-reveal>
                     <h2 className="font-['Bricolage_Grotesque'] text-[30px] sm:text-[40px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.08] mb-3.5">
                       Your files never leave your device.
                     </h2>
@@ -703,7 +708,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="bg-white border border-[#dde1f0] rounded-[18px] p-5 sm:p-6 grid grid-cols-3 gap-2.5 text-center items-center">
+                  <div data-reveal className="bg-white border border-[#dde1f0] rounded-[18px] p-5 sm:p-6 grid grid-cols-3 gap-2.5 text-center items-center">
                     <div className="p-3 sm:p-3.5 rounded-[12px] bg-[#f6f7fb] font-semibold text-[13px] text-[#101936]">
                       1. Your device
                       <small className="block font-normal text-[#56608a] text-[11px] mt-1">

@@ -22,7 +22,7 @@ export const Footer = React.memo(function Footer({
 
   return (
     <footer className="bg-[#f6f7fb] border-t border-[#dde1f0] transition-colors font-sans">
-      <div className="max-w-[1180px] mx-auto px-4 sm:px-7 py-12 sm:py-14">
+      <div data-reveal className="max-w-[1180px] mx-auto px-4 sm:px-7 py-12 sm:py-14">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 lg:gap-10">
           
           {/* Brand Info (2 cols on md) */}

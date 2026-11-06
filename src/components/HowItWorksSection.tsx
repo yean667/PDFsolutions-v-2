@@ -33,7 +33,7 @@ export function HowItWorksSection() {
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
         
         {/* Section Heading */}
-        <div className="max-w-2xl mb-9">
+        <div data-reveal className="max-w-2xl mb-9">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
             <span>4-Step Workflow</span>
           </div>
@@ -52,6 +52,7 @@ export function HowItWorksSection() {
             return (
               <div
                 key={idx}
+                data-reveal
                 className="group bg-white border border-[#dde1f0] rounded-[18px] p-6 flex flex-col justify-between hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)]"
               >
                 <div>

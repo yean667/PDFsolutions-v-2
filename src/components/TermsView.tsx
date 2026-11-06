@@ -15,7 +15,7 @@ export function TermsView({ onBackToHome }: TermsViewProps) {
       </button>
 
       {/* Header */}
-      <div className="max-w-2xl mb-8">
+      <div data-reveal className="max-w-2xl mb-8">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
           <span>Legal &amp; Usage Agreement · Last Updated: November 2, 2026</span>
         </div>
@@ -27,8 +27,8 @@ export function TermsView({ onBackToHome }: TermsViewProps) {
         </p>
       </div>
 
-      <div className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-10 space-y-8 text-sm sm:text-[15px] text-[#101936] leading-relaxed">
-        <section>
+      <div data-reveal className="bg-white border border-[#dde1f0] rounded-[22px] p-6 sm:p-10 space-y-8 text-sm sm:text-[15px] text-[#101936] leading-relaxed">
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             1. Acceptance of Terms
           </h2>
@@ -37,7 +37,7 @@ export function TermsView({ onBackToHome }: TermsViewProps) {
           </p>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             2. License &amp; Client-Side Execution
           </h2>
@@ -46,7 +46,7 @@ export function TermsView({ onBackToHome }: TermsViewProps) {
           </p>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             3. User Responsibilities &amp; Lawful Use
           </h2>
@@ -60,7 +60,7 @@ export function TermsView({ onBackToHome }: TermsViewProps) {
           </ul>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             4. Disclaimer of Warranties
           </h2>
@@ -69,7 +69,7 @@ export function TermsView({ onBackToHome }: TermsViewProps) {
           </p>
         </section>
 
-        <section>
+        <section data-reveal>
           <h2 className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] mb-2.5">
             5. Limitation of Liability
           </h2>

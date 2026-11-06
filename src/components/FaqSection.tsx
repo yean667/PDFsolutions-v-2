@@ -14,7 +14,7 @@ export function FaqSection() {
       <div className="max-w-[820px] mx-auto px-4 sm:px-7">
         
         {/* Section Heading */}
-        <div className="mb-9">
+        <div data-reveal className="mb-9">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
             <span>Frequently Asked Questions</span>
           </div>
@@ -33,6 +33,7 @@ export function FaqSection() {
             return (
               <div
                 key={index}
+                data-reveal
                 className={`bg-white border rounded-[18px] overflow-hidden transition-all duration-200 ${
                   isOpen
                     ? 'border-[#2f4bff] shadow-[0_14px_30px_-18px_rgba(16,25,54,0.16)]'

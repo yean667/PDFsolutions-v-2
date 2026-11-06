@@ -23,8 +23,8 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
 
   return (
     <div className="mt-10 pt-7 border-t border-[#dde1f0] space-y-12">
-      {/* Reference .nav2 Quick Tool Switcher Pills across all 29 tools */}
-      <nav aria-label="Quick tool switcher" className="pb-4 border-b border-[#dde1f0]">
+      {/* Reference .nav2 Quick Tool Switcher Pills across all 30 tools */}
+      <nav data-reveal aria-label="Quick tool switcher" className="pb-4 border-b border-[#dde1f0]">
         <p className="text-xs font-bold text-[#56608a] uppercase tracking-wider mb-3">
           Switch to another PDF tool
         </p>
@@ -54,7 +54,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
 
       {/* 1. How to use this tool (Numbered steps) */}
       {tool.instructions && tool.instructions.length > 0 && (
-        <section aria-labelledby="how-to-use-heading">
+        <section data-reveal aria-labelledby="how-to-use-heading">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
             <span>Step-by-Step Guide</span>
           </div>
@@ -64,7 +64,8 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
             {tool.instructions.map((step) => (
               <div 
-                key={step.step} 
+                key={step.step}
+                data-reveal
                 className="group bg-white p-6 rounded-[18px] border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between"
               >
                 <div>
@@ -86,7 +87,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
 
       {/* 2. Key Features & Specifications */}
       {tool.features && tool.features.length > 0 && (
-        <section aria-labelledby="features-heading">
+        <section data-reveal aria-labelledby="features-heading">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
             <span>Capabilities &amp; Specs</span>
           </div>
@@ -97,6 +98,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
             {tool.features.map((feat, idx) => (
               <div 
                 key={idx}
+                data-reveal
                 className="group flex items-start gap-3 p-5 rounded-[18px] bg-white border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-200"
               >
                 <div className="w-6 h-6 rounded-[8px] bg-[#ffd84d] flex items-center justify-center text-[#101936] shrink-0 mt-0.5">
@@ -112,7 +114,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
       )}
 
       {/* 3. Supported File Formats & Compatibility */}
-      <section aria-labelledby="formats-heading" className="bg-white p-6 sm:p-7 rounded-[22px] border border-[#dde1f0]">
+      <section data-reveal aria-labelledby="formats-heading" className="bg-white p-6 sm:p-7 rounded-[22px] border border-[#dde1f0]">
         <h2 id="formats-heading" className="font-['Bricolage_Grotesque'] text-[20px] font-bold text-[#101936] tracking-[-0.015em] mb-2.5 flex items-center gap-2">
           <FileCheck className="w-5 h-5 text-[#2f4bff]" strokeWidth={2} />
           <span>Supported File Formats &amp; Compatibility</span>
@@ -149,7 +151,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
       </section>
 
       {/* 4. Privacy & Security Explanation */}
-      <section aria-labelledby="security-heading" className="bg-[#101936] text-[#f6f7fb] p-6 sm:p-7 rounded-[22px]">
+      <section data-reveal aria-labelledby="security-heading" className="bg-[#101936] text-[#f6f7fb] p-6 sm:p-7 rounded-[22px]">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-[12px] bg-[#ffd84d] flex items-center justify-center text-[#101936] shrink-0 mt-0.5">
             <ShieldCheck className="w-5 h-5 text-[#101936]" strokeWidth={2.2} />
@@ -178,7 +180,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
 
       {/* 5. Tool-Specific Frequently Asked Questions */}
       {tool.faqs && tool.faqs.length > 0 && (
-        <section aria-labelledby="faqs-heading">
+        <section data-reveal aria-labelledby="faqs-heading">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
             <span>Common Questions</span>
           </div>
@@ -190,6 +192,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
             {tool.faqs.map((faq, idx) => (
               <div 
                 key={idx}
+                data-reveal
                 className="p-5 sm:p-6 rounded-[18px] bg-white border border-[#dde1f0] hover:border-[#2f4bff] transition-colors duration-150"
               >
                 <h3 className="font-['Bricolage_Grotesque'] text-[16px] font-bold text-[#101936]">
@@ -206,7 +209,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
 
       {/* 6. Curated Related PDF Tools (Internal Linking) */}
       {relatedTools.length > 0 && (
-        <section aria-labelledby="related-heading" className="pt-2">
+        <section data-reveal aria-labelledby="related-heading" className="pt-2">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
               <h2 id="related-heading" className="font-['Bricolage_Grotesque'] text-[22px] font-bold text-[#101936] tracking-[-0.015em]">
@@ -222,6 +225,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
               <a
                 key={relTool.id}
                 href={`/${relTool.slug}`}
+                data-reveal
                 onClick={(e) => {
                   e.preventDefault();
                   onSelectTool(relTool.slug);

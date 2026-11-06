@@ -31,7 +31,7 @@ export function AboutView({ onBackToHome, onExploreTools }: AboutViewProps) {
 
       {/* Core Principles */}
       <div className="space-y-4">
-        <div className="p-6 sm:p-8 rounded-[22px] bg-white border border-[#dde1f0]">
+        <div data-reveal className="p-6 sm:p-8 rounded-[22px] bg-white border border-[#dde1f0]">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-[10px] bg-[#ffd84d] flex items-center justify-center text-[#101936]">
               <Cpu className="w-5 h-5 text-[#101936]" strokeWidth={2} />
@@ -45,7 +45,7 @@ export function AboutView({ onBackToHome, onExploreTools }: AboutViewProps) {
           </p>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-[22px] bg-white border border-[#dde1f0]">
+        <div data-reveal className="p-6 sm:p-8 rounded-[22px] bg-white border border-[#dde1f0]">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-[10px] bg-[#ffd84d] flex items-center justify-center text-[#101936]">
               <Lock className="w-5 h-5 text-[#101936]" strokeWidth={2} />
@@ -73,7 +73,7 @@ export function AboutView({ onBackToHome, onExploreTools }: AboutViewProps) {
           </ul>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-[22px] bg-white border border-[#dde1f0]">
+        <div data-reveal className="p-6 sm:p-8 rounded-[22px] bg-white border border-[#dde1f0]">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-[10px] bg-[#ffd84d] flex items-center justify-center text-[#101936]">
               <Heart className="w-5 h-5 text-[#101936]" strokeWidth={2} />
@@ -88,12 +88,12 @@ export function AboutView({ onBackToHome, onExploreTools }: AboutViewProps) {
         </div>
       </div>
 
-      <div className="mt-9">
+      <div data-reveal className="mt-9">
         <button
           onClick={onExploreTools}
           className="btn-pill cursor-pointer"
         >
-          Explore All 29 PDF Tools →
+          Explore All 30 PDF Tools →
         </button>
       </div>
     </div>

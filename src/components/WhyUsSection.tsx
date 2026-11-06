@@ -39,7 +39,7 @@ export function WhyUsSection() {
       <div className="max-w-[1180px] mx-auto px-4 sm:px-7">
         
         {/* Section Heading */}
-        <div className="max-w-2xl mb-9">
+        <div data-reveal className="max-w-2xl mb-9">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full mb-3">
             <span>Why PDFSolutions</span>
           </div>
@@ -58,6 +58,7 @@ export function WhyUsSection() {
             return (
               <div
                 key={index}
+                data-reveal
                 className="group p-6 rounded-[18px] bg-white border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)]"
               >
                 <div className="w-[38px] h-[38px] rounded-[10px] bg-[#f6f7fb] group-hover:bg-[#ffd84d] flex items-center justify-center mb-4 text-[#101936] transition-colors duration-200">
