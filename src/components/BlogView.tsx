@@ -288,7 +288,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                         e.preventDefault();
                         onNavigateBlog(relPost.slug);
                       }}
-                      className="bg-white border border-[#dde1f0] rounded-[18px] p-5 hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between block group"
+                      className="bg-white border border-[#dde1f0] rounded-[18px] p-5 hover:border-[#2f4bff] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between block group"
                     >
                       <div>
                         <span className="inline-block text-[11px] font-bold text-[#101936] bg-[#ffd84d] px-2.5 py-0.5 rounded-full mb-2">
@@ -301,7 +301,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                           {relPost.excerpt}
                         </p>
                       </div>
-                      <span className="mt-4 text-xs font-semibold text-[#2f4bff] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                      <span className="mt-4 text-xs font-semibold text-[#2f4bff] flex items-center gap-1 group-hover:translate-x-1.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
                         Read guide <ChevronRight className="w-3.5 h-3.5" />
                       </span>
                     </a>
@@ -336,7 +336,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
                   e.preventDefault();
                   onNavigateBlog(post.slug);
                 }}
-                className="bg-white border border-[#dde1f0] rounded-[18px] p-6 hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between group block"
+                className="bg-white border border-[#dde1f0] rounded-[18px] p-6 hover:border-[#2f4bff] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between group block"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs text-[#56608a] mb-3 font-normal">
@@ -355,7 +355,7 @@ export function BlogView({ currentSlug, onNavigateBlog, onBackToHome, onSelectTo
 
                 <div className="pt-3.5 border-t border-[#dde1f0] mt-4 flex items-center justify-between text-xs text-[#56608a]">
                   <span>{post.date}</span>
-                  <span className="font-semibold text-[#2f4bff] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <span className="font-semibold text-[#2f4bff] flex items-center gap-1 group-hover:translate-x-1.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
                     Read article <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>

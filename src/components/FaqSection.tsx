@@ -34,7 +34,7 @@ export function FaqSection() {
               <div
                 key={index}
                 data-reveal
-                className={`bg-white border rounded-[18px] overflow-hidden transition-all duration-200 ${
+                className={`bg-white border rounded-[18px] overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   isOpen
                     ? 'border-[#2f4bff] shadow-[0_14px_30px_-18px_rgba(16,25,54,0.16)]'
                     : 'border-[#dde1f0] hover:border-[#2f4bff]'
@@ -42,13 +42,13 @@ export function FaqSection() {
               >
                 <button
                   onClick={() => toggleItem(index)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#f6f7fb]/60 transition-colors duration-150"
+                  className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#f6f7fb]/60 transition-colors duration-200"
                   aria-expanded={isOpen}
                 >
                   <span className="font-['Bricolage_Grotesque'] text-[16px] sm:text-[17px] font-bold text-[#101936] tracking-[-0.01em]">
                     {faq.question}
                   </span>
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${isOpen ? 'rotate-180 bg-[#ffd84d] text-[#101936]' : 'bg-[#f6f7fb] text-[#56608a]'}`}>
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'rotate-180 bg-[#ffd84d] text-[#101936]' : 'bg-[#f6f7fb] text-[#56608a]'}`}>
                     <ChevronDown className="w-4 h-4" strokeWidth={2.2} />
                   </div>
                 </button>

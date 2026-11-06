@@ -673,10 +673,10 @@ export default function App() {
                   <a
                     href="/tools"
                     onClick={(e) => { e.preventDefault(); setCurrentView('tools'); }}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2f4bff] hover:text-[#101936] transition-colors self-start sm:self-auto cursor-pointer"
+                    className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#2f4bff] hover:text-[#101936] transition-colors self-start sm:self-auto cursor-pointer"
                   >
-                    <span>View all 29 tools</span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                    <span>View all 30 tools</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" strokeWidth={2} />
                   </a>
                 </div>
 
@@ -691,7 +691,7 @@ export default function App() {
                       e.preventDefault();
                       handleSelectTool('compress-pdf');
                     }}
-                    className="group lg:col-span-4 md:col-span-2 bg-[#101936] text-[#f6f7fb] border border-[#101936] hover:border-[#ffd84d] rounded-[18px] p-6 grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-6 items-center transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] cursor-pointer no-underline"
+                    className="group lg:col-span-4 md:col-span-2 bg-[#101936] text-[#f6f7fb] border border-[#101936] hover:border-[#ffd84d] rounded-[18px] p-6 grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-6 items-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] cursor-pointer no-underline"
                   >
                     <div className="flex flex-col gap-2.5">
                       <div className="w-[38px] h-[38px] rounded-[10px] bg-white/10 text-[#ffd84d] group-hover:bg-[#ffd84d] group-hover:text-[#101936] flex items-center justify-center font-['Bricolage_Grotesque'] font-bold text-[15px] transition-colors">

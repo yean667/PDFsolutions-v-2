@@ -59,7 +59,7 @@ export function WhyUsSection() {
               <div
                 key={index}
                 data-reveal
-                className="group p-6 rounded-[18px] bg-white border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)]"
+                className="group p-6 rounded-[18px] bg-white border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)]"
               >
                 <div className="w-[38px] h-[38px] rounded-[10px] bg-[#f6f7fb] group-hover:bg-[#ffd84d] flex items-center justify-center mb-4 text-[#101936] transition-colors duration-200">
                   <Icon className="w-4.5 h-4.5 text-[#101936]" strokeWidth={2} />

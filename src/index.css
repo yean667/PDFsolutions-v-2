@@ -172,13 +172,13 @@
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-    transition-duration: 200ms;
-    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-duration: 240ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   button:not(:disabled):active,
   [role="button"]:not([aria-disabled="true"]):active {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
 
   input, textarea, select {
@@ -244,16 +244,109 @@
   cursor: pointer;
   font-size: 15.5px;
   line-height: 1.2;
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .btn-pill:hover:not(:disabled) {
-  transform: translateY(-2px);
   background: var(--blue);
   color: #ffffff;
+  box-shadow: 0 8px 22px -6px rgba(47, 75, 255, 0.35);
+}
+.btn-pill:active:not(:disabled) {
+  transform: scale(0.985);
 }
 .btn-pill:disabled {
   opacity: 0.45;
   pointer-events: none;
+}
+
+/* Secondary Button with smooth subtle border / background transition */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  padding: 10px 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.2;
+  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: #f6f7fb;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Tool Action Button Base */
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-action:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Smooth directional slide transitions for icons inside buttons */
+.btn-pill svg,
+.btn-primary-lift svg,
+.btn-secondary svg,
+.btn-action svg,
+.btn-slide-icon svg {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Trailing arrow horizontal slide forward */
+.btn-pill:hover:not(:disabled) svg:last-child:not(:only-child),
+.btn-primary-lift:hover:not(:disabled) svg:last-child:not(:only-child),
+.btn-secondary:hover:not(:disabled) svg:last-child:not(:only-child),
+.btn-action:hover:not(:disabled) svg:last-child:not(:only-child),
+.btn-slide-icon:hover:not(:disabled) svg:last-child:not(:only-child) {
+  transform: translateX(3.5px);
+}
+
+/* Leading arrow horizontal slide backward */
+.btn-pill:hover:not(:disabled) svg:first-child:not(:only-child):not(.lucide-download):not(.lucide-rotate-ccw),
+.btn-primary-lift:hover:not(:disabled) svg:first-child:not(:only-child):not(.lucide-download):not(.lucide-rotate-ccw),
+.btn-secondary:hover:not(:disabled) svg:first-child:not(:only-child):not(.lucide-download):not(.lucide-rotate-ccw),
+.btn-action:hover:not(:disabled) svg:first-child:not(:only-child):not(.lucide-download):not(.lucide-rotate-ccw) {
+  transform: translateX(-2.5px);
+}
+
+/* Download icon subtle downward slide on hover */
+.btn-pill:hover:not(:disabled) svg.lucide-download,
+.btn-primary-lift:hover:not(:disabled) svg.lucide-download,
+.btn-action:hover:not(:disabled) svg.lucide-download,
+button:hover:not(:disabled) svg.lucide-download {
+  transform: translateY(2px);
+}
+
+/* Reset / reload icon subtle counter-clockwise slide on hover */
+.btn-pill:hover:not(:disabled) svg.lucide-rotate-ccw,
+button:hover:not(:disabled) svg.lucide-rotate-ccw {
+  transform: rotate(-25deg);
 }
 
 /* Hero Stage: Three files fold into one (.stage, .pg.a, .pg.b, .pg.c, .tag) */
@@ -415,33 +508,33 @@
 @keyframes vin {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes uiFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes uiFadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -559,29 +652,29 @@
 }
 
 .animate-fade-in {
-  animation: vin 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vin 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-fade-up {
-  animation: uiFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uiFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Viewport Scroll-Reveal Animation (14px upward fade-in, triggers once via IntersectionObserver)
+/* Viewport Scroll-Reveal Animation (16px upward fade-in, triggers once via IntersectionObserver)
    Scoped to html.sr-ready so content is 100% visible by default to Googlebot and no-JS environments */
 html.sr-ready [data-reveal]:not(.is-revealed),
 html.sr-ready .reveal-on-scroll:not(.is-revealed) {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 16px, 0);
   will-change: opacity, transform;
 }
 
 [data-reveal],
 .reveal-on-scroll {
-  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms;
 }
 
@@ -724,48 +817,49 @@ html.sr-ready .reveal-on-scroll:not(.is-revealed) {
 }
 
 /* Reusable Interactive Surface & Card Classes (.tool from Reference) */
+/* Reusable Interactive Surface & Card Classes (.tool from Reference) */
 .interactive-card {
-  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .interactive-card.is-revealed {
-  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              border-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .interactive-card:hover {
   border-color: var(--blue);
-  transform: translateY(-3px);
+  transform: translate3d(0, -2px, 0);
   box-shadow: 0 14px 32px -12px rgba(16, 25, 54, 0.12);
 }
 
 .interactive-card:active {
-  transform: translateY(0px) scale(0.992);
+  transform: translate3d(0, 0, 0) scale(0.992);
 }
 
 .btn-primary-lift {
-  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              color 200ms ease,
-              box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-primary-lift:hover:not(:disabled) {
-  transform: translateY(-2px);
   background-color: var(--blue);
   color: #ffffff;
   box-shadow: 0 10px 24px -6px rgba(47, 75, 255, 0.35);
 }
 
 .btn-primary-lift:active:not(:disabled) {
-  transform: translateY(0px) scale(0.98);
+  transform: scale(0.985);
 }
 
 /* Print & PDF Generation Media Rules */

@@ -66,7 +66,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
               <div 
                 key={step.step}
                 data-reveal
-                className="group bg-white p-6 rounded-[18px] border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between"
+                className="group bg-white p-6 rounded-[18px] border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] flex flex-col justify-between"
               >
                 <div>
                   <div className="w-8 h-8 rounded-[10px] bg-[#f6f7fb] group-hover:bg-[#ffd84d] text-[#101936] font-['Bricolage_Grotesque'] font-bold text-xs flex items-center justify-center mb-3.5 transition-colors">
@@ -230,7 +230,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
                   e.preventDefault();
                   onSelectTool(relTool.slug);
                 }}
-                className="p-5 rounded-[18px] bg-white border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] group flex flex-col justify-between block"
+                className="p-5 rounded-[18px] bg-white border border-[#dde1f0] hover:border-[#2f4bff] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)] group flex flex-col justify-between block"
               >
                 <div>
                   <span className="inline-block text-[10px] font-bold text-[#101936] bg-[#ffd84d] px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
@@ -245,7 +245,7 @@ export function ToolSeoContent({ tool, onSelectTool }: ToolSeoContentProps) {
                 </div>
                 <div className="mt-3.5 pt-2.5 border-t border-[#dde1f0] flex items-center justify-between text-xs font-semibold text-[#2f4bff]">
                   <span>Open Tool</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
                 </div>
               </a>
             ))}

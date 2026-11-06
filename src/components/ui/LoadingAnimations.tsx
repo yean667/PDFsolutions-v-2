@@ -629,9 +629,9 @@ export const DownloadReadyState = React.memo(function DownloadReadyState({
         <button
           type="button"
           onClick={onReset}
-          className="w-full sm:w-auto h-11 px-5 bg-white hover:bg-[#f6f7fb] border border-[#dde1f0] hover:border-[#2f4bff] text-[#101936] font-bold text-sm rounded-full flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+          className="w-full sm:w-auto h-11 px-5 btn-secondary group"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#56608a]" strokeWidth={2} />
+          <RotateCcw className="w-3.5 h-3.5 text-[#56608a] group-hover:text-[#2f4bff] transition-transform duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-45" strokeWidth={2} />
           <span>{resetLabel}</span>
         </button>
       </div>

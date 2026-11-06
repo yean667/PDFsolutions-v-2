@@ -158,7 +158,7 @@ export const Navbar = React.memo(function Navbar({
           <a
             href="/tools"
             onClick={(e) => { e.preventDefault(); onNavigate('tools'); }}
-            className="hidden sm:inline-flex items-center justify-center h-10 px-4.5 rounded-full bg-[#101936] hover:bg-[#2f4bff] text-[#f6f7fb] hover:text-white font-bold text-sm leading-none transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+            className="hidden sm:inline-flex items-center justify-center h-10 px-4.5 rounded-full bg-[#101936] hover:bg-[#2f4bff] text-[#f6f7fb] hover:text-white font-bold text-sm leading-none transition-all duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_8px_20px_-6px_rgba(47,75,255,0.4)] active:scale-[0.985] cursor-pointer"
           >
             Open tools
           </a>

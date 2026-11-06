@@ -157,7 +157,7 @@ export const ToolCard = React.memo(function ToolCard({
 
         <div className="pt-3 mt-3 flex items-center justify-between text-xs font-semibold text-[#56608a] group-hover:text-[#2f4bff] transition-colors">
           <span>{tool.categoryLabel}</span>
-          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" strokeWidth={2} />
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" strokeWidth={2} />
         </div>
       </a>
     );
@@ -188,7 +188,7 @@ export const ToolCard = React.memo(function ToolCard({
               New
             </span>
           ) : (
-            <span className="text-[#56608a] group-hover:text-[#2f4bff] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-200">
+            <span className="text-[#56608a] group-hover:text-[#2f4bff] opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
               <ArrowRight className="w-4 h-4" strokeWidth={2} />
             </span>
           )}
@@ -208,7 +208,7 @@ export const ToolCard = React.memo(function ToolCard({
       {/* Category hint at bottom */}
       <div className="pt-3 mt-3 border-t border-[#dde1f0] group-hover:border-[#2f4bff]/25 transition-colors duration-150 flex items-center justify-between text-[12px] text-[#56608a]">
         <span className="font-medium">{tool.categoryLabel.split(' ')[0]}</span>
-        <span className="opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 text-[#2f4bff] font-bold transition-all duration-200">
+        <span className="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 text-[#2f4bff] font-bold transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
           Open →
         </span>
       </div>

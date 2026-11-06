@@ -185,7 +185,7 @@ export function HomeToolDirectory({ onSelectTool }: HomeToolDirectoryProps) {
             }}
             className="mt-4 btn-pill btn-pill-primary text-[13px]"
           >
-            Show All 29 Tools
+            Show All 30 Tools
           </button>
         </div>
       ) : (

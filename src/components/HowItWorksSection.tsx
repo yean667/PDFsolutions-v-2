@@ -53,7 +53,7 @@ export function HowItWorksSection() {
               <div
                 key={idx}
                 data-reveal
-                className="group bg-white border border-[#dde1f0] rounded-[18px] p-6 flex flex-col justify-between hover:border-[#2f4bff] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)]"
+                className="group bg-white border border-[#dde1f0] rounded-[18px] p-6 flex flex-col justify-between hover:border-[#2f4bff] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(16,25,54,0.22)]"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
