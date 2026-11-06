@@ -27,6 +27,7 @@ export default defineConfig(({ command }) => {
               id.includes('node_modules/scheduler/') ||
               id.includes('node_modules/lucide-react/') ||
               id.includes('node_modules/@vercel/analytics/') ||
+              id.includes('node_modules/@vercel/speed-insights/') ||
               id.includes('/src/data/toolsData') ||
               id.includes('/src/components/ui/') ||
               id.includes('/src/components/FileDropzone') ||
