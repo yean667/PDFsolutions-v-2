@@ -16,6 +16,7 @@
     "@pdfsmaller/pdf-encrypt-lite": "^1.2.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.0",
     "@vitejs/plugin-react": "^6.1.1",
     "docx": "^9.15.1",
     "dotenv": "^17.2.3",
