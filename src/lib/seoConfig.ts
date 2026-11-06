@@ -11,31 +11,44 @@
  * -------------------------------------------------------------
  */
 
+const CANONICAL_PRODUCTION_ORIGIN = 'https://www.pdfsolution.space';
+
+function normalizeProductionOrigin(url: string): string {
+  const trimmed = url.trim().replace(/\/+$/, '');
+  if (/^https?:\/\/(www\.)?pdfsolution\.space$/i.test(trimmed)) {
+    return CANONICAL_PRODUCTION_ORIGIN;
+  }
+  return trimmed;
+}
+
 export function getSiteUrl(): string {
   // 1. Explicit Vite environment variable (custom domain)
   const envUrl = typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL;
   if (envUrl && typeof envUrl === 'string' && envUrl.trim().length > 0) {
-    return envUrl.replace(/\/+$/, '');
+    return normalizeProductionOrigin(envUrl);
   }
 
   // 2. Server-side environment variable (e.g. Cloud Run / Express APP_URL)
   if (typeof process !== 'undefined' && process.env?.APP_URL && !process.env.APP_URL.includes('MY_APP_URL') && !process.env.APP_URL.includes('run.app')) {
-    return process.env.APP_URL.replace(/\/+$/, '');
+    return normalizeProductionOrigin(process.env.APP_URL);
   }
 
-  // 3. Client runtime browser origin
+  // 3. Client runtime browser origin (always normalized to https://www.pdfsolution.space)
   if (typeof window !== 'undefined' && window.location?.origin && window.location.origin.includes('pdfsolution.space')) {
-    return window.location.origin.replace(/\/+$/, '');
+    return CANONICAL_PRODUCTION_ORIGIN;
   }
 
-  return 'https://www.pdfsolution.space';
+  return CANONICAL_PRODUCTION_ORIGIN;
 }
 
 export function getCanonicalUrl(path: string): string {
   const base = getSiteUrl();
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   if (!base) return normalizedPath;
-  return `${base}${normalizedPath === '/' ? '' : normalizedPath}`;
+  if (normalizedPath === '/') {
+    return `${base}/`;
+  }
+  return `${base}${normalizedPath.replace(/\/+$/, '')}`;
 }
 
 export interface SeoMetadataOptions {
@@ -71,7 +84,7 @@ export function updateSeoTags(options: SeoMetadataOptions): void {
   } = options;
 
   const canonicalUrl = getCanonicalUrl(path);
-  const imageUrl = image.startsWith('http') ? image : `${getSiteUrl()}${image}`;
+  const imageUrl = image.startsWith('http') ? image : `${getSiteUrl()}${image.startsWith('/') ? image : `/${image}`}`;
 
   // 1. Page Title
   document.title = title;

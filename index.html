@@ -3,20 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PDFSolutions — Premium Online PDF Toolkit</title>
-    <meta name="description" content="Every PDF problem. One simple solution. A complete suite of private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and number your documents." />
-    <meta property="og:title" content="PDFSolutions — Premium Online PDF Toolkit" />
-    <meta property="og:description" content="Every PDF problem. One simple solution. A complete suite of private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and number your documents." />
+    <title>PDFSolutions — Fast, private PDF tools in your browser</title>
+    <meta name="description" content="Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents." />
+    <link rel="canonical" href="https://www.pdfsolution.space/" />
+    <meta property="og:title" content="PDFSolutions — Fast, private PDF tools in your browser" />
+    <meta property="og:description" content="Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents." />
+    <meta property="og:url" content="https://www.pdfsolution.space/" />
+    <meta property="og:site_name" content="PDFSolutions" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://www.pdfsolution.space/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="PDFSolutions — Premium Online PDF Toolkit" />
-    <meta name="twitter:description" content="Every PDF problem. One simple solution. A complete suite of private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and number your documents." />
+    <meta name="twitter:title" content="PDFSolutions — Fast, private PDF tools in your browser" />
+    <meta name="twitter:description" content="Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents." />
     <meta name="twitter:image" content="https://www.pdfsolution.space/logo.png" />
     <meta name="theme-color" content="#101936" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Alex+Brush&family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Great+Vibes&family=JetBrains+Mono:wght@400;500&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Sacramento&display=swap" rel="stylesheet">
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -27,8 +29,9 @@
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "PDFSolutions",
+      "url": "https://www.pdfsolution.space/",
       "image": "https://www.pdfsolution.space/logo.png",
-      "headline": "Every PDF problem. One simple solution.",
+      "headline": "Every PDF job, done in your browser.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
       "offers": {
@@ -39,14 +42,38 @@
       "description": "Free, private, in-browser PDF utilities: compress, merge, split, convert, edit, sign, OCR, and organize documents."
     }
     </script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-BWHY0NC7DC"></script>
+    <!-- Google tag (gtag.js) - Non-blocking, fault-tolerant GA4 initialization -->
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      function gtag(){window.dataLayer.push(arguments);}
+      window.gtag = gtag;
       gtag('js', new Date());
-
-      gtag('config', 'G-BWHY0NC7DC');
+      gtag('config', 'G-BWHY0NC7DC', {
+        transport_type: 'beacon',
+        send_page_view: true
+      });
+      (function() {
+        var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+        var isAutomatedCrawler = /Googlebot|InspectionTool|Storebot-Google|GoogleOther|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot/i.test(ua);
+        if (isAutomatedCrawler) return;
+        function loadGa4Script() {
+          try {
+            if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=G-BWHY0NC7DC';
+            s.onerror = function() {};
+            document.head.appendChild(s);
+          } catch (e) {}
+        }
+        if (document.readyState === 'complete') {
+          setTimeout(loadGa4Script, 0);
+        } else {
+          window.addEventListener('load', function() {
+            setTimeout(loadGa4Script, 0);
+          }, { once: true });
+        }
+      })();
     </script>
   </head>
   <body class="bg-[#f6f7fb] text-[#101936] font-sans antialiased selection:bg-[#ffd84d] selection:text-[#101936]">
@@ -54,4 +81,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

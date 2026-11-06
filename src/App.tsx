@@ -111,23 +111,24 @@ class ToolErrorBoundary extends Component<ToolErrorBoundaryProps, ToolErrorBound
   }
 }
 
-// Lazily load below-the-fold homepage sections & UniversalToolWorkspace
-const WhyUsSection = lazyWithRetry(() => import('./components/WhyUsSection').then((m) => ({ default: m.WhyUsSection })));
-const HowItWorksSection = lazyWithRetry(() => import('./components/HowItWorksSection').then((m) => ({ default: m.HowItWorksSection })));
-const FaqSection = lazyWithRetry(() => import('./components/FaqSection').then((m) => ({ default: m.FaqSection })));
-const UniversalToolWorkspace = lazyWithRetry(() => import('./components/workspace/UniversalToolWorkspace').then((m) => ({ default: m.UniversalToolWorkspace })));
+// Synchronously import core layout sections & SEO views so all page content renders immediately for Googlebot WRS
+import { WhyUsSection } from './components/WhyUsSection';
+import { HowItWorksSection } from './components/HowItWorksSection';
+import { FaqSection } from './components/FaqSection';
+import { UniversalToolWorkspace } from './components/workspace/UniversalToolWorkspace';
+import { ToolSeoContent } from './components/ToolSeoContent';
+import { AllToolsView } from './components/AllToolsView';
+import { NotFoundView } from './components/NotFoundView';
+import { BlogView } from './components/BlogView';
+import { AboutView } from './components/AboutView';
+import { ContactView } from './components/ContactView';
+import { PrivacyPolicyView } from './components/PrivacyPolicyView';
+import { TermsView } from './components/TermsView';
 
-// Lazily load full views & modals for superior Core Web Vitals (LCP, INP, CLS)
-const AllToolsView = lazyWithRetry(() => import('./components/AllToolsView').then((m) => ({ default: m.AllToolsView })));
-const NotFoundView = lazyWithRetry(() => import('./components/NotFoundView').then((m) => ({ default: m.NotFoundView })));
+// Lazily load modals on demand
 const SearchModal = lazyWithRetry(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
 const ContactModal = lazyWithRetry(() => import('./components/ContactModal').then((m) => ({ default: m.ContactModal })));
 const LegalModal = lazyWithRetry(() => import('./components/LegalModal').then((m) => ({ default: m.LegalModal })));
-const BlogView = lazyWithRetry(() => import('./components/BlogView').then((m) => ({ default: m.BlogView })));
-const AboutView = lazyWithRetry(() => import('./components/AboutView').then((m) => ({ default: m.AboutView })));
-const ContactView = lazyWithRetry(() => import('./components/ContactView').then((m) => ({ default: m.ContactView })));
-const PrivacyPolicyView = lazyWithRetry(() => import('./components/PrivacyPolicyView').then((m) => ({ default: m.PrivacyPolicyView })));
-const TermsView = lazyWithRetry(() => import('./components/TermsView').then((m) => ({ default: m.TermsView })));
 
 // Lazily load heavy tools so homepage never bundles Tesseract, docx, mammoth, xlsx
 const CompressTool = lazyWithRetry(() => import('./components/tools/CompressTool').then((m) => ({ default: m.CompressTool })));
@@ -185,7 +186,38 @@ function parseCurrentPath(path: string): string {
   return 'not-found';
 }
 
-function ToolLoadingFallback({ label = 'Preparing your workspace...' }: { label?: string }) {
+function ToolLoadingFallback({
+  label = 'Preparing your workspace...',
+  tool,
+  onSelectTool,
+}: {
+  label?: string;
+  tool?: PDFTool;
+  onSelectTool?: (slug: string) => void;
+}) {
+  if (tool && onSelectTool) {
+    return (
+      <div className="max-w-[1040px] mx-auto px-4 sm:px-7 py-10 sm:py-12 animate-fade-in">
+        <div className="mb-7">
+          <h1 className="font-['Bricolage_Grotesque'] text-[34px] sm:text-[46px] font-extrabold text-[#101936] tracking-[-0.025em] leading-[1.05]">
+            {tool.h1 || tool.name}
+          </h1>
+          <p className="text-[16px] text-[#56608a] mt-2.5 max-w-[58ch] font-normal leading-[1.55]">
+            {tool.fullDesc}
+          </p>
+        </div>
+        <div className="mb-8 min-h-[340px] flex items-center justify-center bg-white border border-[#dde1f0] rounded-[22px] p-8 shadow-xs">
+          <LoadingSpinner
+            size="md"
+            label={label}
+            sublabel="Initializing local in-browser PDF environment"
+          />
+        </div>
+        <ToolSeoContent tool={tool} onSelectTool={onSelectTool} />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[420px] flex items-center justify-center p-8 animate-fade-in">
       <div className="bg-white border border-[#dde1f0] rounded-[22px] px-8 py-7 shadow-xs">
@@ -347,6 +379,17 @@ export default function App() {
     // Update URL history state without full page reload (keep requested path on 404)
     if (!isNotFound && window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
+      try {
+        const w = window as any;
+        if (typeof w.gtag === 'function') {
+          w.gtag('event', 'page_view', {
+            page_title: title,
+            page_path: targetPath,
+            page_location: getCanonicalUrl(targetPath),
+            send_to: 'G-BWHY0NC7DC',
+          });
+        }
+      } catch {}
     }
 
     // Inject tool JSON-LD structured data
@@ -732,101 +775,85 @@ export default function App() {
               </div>
             </section>
 
-            <Suspense fallback={null}>
-              <WhyUsSection />
-              <HowItWorksSection />
-              <FaqSection />
-            </Suspense>
+            <WhyUsSection />
+            <HowItWorksSection />
+            <FaqSection />
           </div>
         )}
 
         {/* ALL TOOLS & CATEGORY DIRECTORY */}
         {(currentView === 'tools' || currentView.startsWith('tools-')) && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <AllToolsView
-              initialCategory={
-                currentView === 'tools-organize' ? 'organize' :
-                currentView === 'tools-compress' ? 'optimize' :
-                currentView === 'tools-convert' ? 'convert' :
-                currentView === 'tools-edit' ? 'edit' : 'all'
-              }
-              onSelectTool={handleSelectTool}
-              onNavigateHome={() => setCurrentView('home')}
-              onNavigateCategory={(cat: ToolCategory | 'all') => {
-                if (cat === 'all') setCurrentView('tools');
-                else if (cat === 'organize') setCurrentView('tools-organize');
-                else if (cat === 'optimize') setCurrentView('tools-compress');
-                else if (cat === 'convert') setCurrentView('tools-convert');
-                else if (cat === 'edit') setCurrentView('tools-edit');
-              }}
-            />
-          </Suspense>
+          <AllToolsView
+            initialCategory={
+              currentView === 'tools-organize' ? 'organize' :
+              currentView === 'tools-compress' ? 'optimize' :
+              currentView === 'tools-convert' ? 'convert' :
+              currentView === 'tools-edit' ? 'edit' : 'all'
+            }
+            onSelectTool={handleSelectTool}
+            onNavigateHome={() => setCurrentView('home')}
+            onNavigateCategory={(cat: ToolCategory | 'all') => {
+              if (cat === 'all') setCurrentView('tools');
+              else if (cat === 'organize') setCurrentView('tools-organize');
+              else if (cat === 'optimize') setCurrentView('tools-compress');
+              else if (cat === 'convert') setCurrentView('tools-convert');
+              else if (cat === 'edit') setCurrentView('tools-edit');
+            }}
+          />
         )}
 
         {/* BLOG VIEW (Articles & Listing) */}
         {currentView.startsWith('blog') && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <BlogView 
-              currentSlug={currentView.startsWith('blog-') ? currentView.replace('blog-', '') : undefined}
-              onNavigateBlog={(slug?: string) => {
-                if (slug) setCurrentView(`blog-${slug}`);
-                else setCurrentView('blog');
-              }}
-              onBackToHome={() => setCurrentView('home')}
-              onSelectTool={handleSelectTool}
-            />
-          </Suspense>
+          <BlogView 
+            currentSlug={currentView.startsWith('blog-') ? currentView.replace('blog-', '') : undefined}
+            onNavigateBlog={(slug?: string) => {
+              if (slug) setCurrentView(`blog-${slug}`);
+              else setCurrentView('blog');
+            }}
+            onBackToHome={() => setCurrentView('home')}
+            onSelectTool={handleSelectTool}
+          />
         )}
 
         {/* ABOUT VIEW */}
         {currentView === 'about' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <AboutView 
-              onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('tools')}
-            />
-          </Suspense>
+          <AboutView 
+            onBackToHome={() => setCurrentView('home')} 
+            onExploreTools={() => setCurrentView('tools')}
+          />
         )}
 
         {/* CONTACT VIEW */}
         {currentView === 'contact' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <ContactView 
-              onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('tools')}
-            />
-          </Suspense>
+          <ContactView 
+            onBackToHome={() => setCurrentView('home')} 
+            onExploreTools={() => setCurrentView('tools')}
+          />
         )}
 
         {/* PRIVACY POLICY VIEW */}
         {currentView === 'privacy-policy' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <PrivacyPolicyView 
-              onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('tools')}
-            />
-          </Suspense>
+          <PrivacyPolicyView 
+            onBackToHome={() => setCurrentView('home')} 
+            onExploreTools={() => setCurrentView('tools')}
+          />
         )}
 
         {/* TERMS OF SERVICE VIEW */}
         {currentView === 'terms' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <TermsView 
-              onBackToHome={() => setCurrentView('home')} 
-              onExploreTools={() => setCurrentView('tools')}
-            />
-          </Suspense>
+          <TermsView 
+            onBackToHome={() => setCurrentView('home')} 
+            onExploreTools={() => setCurrentView('tools')}
+          />
         )}
 
         {/* 404 NOT FOUND VIEW */}
         {currentView === 'not-found' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
-            <NotFoundView
-              onNavigateHome={() => setCurrentView('home')}
-              onNavigateTools={() => setCurrentView('tools')}
-              onSelectTool={handleSelectTool}
-            />
-          </Suspense>
+          <NotFoundView
+            onNavigateHome={() => setCurrentView('home')}
+            onNavigateTools={() => setCurrentView('tools')}
+            onSelectTool={handleSelectTool}
+          />
         )}
 
         {/* ========================================== */}
@@ -836,7 +863,7 @@ export default function App() {
 
         {/* 1. Merge PDF */}
         {currentView === 'tool-merge-pdf' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <MergeTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -848,7 +875,7 @@ export default function App() {
 
         {/* 2. Split PDF */}
         {currentView === 'tool-split-pdf' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <SplitTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -860,7 +887,7 @@ export default function App() {
 
         {/* 3. Organize PDF */}
         {currentView === 'tool-organize-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -874,7 +901,7 @@ export default function App() {
 
         {/* 4. Rotate PDF */}
         {currentView === 'tool-rotate-pdf' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <RotateTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -886,7 +913,7 @@ export default function App() {
 
         {/* 5. Crop PDF */}
         {currentView === 'tool-crop-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -900,7 +927,7 @@ export default function App() {
 
         {/* 6. Compress PDF */}
         {currentView === 'tool-compress-pdf' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <CompressTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -912,7 +939,7 @@ export default function App() {
 
         {/* 7. Repair PDF */}
         {currentView === 'tool-repair-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -926,7 +953,7 @@ export default function App() {
 
         {/* 8. PDF to PDF/A */}
         {currentView === 'tool-pdf-to-pdfa' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -940,7 +967,7 @@ export default function App() {
 
         {/* 9. PDF to Word */}
         {currentView === 'tool-pdf-to-word' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -954,7 +981,7 @@ export default function App() {
 
         {/* 10. PDF to PowerPoint */}
         {currentView === 'tool-pdf-to-powerpoint' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -968,7 +995,7 @@ export default function App() {
 
         {/* 11. PDF to Excel */}
         {currentView === 'tool-pdf-to-excel' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -982,7 +1009,7 @@ export default function App() {
 
         {/* 12. Word to PDF */}
         {currentView === 'tool-word-to-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -996,7 +1023,7 @@ export default function App() {
 
         {/* 13. PowerPoint to PDF */}
         {currentView === 'tool-powerpoint-to-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1010,7 +1037,7 @@ export default function App() {
 
         {/* 14. Excel to PDF */}
         {currentView === 'tool-excel-to-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1024,7 +1051,7 @@ export default function App() {
 
         {/* 15. PDF to JPG */}
         {currentView === 'tool-pdf-to-jpg' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <PdfToJpgTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -1036,7 +1063,7 @@ export default function App() {
 
         {/* 16. JPG to PDF */}
         {currentView === 'tool-jpg-to-pdf' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <JpgToPdfTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -1048,7 +1075,7 @@ export default function App() {
 
         {/* 17. HTML to PDF */}
         {currentView === 'tool-html-to-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1062,7 +1089,7 @@ export default function App() {
 
         {/* 18. PDF to Markdown */}
         {currentView === 'tool-pdf-to-markdown' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1076,7 +1103,7 @@ export default function App() {
 
         {/* 19. Edit PDF */}
         {currentView === 'tool-edit-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1090,7 +1117,7 @@ export default function App() {
 
         {/* 20. Sign PDF */}
         {currentView === 'tool-sign-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1104,7 +1131,7 @@ export default function App() {
 
         {/* 21. Watermark PDF */}
         {(currentView === 'tool-watermark-pdf' || currentView === 'tool-add-watermark') && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <WatermarkTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -1116,7 +1143,7 @@ export default function App() {
 
         {/* 22. Unlock PDF */}
         {currentView === 'tool-unlock-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1130,7 +1157,7 @@ export default function App() {
 
         {/* 23. Protect PDF */}
         {currentView === 'tool-protect-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1144,7 +1171,7 @@ export default function App() {
 
         {/* 24. Add Page Numbers */}
         {(currentView === 'tool-page-numbers' || currentView === 'tool-add-page-numbers') && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <PageNumbersTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}
@@ -1156,7 +1183,7 @@ export default function App() {
 
         {/* 25. Redact PDF */}
         {currentView === 'tool-redact-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1170,7 +1197,7 @@ export default function App() {
 
         {/* 26. PDF Forms */}
         {currentView === 'tool-pdf-forms' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1184,7 +1211,7 @@ export default function App() {
 
         {/* 27. Scan to PDF */}
         {currentView === 'tool-scan-to-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1198,7 +1225,7 @@ export default function App() {
 
         {/* 28. OCR PDF */}
         {currentView === 'tool-ocr-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1212,7 +1239,7 @@ export default function App() {
 
         {/* 29. Compare PDF */}
         {currentView === 'tool-compare-pdf' && currentToolData && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <UniversalToolWorkspace
               tool={currentToolData}
               onNavigateHome={() => setCurrentView('home')}
@@ -1226,7 +1253,7 @@ export default function App() {
 
         {/* 30. Invert PDF */}
         {currentView === 'tool-invert-pdf' && (
-          <Suspense fallback={<ToolLoadingFallback />}>
+          <Suspense fallback={<ToolLoadingFallback tool={currentToolData} onSelectTool={handleSelectTool} />}>
             <InvertPdfTool
               onBack={() => setCurrentView('home')}
               onNavigateHome={() => setCurrentView('home')}

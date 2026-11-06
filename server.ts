@@ -11,7 +11,7 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// All 29 PDF Tool slugs for sitemap generation
+// All 30 PDF Tool slugs for sitemap and route validation
 const TOOL_SLUGS = [
   'merge-pdf',
   'split-pdf',
@@ -39,6 +39,7 @@ const TOOL_SLUGS = [
   'page-numbers',
   'redact-pdf',
   'pdf-forms',
+  'invert-pdf',
   'scan-to-pdf',
   'ocr-pdf',
   'compare-pdf'
@@ -62,15 +63,43 @@ const BLOG_SLUGS = [
   'why-client-side-pdf-tools-matter'
 ];
 
+const VALID_STATIC_PATHS = new Set<string>([
+  '/',
+  '/about',
+  '/contact',
+  '/privacy-policy',
+  '/terms',
+  '/blog',
+  '/add-watermark',
+  '/add-page-numbers',
+  ...CATEGORY_PATHS,
+  ...TOOL_SLUGS.map((s) => `/${s}`),
+  ...BLOG_SLUGS.map((s) => `/blog/${s}`),
+]);
+
+function isValidAppRoute(pathname: string): boolean {
+  const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  return VALID_STATIC_PATHS.has(clean);
+}
+
 function resolveBaseUrl(req: express.Request): string {
-  const envUrl = process.env.VITE_SITE_URL || (process.env.APP_URL && !process.env.APP_URL.includes('MY_APP_URL') && !process.env.APP_URL.includes('run.app') ? process.env.APP_URL : null);
+  const envUrl =
+    process.env.VITE_SITE_URL ||
+    (process.env.APP_URL &&
+    !process.env.APP_URL.includes('MY_APP_URL') &&
+    !process.env.APP_URL.includes('run.app')
+      ? process.env.APP_URL
+      : null);
   if (envUrl && envUrl.trim().length > 0) {
-    return envUrl.replace(/\/+$/, '');
+    const trimmed = envUrl.trim().replace(/\/+$/, '');
+    if (/^https?:\/\/(www\.)?pdfsolution\.space$/i.test(trimmed)) {
+      return 'https://www.pdfsolution.space';
+    }
+    return trimmed;
   }
   const host = req.headers['x-forwarded-host'] || req.get('host');
   if (host && typeof host === 'string' && host.includes('pdfsolution.space')) {
-    const protocol = req.headers['x-forwarded-proto'] || 'https';
-    return `${protocol}://${host}`.replace(/\/+$/, '');
+    return 'https://www.pdfsolution.space';
   }
   return 'https://www.pdfsolution.space';
 }
@@ -79,22 +108,25 @@ async function startServer() {
   const app = express();
   const PORT = parseInt(process.env.PORT || '3000', 10);
 
-  // Security Headers Middleware
-  app.use((_req, res, next) => {
+  // Security & Resource Headers Middleware
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    if (req.path.startsWith('/fonts/') || req.path === '/logo.png') {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    }
     res.setHeader(
       'Content-Security-Policy',
       [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://unpkg.com https://cdn.jsdelivr.net blob:",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://va.vercel-scripts.com https://unpkg.com https://cdn.jsdelivr.net blob:",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' data: blob: https://www.pdfsolution.space https://www.googletagmanager.com",
-        "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://unpkg.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com blob: data:",
+        "img-src 'self' data: blob: https://www.pdfsolution.space https://pdfsolution.space https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net",
+        "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://va.vercel-scripts.com https://vitals.vercel-insights.com https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com blob: data:",
         "worker-src 'self' blob:",
         "frame-src 'self' blob: data:",
         "object-src 'none'",
@@ -108,11 +140,16 @@ async function startServer() {
   // Limit body payload
   app.use(express.json({ limit: '25mb' }));
 
-  // --- API Routes ---
+  // --- API & SEO Resource Routes ---
 
   // Health check
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  // No-op fallback for Vercel Analytics script when running outside Vercel edge
+  app.get('/_vercel/insights/script.js', (_req, res) => {
+    res.type('application/javascript').send('/* Vercel Web Analytics local fallback */');
   });
 
   // Google Search Console verification file
@@ -123,66 +160,41 @@ async function startServer() {
     res.type('text/html').sendFile(targetFile);
   });
 
-  // Dynamic robots.txt
+  // Serve robots.txt
   app.get('/robots.txt', (req, res) => {
+    const publicRobots = path.resolve(__dirname, 'public', 'robots.txt');
+    if (fs.existsSync(publicRobots)) {
+      res.type('text/plain').sendFile(publicRobots);
+      return;
+    }
     const baseUrl = resolveBaseUrl(req);
     const robots = [
       'User-agent: *',
       'Allow: /',
+      'Allow: /assets/',
+      'Allow: /fonts/',
+      'Allow: /logo.png',
+      'Allow: /favicon.ico',
       '',
-      `Sitemap: ${baseUrl}/sitemap.xml`
+      `Sitemap: ${baseUrl}/sitemap.xml`,
     ].join('\n');
 
     res.type('text/plain').send(robots);
   });
 
-  // Dynamic sitemap.xml
-  app.get('/sitemap.xml', (req, res) => {
-    const baseUrl = resolveBaseUrl(req);
-    const today = new Date().toISOString().split('T')[0];
-
-    const entries: { loc: string; changefreq: string; priority: string; lastmod?: string }[] = [];
-
-    // Homepage
-    entries.push({ loc: `${baseUrl}/`, changefreq: 'daily', priority: '1.0', lastmod: today });
-
-    // Category Directory Pages
-    CATEGORY_PATHS.forEach((catPath) => {
-      entries.push({ loc: `${baseUrl}${catPath}`, changefreq: 'daily', priority: '0.9', lastmod: today });
-    });
-
-    // 29 PDF Tools
-    TOOL_SLUGS.forEach((slug) => {
-      entries.push({ loc: `${baseUrl}/${slug}`, changefreq: 'weekly', priority: '0.8', lastmod: today });
-    });
-
-    // Blog Index
-    entries.push({ loc: `${baseUrl}/blog`, changefreq: 'weekly', priority: '0.7', lastmod: today });
-
-    // Blog Articles
-    BLOG_SLUGS.forEach((bSlug) => {
-      entries.push({ loc: `${baseUrl}/blog/${bSlug}`, changefreq: 'monthly', priority: '0.7', lastmod: today });
-    });
-
-    // Static Pages
-    entries.push({ loc: `${baseUrl}/about`, changefreq: 'monthly', priority: '0.6', lastmod: today });
-    entries.push({ loc: `${baseUrl}/contact`, changefreq: 'monthly', priority: '0.6', lastmod: today });
-    entries.push({ loc: `${baseUrl}/privacy-policy`, changefreq: 'monthly', priority: '0.5', lastmod: today });
-    entries.push({ loc: `${baseUrl}/terms`, changefreq: 'monthly', priority: '0.5', lastmod: today });
-
-    const xml = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ...entries.map((entry) => `  <url>
-    <loc>${entry.loc}</loc>
-    <lastmod>${entry.lastmod || today}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`),
-      '</urlset>'
-    ].join('\n');
-
-    res.type('application/xml').send(xml);
+  // Serve canonical sitemap.xml
+  app.get('/sitemap.xml', (_req, res) => {
+    const publicSitemap = path.resolve(__dirname, 'public', 'sitemap.xml');
+    const distSitemap = path.resolve(__dirname, 'dist', 'sitemap.xml');
+    if (fs.existsSync(publicSitemap)) {
+      res.type('application/xml').sendFile(publicSitemap);
+      return;
+    }
+    if (fs.existsSync(distSitemap)) {
+      res.type('application/xml').sendFile(distSitemap);
+      return;
+    }
+    res.status(404).end();
   });
 
   const httpServer = http.createServer(app);
@@ -206,8 +218,14 @@ async function startServer() {
     // Serve production static build
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distPath, 'index.html'));
+    app.get('*', (req, res) => {
+      // Return 404 for missing static file extensions instead of serving index.html
+      if (/\.(png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|css|js|mjs|map|json|xml|txt)$/i.test(req.path)) {
+        res.status(404).type('text/plain').send('Not Found');
+        return;
+      }
+      const statusCode = isValidAppRoute(req.path) ? 200 : 404;
+      res.status(statusCode).sendFile(path.resolve(distPath, 'index.html'));
     });
   }
 

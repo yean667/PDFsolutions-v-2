@@ -208,7 +208,21 @@ export function UniversalToolWorkspace({
         )}
 
         {/* 4. Main Tool Workspace Area (.panel) */}
-        <div className="mb-8">{children}</div>
+        <div className="mb-8">
+          <Suspense
+            fallback={
+              <div className="min-h-[340px] flex items-center justify-center bg-white border border-[#dde1f0] rounded-[22px] p-8 shadow-xs">
+                <LoadingSpinner
+                  size="md"
+                  label="Preparing your workspace..."
+                  sublabel="Initializing local in-browser PDF environment"
+                />
+              </div>
+            }
+          >
+            {children}
+          </Suspense>
+        </div>
 
         {/* 5. Quick Tool Switcher (.nav2) & Comprehensive SEO Content */}
         <ToolSeoContent tool={tool} onSelectTool={onSelectTool} />

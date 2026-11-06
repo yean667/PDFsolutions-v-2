@@ -1,5 +1,104 @@
 @import "tailwindcss";
 
+/* Locally Hosted Web Fonts (Zero External Google Fonts Dependency / 100% Crawl Reliability) */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 500 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-italic-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+/* Locally Hosted Signature & Watermark Fonts (Loaded by Browser Only When Rendered) */
+@font-face {
+  font-family: "Alex Brush";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/alex-brush-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/caveat-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Dancing Script";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/dancing-script-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Great Vibes";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/great-vibes-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pacifico";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/pacifico-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/playfair-display-italic-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Sacramento";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/sacramento-latin.woff2") format("woff2");
+}
+
 @theme {
   --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
@@ -467,18 +566,23 @@
   animation: uiFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Viewport Scroll-Reveal Animation (14px upward fade-in, triggers once via IntersectionObserver) */
-[data-reveal],
-.reveal-on-scroll {
+/* Viewport Scroll-Reveal Animation (14px upward fade-in, triggers once via IntersectionObserver)
+   Scoped to html.sr-ready so content is 100% visible by default to Googlebot and no-JS environments */
+html.sr-ready [data-reveal]:not(.is-revealed),
+html.sr-ready .reveal-on-scroll:not(.is-revealed) {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
+  will-change: opacity, transform;
+}
+
+[data-reveal],
+.reveal-on-scroll {
   transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
               transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
               border-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
               box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
               background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
   transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms;
-  will-change: opacity, transform;
 }
 
 [data-reveal].is-revealed,
@@ -489,6 +593,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.sr-ready [data-reveal],
+  html.sr-ready .reveal-on-scroll,
   [data-reveal],
   .reveal-on-scroll {
     opacity: 1 !important;
