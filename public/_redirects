@@ -1,2 +1,4 @@
 # Single Page Application (SPA) redirect for Netlify and Cloudflare Pages
-/*    /index.html   200
+/assets/*  /404.html  404
+/fonts/*   /404.html  404
+/*         /index.html   200

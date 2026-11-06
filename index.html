@@ -17,8 +17,6 @@
     <meta name="twitter:description" content="Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents." />
     <meta name="twitter:image" content="https://www.pdfsolution.space/logo.png" />
     <meta name="theme-color" content="#101936" />
-    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -77,7 +75,216 @@
     </script>
   </head>
   <body class="bg-[#f6f7fb] text-[#101936] font-sans antialiased selection:bg-[#ffd84d] selection:text-[#101936]">
-    <div id="root"></div>
+    <div id="root">
+      <div id="initial-seo-shell" class="min-h-screen flex flex-col bg-[#f6f7fb] text-[#101936]">
+        <header class="border-b border-[#dde1f0] bg-[#f6f7fb]/90">
+          <div class="max-w-[1180px] mx-auto px-4 sm:px-7 h-16 flex items-center justify-between gap-4">
+            <a href="/" class="inline-flex items-center gap-2.5 font-bold text-[19px] text-[#101936] no-underline">
+              <img src="/logo.png" alt="PDFSolutions" width="28" height="28" class="w-7 h-7 object-contain" />
+              <span>PDFSolutions</span>
+            </a>
+            <nav aria-label="Primary Navigation" class="flex flex-wrap items-center gap-4 text-sm font-medium text-[#56608a]">
+              <a href="/tools" class="hover:text-[#101936]">All 30 Tools</a>
+              <a href="/compress-pdf" class="hover:text-[#101936]">Compress</a>
+              <a href="/merge-pdf" class="hover:text-[#101936]">Merge</a>
+              <a href="/split-pdf" class="hover:text-[#101936]">Split</a>
+              <a href="/pdf-to-word" class="hover:text-[#101936]">Convert</a>
+              <a href="/sign-pdf" class="hover:text-[#101936]">Sign</a>
+              <a href="/blog" class="hover:text-[#101936]">Blog</a>
+            </nav>
+          </div>
+        </header>
+
+        <main class="flex-1">
+          <section class="pt-12 pb-12 sm:pt-[72px] sm:pb-14">
+            <div class="max-w-[1180px] mx-auto px-4 sm:px-7">
+              <h1 class="font-extrabold tracking-[-0.03em] leading-[1.03] text-[38px] sm:text-[52px] lg:text-[62px] text-[#101936]">
+                Every PDF job, done in your browser.
+              </h1>
+              <p class="mt-5 text-[17px] sm:text-[18px] text-[#56608a] max-w-[52ch] leading-[1.6]">
+                Merge, compress, split, sign and convert across 30 tools — with zero uploads. Your files never leave your device.
+              </p>
+              <div class="mt-6 flex flex-wrap items-center gap-2">
+                <a href="/merge-pdf" class="text-[13px] font-medium px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-[#101936]">Merge</a>
+                <a href="/compress-pdf" class="text-[13px] font-medium px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-[#101936]">Compress</a>
+                <a href="/split-pdf" class="text-[13px] font-medium px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-[#101936]">Split</a>
+                <a href="/sign-pdf" class="text-[13px] font-medium px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-[#101936]">Sign</a>
+                <a href="/pdf-to-word" class="text-[13px] font-medium px-3 py-1.5 rounded-full bg-white border border-[#dde1f0] text-[#101936]">PDF to Word</a>
+                <a href="/tools" class="text-[13px] font-semibold px-3 py-1.5 rounded-full bg-[#101936] text-[#f6f7fb]">All 30 tools →</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-10 sm:py-14">
+            <div class="max-w-[1180px] mx-auto px-4 sm:px-7">
+              <h2 class="text-[28px] sm:text-[36px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.1] mb-2">
+                Pick the job. Get the file.
+              </h2>
+              <p class="text-[14px] text-[#56608a] mb-6">
+                No watermarks · No file size tricks · Works offline after load
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <a href="/compress-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Compress PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Reduce PDF file size without losing quality.</p>
+                </a>
+                <a href="/merge-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Merge PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Combine multiple PDFs into a single file.</p>
+                </a>
+                <a href="/split-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Split PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Extract pages or split a PDF into multiple files.</p>
+                </a>
+                <a href="/organize-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Organize PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Sort, reorder, duplicate, and delete pages.</p>
+                </a>
+                <a href="/rotate-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Rotate PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Rotate pages clockwise or counterclockwise.</p>
+                </a>
+                <a href="/crop-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Crop PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Trim margins and set custom visible bounds.</p>
+                </a>
+                <a href="/repair-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Repair PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Recover and rebuild damaged or corrupt PDFs.</p>
+                </a>
+                <a href="/pdf-to-pdfa" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PDF to PDF/A</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert documents for ISO long-term archiving standard.</p>
+                </a>
+                <a href="/pdf-to-word" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PDF to Word</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert PDF text into editable DOCX.</p>
+                </a>
+                <a href="/pdf-to-powerpoint" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PDF to PowerPoint</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert PDF pages into editable PowerPoint slides (.pptx).</p>
+                </a>
+                <a href="/pdf-to-excel" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PDF to Excel</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Extract tables and data into editable Excel (.xlsx).</p>
+                </a>
+                <a href="/word-to-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Word to PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert Word DOC and DOCX documents into PDF.</p>
+                </a>
+                <a href="/powerpoint-to-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PowerPoint to PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert PPT and PPTX presentations into PDF.</p>
+                </a>
+                <a href="/excel-to-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Excel to PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert spreadsheets into formatted PDF documents.</p>
+                </a>
+                <a href="/pdf-to-jpg" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PDF to JPG</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert PDF pages to high-quality images.</p>
+                </a>
+                <a href="/jpg-to-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">JPG to PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert images (JPG, PNG) to a single PDF.</p>
+                </a>
+                <a href="/html-to-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">HTML to PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Convert HTML code or web content into PDF.</p>
+                </a>
+                <a href="/pdf-to-markdown" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PDF to Markdown</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Extract structured text, headings, and tables into .md.</p>
+                </a>
+                <a href="/edit-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Edit PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Add text, highlights, shapes, and annotations.</p>
+                </a>
+                <a href="/sign-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Sign PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Draw, type, or upload an electronic signature.</p>
+                </a>
+                <a href="/watermark-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Watermark PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Add text or image watermark to your PDF.</p>
+                </a>
+                <a href="/unlock-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Unlock PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Automatically remove permissions and restriction locks from PDFs.</p>
+                </a>
+                <a href="/protect-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Protect PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Password protect and encrypt your PDF file.</p>
+                </a>
+                <a href="/page-numbers" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Add Page Numbers</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Insert page numbering with custom styling.</p>
+                </a>
+                <a href="/redact-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Redact PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Permanently black out and remove sensitive text &amp; data.</p>
+                </a>
+                <a href="/pdf-forms" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">PDF Forms</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Fill out interactive forms or add form fields.</p>
+                </a>
+                <a href="/invert-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Invert PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Invert all colors in a PDF for dark-mode reading.</p>
+                </a>
+                <a href="/scan-to-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Scan to PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Capture documents with device camera into PDF.</p>
+                </a>
+                <a href="/ocr-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">OCR PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Optical character recognition to extract text from scans.</p>
+                </a>
+                <a href="/compare-pdf" class="block bg-white border border-[#dde1f0] rounded-[18px] p-5 no-underline">
+                  <h3 class="font-bold text-[17px] text-[#101936]">Compare PDF</h3>
+                  <p class="text-[13.5px] text-[#56608a] mt-1">Side-by-side comparison highlighting differences.</p>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-12 border-t border-[#dde1f0]">
+            <div class="max-w-[1180px] mx-auto px-4 sm:px-7">
+              <h2 class="text-[28px] sm:text-[36px] font-bold text-[#101936] tracking-[-0.025em] leading-[1.1] mb-3">
+                Your files never leave your device.
+              </h2>
+              <p class="text-[#56608a] text-[16px] leading-[1.65] max-w-[56ch]">
+                Every tool runs on WebAssembly inside this tab. Disconnect your Wi-Fi after the page loads and keep working — that's how you know we're not uploading anything.
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <footer class="border-t border-[#dde1f0] py-10 text-sm text-[#56608a]">
+          <div class="max-w-[1180px] mx-auto px-4 sm:px-7 flex flex-wrap items-center justify-between gap-4">
+            <span>© 2026 PDFSolutions. 100% Client-Side PDF Utilities.</span>
+            <nav aria-label="Footer Navigation" class="flex flex-wrap gap-4">
+              <a href="/tools">All Tools</a>
+              <a href="/tools/organize-pdf">Organize PDF</a>
+              <a href="/tools/compress-pdf">Compress PDF</a>
+              <a href="/tools/convert-pdf">Convert PDF</a>
+              <a href="/tools/edit-pdf">Edit PDF</a>
+              <a href="/blog">Blog</a>
+              <a href="/about">About</a>
+              <a href="/contact">Contact</a>
+              <a href="/privacy-policy">Privacy Policy</a>
+              <a href="/terms">Terms</a>
+            </nav>
+          </div>
+        </footer>
+      </div>
+      <script>
+        if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+          var s = document.getElementById('initial-seo-shell');
+          if (s) s.style.display = 'none';
+        }
+      </script>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -17,6 +17,22 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
+// Automatically recover once if a client with a stale cached HTML document requests an outdated hashed asset chunk after a new deployment
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    try {
+      const reloadKey = 'pdfsolutions_preload_recovered';
+      if (!sessionStorage.getItem(reloadKey)) {
+        sessionStorage.setItem(reloadKey, '1');
+        event.preventDefault();
+        window.location.reload();
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+  });
+}
+
 // Prevent unhandled promise rejection noise in proxied preview environments if a dev HMR WebSocket closes before handshake completes
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   window.addEventListener('unhandledrejection', (event) => {

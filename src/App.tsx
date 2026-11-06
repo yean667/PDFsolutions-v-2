@@ -243,7 +243,7 @@ export default function App() {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
   const [isHeroDragging, setIsHeroDragging] = useState(false);
-  const [compressInView, setCompressInView] = useState(false);
+  const [compressInView, setCompressInView] = useState(true);
 
   // Subtle viewport scroll-reveal (14px upward fade-in, triggers once per element)
   useScrollReveal(currentView);
@@ -298,7 +298,7 @@ export default function App() {
 
     let targetPath = '/';
     let title = 'PDFSolutions — Fast, private PDF tools in your browser';
-    let description = 'Every PDF job, done in your browser. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
+    let description = 'Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
     let currentTool: PDFTool | undefined;
 
     if (currentView.startsWith('tool-')) {
@@ -312,11 +312,11 @@ export default function App() {
     } else if (currentView === 'home') {
       targetPath = '/';
       title = 'PDFSolutions — Fast, private PDF tools in your browser';
-      description = 'Every PDF job, done in your browser. A complete suite of 29 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
+      description = 'Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents.';
     } else if (currentView === 'tools') {
       targetPath = '/tools';
-      title = 'All 29 PDF Tools - Free, Private & In-Browser | PDFSolutions';
-      description = 'Explore our complete suite of 29 online PDF tools. 100% private, free, and secure client-side document processing.';
+      title = 'All 30 PDF Tools - Free, Private & In-Browser | PDFSolutions';
+      description = 'Explore our complete suite of 30 online PDF tools. 100% private, free, and secure client-side document processing.';
     } else if (currentView === 'tools-organize') {
       targetPath = '/tools/organize-pdf';
       title = 'Organize PDF Tools - Merge, Split, Reorder & Rotate | PDFSolutions';
@@ -360,7 +360,7 @@ export default function App() {
     } else if (currentView === 'not-found') {
       targetPath = window.location.pathname;
       title = 'Page Not Found (404) | PDFSolutions';
-      description = 'The page or tool you are looking for does not exist on PDFSolutions. Explore our complete suite of 29 free, browser-based PDF tools.';
+      description = 'The page or tool you are looking for does not exist on PDFSolutions. Explore our complete suite of 30 free, browser-based PDF tools.';
     }
 
     const isNotFound = currentView === 'not-found';
@@ -538,7 +538,7 @@ export default function App() {
                     </h1>
 
                     <p className="mt-5 text-[17px] sm:text-[18px] text-[#56608a] max-w-[52ch] leading-[1.6]">
-                      Merge, compress, split, sign and convert across 29 tools — with zero uploads. Your files never leave your device.
+                      Merge, compress, split, sign and convert across 30 tools — with zero uploads. Your files never leave your device.
                     </p>
 
                     {/* Reference Hero Dropzone */}
@@ -611,7 +611,7 @@ export default function App() {
                           }}
                           className="text-[13px] font-semibold px-3 py-1.5 rounded-full bg-[#f6f7fb] text-[#101936] hover:bg-[#ffd84d] transition-colors cursor-pointer"
                         >
-                          All 29 tools →
+                          All 30 tools →
                         </a>
                       </div>
                     </div>

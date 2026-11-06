@@ -500,6 +500,7 @@ button:hover:not(:disabled) svg.lucide-rotate-ccw {
   transform: scaleX(0);
   transition: transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s;
 }
+.compress-after-bar.in-view,
 .in-view .compress-after-bar {
   transform: scaleX(1);
 }

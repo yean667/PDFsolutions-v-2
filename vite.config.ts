@@ -19,20 +19,27 @@ export default defineConfig(({ command }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            if (
+              id.includes('preload-helper') ||
+              id.includes('rolldown/runtime') ||
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/scheduler/') ||
+              id.includes('node_modules/lucide-react/') ||
+              id.includes('node_modules/@vercel/analytics/') ||
+              id.includes('/src/data/toolsData') ||
+              id.includes('/src/components/ui/') ||
+              id.includes('/src/components/FileDropzone') ||
+              id.includes('/src/components/ProcessingStatus') ||
+              id.includes('/src/components/DownloadCard')
+            ) {
+              return 'vendor-ui';
+            }
             if (id.includes('node_modules/pdfjs-dist')) {
               return 'vendor-pdfjs';
             }
-            if (id.includes('node_modules/pdf-lib')) {
+            if (id.includes('node_modules/pdf-lib') || id.includes('node_modules/@pdfsmaller')) {
               return 'vendor-pdflib';
-            }
-            if (id.includes('node_modules/xlsx')) {
-              return 'vendor-xlsx';
-            }
-            if (id.includes('node_modules/docx') || id.includes('node_modules/mammoth') || id.includes('node_modules/jszip')) {
-              return 'vendor-office';
-            }
-            if (id.includes('node_modules/jspdf') || id.includes('node_modules/html2canvas')) {
-              return 'vendor-canvas';
             }
           },
         },

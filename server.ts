@@ -115,7 +115,7 @@ async function startServer() {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-    if (req.path.startsWith('/fonts/') || req.path === '/logo.png') {
+    if (req.path.startsWith('/assets/') || req.path.startsWith('/fonts/') || req.path === '/logo.png') {
       res.setHeader('Access-Control-Allow-Origin', '*');
     }
     res.setHeader(
@@ -215,16 +215,48 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    // Serve production static build
+    // Serve production static build with immutable caching for hashed assets and fonts
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      '/assets',
+      express.static(path.resolve(distPath, 'assets'), {
+        immutable: true,
+        maxAge: '1y',
+        fallthrough: false,
+      })
+    );
+    app.use(
+      '/fonts',
+      express.static(path.resolve(distPath, 'fonts'), {
+        immutable: true,
+        maxAge: '1y',
+        fallthrough: false,
+      })
+    );
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('logo.png')) {
+            res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
+          } else if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (req, res) => {
-      // Return 404 for missing static file extensions instead of serving index.html
-      if (/\.(png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|css|js|mjs|map|json|xml|txt)$/i.test(req.path)) {
+      // Return genuine 404 for missing static file paths or extensions instead of serving index.html
+      if (
+        req.path.startsWith('/assets/') ||
+        req.path.startsWith('/fonts/') ||
+        /\.(png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|css|js|mjs|map|json|xml|txt|webmanifest|html)$/i.test(req.path)
+      ) {
         res.status(404).type('text/plain').send('Not Found');
         return;
       }
       const statusCode = isValidAppRoute(req.path) ? 200 : 404;
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.status(statusCode).sendFile(path.resolve(distPath, 'index.html'));
     });
   }
