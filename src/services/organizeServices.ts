@@ -7,6 +7,178 @@ export interface PageOrganizeItem {
   rotation: number; // 0, 90, 180, 270
 }
 
+export interface PageRange {
+  id: string;
+  from: number; // 1-indexed inclusive
+  to: number;   // 1-indexed inclusive
+}
+
+export interface PageRangeValidationResult {
+  valid: boolean;
+  from?: number;
+  to?: number;
+  error?: string;
+}
+
+/**
+ * Validate a 1-indexed page range [from..to] against totalPages and optional existing ranges.
+ * Rejects non-integers, out-of-bounds numbers, reversed ranges (from > to), and duplicate ranges.
+ */
+export function validatePageRange(
+  fromInput: string | number,
+  toInput: string | number,
+  totalPages: number,
+  existingRanges: PageRange[] = [],
+  editingRangeId?: string | null
+): PageRangeValidationResult {
+  const fromStr = String(fromInput ?? '').trim();
+  const toStr = String(toInput ?? '').trim();
+
+  if (!fromStr || !toStr) {
+    return { valid: false, error: 'Please enter both a "From" and "To" page number.' };
+  }
+
+  if (!/^-?\d+$/.test(fromStr) || !/^-?\d+$/.test(toStr)) {
+    return { valid: false, error: 'Page numbers must be valid whole numbers.' };
+  }
+
+  const from = Number(fromStr);
+  const to = Number(toStr);
+
+  if (!Number.isInteger(from) || !Number.isInteger(to)) {
+    return { valid: false, error: 'Page numbers must be valid whole numbers.' };
+  }
+
+  if (from < 1 || to < 1) {
+    return { valid: false, error: 'Page numbers must be 1 or greater.' };
+  }
+
+  if (from > totalPages || to > totalPages) {
+    return {
+      valid: false,
+      error: `Page numbers cannot exceed the total number of pages (${totalPages}).`,
+    };
+  }
+
+  if (from > to) {
+    return {
+      valid: false,
+      error: `Invalid range: "From" page (${from}) cannot be greater than "To" page (${to}).`,
+    };
+  }
+
+  // Check if this range is already completely covered by an existing range (duplicate selection)
+  const activeExisting = editingRangeId
+    ? existingRanges.filter((r) => r.id !== editingRangeId)
+    : existingRanges;
+
+  const duplicateCover = activeExisting.find((r) => r.from <= from && r.to >= to);
+  if (duplicateCover) {
+    return {
+      valid: false,
+      error:
+        from === to
+          ? `Page ${from} is already selected in range ${duplicateCover.from}–${duplicateCover.to}.`
+          : `Pages ${from}–${to} are already selected in range ${duplicateCover.from}–${duplicateCover.to}.`,
+    };
+  }
+
+  return { valid: true, from, to };
+}
+
+/**
+ * Intelligently combine overlapping or adjacent 1-indexed page ranges.
+ * Example: [5–12, 10–15, 16–20] -> [5–20]
+ */
+export function mergePageRanges(ranges: PageRange[]): PageRange[] {
+  if (ranges.length <= 1) {
+    return ranges.map((r) => ({ ...r }));
+  }
+
+  const sorted = [...ranges]
+    .map((r) => ({ ...r }))
+    .sort((a, b) => a.from - b.from || a.to - b.to);
+
+  const merged: PageRange[] = [];
+  for (const current of sorted) {
+    if (merged.length === 0) {
+      merged.push(current);
+      continue;
+    }
+    const last = merged[merged.length - 1];
+    if (current.from <= last.to + 1) {
+      last.to = Math.max(last.to, current.to);
+    } else {
+      merged.push(current);
+    }
+  }
+
+  return merged;
+}
+
+/**
+ * Compute inclusive page IDs between anchorIndex and targetIndex for Shift + Click selection.
+ */
+export function getShiftClickRangeIds(
+  pages: { id: string }[],
+  anchorIndex: number | null,
+  targetIndex: number
+): string[] {
+  if (targetIndex < 0 || targetIndex >= pages.length) return [];
+  const start =
+    anchorIndex !== null && anchorIndex >= 0 && anchorIndex < pages.length
+      ? Math.min(anchorIndex, targetIndex)
+      : targetIndex;
+  const end =
+    anchorIndex !== null && anchorIndex >= 0 && anchorIndex < pages.length
+      ? Math.max(anchorIndex, targetIndex)
+      : targetIndex;
+
+  const ids: string[] = [];
+  for (let i = start; i <= end; i++) {
+    ids.push(pages[i].id);
+  }
+  return ids;
+}
+
+/**
+ * Convert 1-indexed PageRange items into a Set of corresponding page IDs based on current page order.
+ */
+export function getPageIdsFromRanges(
+  pages: { id: string }[],
+  ranges: PageRange[]
+): string[] {
+  const idSet = new Set<string>();
+  for (const range of ranges) {
+    const startIdx = Math.max(0, range.from - 1);
+    const endIdx = Math.min(pages.length - 1, range.to - 1);
+    for (let i = startIdx; i <= endIdx; i++) {
+      if (pages[i]) {
+        idSet.add(pages[i].id);
+      }
+    }
+  }
+  return Array.from(idSet);
+}
+
+/**
+ * Summarize currently selected page IDs into sorted, merged 1-indexed contiguous ranges
+ * for clear display in confirmation dialogs and selection summaries.
+ */
+export function summarizeSelectedPageRanges(
+  pages: { id: string }[],
+  selectedIds: Set<string>
+): { from: number; to: number }[] {
+  const rawRanges: PageRange[] = [];
+  pages.forEach((p, idx) => {
+    if (selectedIds.has(p.id)) {
+      const pageNum = idx + 1;
+      rawRanges.push({ id: `s-${pageNum}`, from: pageNum, to: pageNum });
+    }
+  });
+  return mergePageRanges(rawRanges).map(({ from, to }) => ({ from, to }));
+}
+
 /**
  * Normalized crop rectangle in visual top-left coordinates [0..1]
  */

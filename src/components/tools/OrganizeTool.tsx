@@ -9,16 +9,27 @@ import {
   ArrowLeft, 
   ArrowRight,
   GripVertical,
-  CheckCircle2,
   CheckSquare,
   Square,
-  Layers,
-  Sparkles,
-  Eye
+  Eye,
+  Pencil,
+  X,
+  AlertTriangle,
+  Check,
+  SlidersHorizontal
 } from 'lucide-react';
 import { FileDropzone } from '../FileDropzone';
 import { triggerDownload } from '../../lib/pdfUtils';
-import { organizePdfPages, PageOrganizeItem } from '../../services/organizeServices';
+import {
+  organizePdfPages,
+  PageOrganizeItem,
+  PageRange,
+  validatePageRange,
+  mergePageRanges,
+  getShiftClickRangeIds,
+  getPageIdsFromRanges,
+  summarizeSelectedPageRanges,
+} from '../../services/organizeServices';
 import { ProcessingStatus } from '../workspace/ProcessingStatus';
 import { DownloadCard } from '../workspace/DownloadCard';
 import { useUniversalWorkspace } from '../workspace/UniversalToolWorkspace';
@@ -38,15 +49,31 @@ export function OrganizeTool() {
   const [fileBuffer, setFileBuffer] = useState<ArrayBuffer | null>(null);
   const [pages, setPages] = useState<PageItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
   const [history, setHistory] = useState<PageItem[][]>([]);
   const [isRendering, setIsRendering] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [outputBuffer, setOutputBuffer] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Page range selector state
+  const [ranges, setRanges] = useState<PageRange[]>([]);
+  const [rangeFromInput, setRangeFromInput] = useState('');
+  const [rangeToInput, setRangeToInput] = useState('');
+  const [editingRangeId, setEditingRangeId] = useState<string | null>(null);
+  const [rangeFeedback, setRangeFeedback] = useState<{
+    type: 'error' | 'info';
+    message: string;
+  } | null>(null);
+
+  // Delete confirmation state
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
   // Drag-and-drop state
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const fromInputRef = useRef<HTMLInputElement>(null);
 
   // Suppress UniversalToolWorkspace's redundant top DocumentPreview because OrganizeTool renders its own interactive thumbnail grid
   useEffect(() => {
@@ -71,12 +98,23 @@ export function OrganizeTool() {
     };
   }, []);
 
+  const resetSelectionState = () => {
+    setSelectedIds(new Set());
+    setLastClickedIndex(null);
+    setRanges([]);
+    setRangeFromInput('');
+    setRangeToInput('');
+    setEditingRangeId(null);
+    setRangeFeedback(null);
+    setShowDeleteConfirm(false);
+  };
+
   const loadFile = async (selectedFile: File, buffer: ArrayBuffer) => {
     setFile(selectedFile);
     setFileBuffer(buffer);
     setError(null);
     setIsRendering(true);
-    setSelectedIds(new Set());
+    resetSelectionState();
 
     let pdfDoc: any = null;
     const canvas = document.createElement('canvas');
@@ -192,28 +230,229 @@ export function OrganizeTool() {
   const handleUndo = () => {
     if (history.length > 1) {
       const newHistory = history.slice(0, -1);
+      const restoredPages = newHistory[newHistory.length - 1];
       setHistory(newHistory);
-      setPages(newHistory[newHistory.length - 1]);
+      setPages(restoredPages);
+      resetSelectionState();
+      setError(null);
     }
   };
 
-  // Selection handlers
-  const toggleSelect = (id: string, e?: React.MouseEvent) => {
+  /**
+   * Handle single click and Shift + Click range selection on page cards/checkboxes
+   */
+  const handlePageSelect = (index: number, id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    setError(null);
+    setRangeFeedback(null);
+    setShowDeleteConfirm(false);
+
+    if (e?.shiftKey && lastClickedIndex !== null && lastClickedIndex >= 0 && lastClickedIndex < pages.length) {
+      const shiftIds = getShiftClickRangeIds(pages, lastClickedIndex, index);
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        shiftIds.forEach((pid) => next.add(pid));
+        return next;
+      });
+      setLastClickedIndex(index);
+      return;
+    }
+
+    const pageNum = index + 1;
+    const wasSelected = selectedIds.has(id);
+
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+
+    // If user deselected a page that belonged to an active range chip, split or trim that range chip
+    if (wasSelected && ranges.length > 0) {
+      setRanges((prevRanges) => {
+        const updated: PageRange[] = [];
+        for (const r of prevRanges) {
+          if (pageNum < r.from || pageNum > r.to) {
+            updated.push(r);
+          } else {
+            if (pageNum > r.from) {
+              updated.push({
+                id: `${r.id}-L`,
+                from: r.from,
+                to: pageNum - 1,
+              });
+            }
+            if (pageNum < r.to) {
+              updated.push({
+                id: `${r.id}-R`,
+                from: pageNum + 1,
+                to: r.to,
+              });
+            }
+          }
+        }
+        return mergePageRanges(updated);
+      });
+    }
+
+    setLastClickedIndex(index);
   };
 
   const selectAll = () => {
+    setError(null);
+    setRangeFeedback(null);
+    setShowDeleteConfirm(false);
     setSelectedIds(new Set(pages.map((p) => p.id)));
+    if (pages.length > 0) {
+      setRanges([{ id: 'r-all', from: 1, to: pages.length }]);
+    }
   };
 
   const deselectAll = () => {
-    setSelectedIds(new Set());
+    setError(null);
+    resetSelectionState();
+  };
+
+  /**
+   * Add or update a page range in the range selector
+   */
+  const handleAddOrUpdateRange = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setError(null);
+    setRangeFeedback(null);
+    setShowDeleteConfirm(false);
+
+    const validation = validatePageRange(
+      rangeFromInput,
+      rangeToInput,
+      pages.length,
+      ranges,
+      editingRangeId
+    );
+
+    if (!validation.valid || validation.from === undefined || validation.to === undefined) {
+      setRangeFeedback({
+        type: 'error',
+        message: validation.error || 'Invalid page range.',
+      });
+      return;
+    }
+
+    const { from, to } = validation;
+
+    if (editingRangeId) {
+      const oldRange = ranges.find((r) => r.id === editingRangeId);
+      const remainingRanges = ranges.filter((r) => r.id !== editingRangeId);
+      const candidateRanges: PageRange[] = [
+        ...remainingRanges,
+        { id: editingRangeId, from, to },
+      ];
+      const merged = mergePageRanges(candidateRanges);
+
+      setRanges(merged);
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        // Remove old range pages first
+        if (oldRange) {
+          for (let i = oldRange.from - 1; i <= oldRange.to - 1; i++) {
+            if (pages[i]) next.delete(pages[i].id);
+          }
+        }
+        // Add all pages from merged ranges
+        getPageIdsFromRanges(pages, merged).forEach((pid) => next.add(pid));
+        return next;
+      });
+
+      setEditingRangeId(null);
+      setRangeFromInput('');
+      setRangeToInput('');
+      if (merged.length < candidateRanges.length) {
+        setRangeFeedback({
+          type: 'info',
+          message: 'Updated and combined overlapping or adjacent ranges.',
+        });
+      }
+      return;
+    }
+
+    const newRange: PageRange = {
+      id: `range-${from}-${to}-${Math.random().toString(36).slice(2, 6)}`,
+      from,
+      to,
+    };
+
+    const candidateRanges = [...ranges, newRange];
+    const merged = mergePageRanges(candidateRanges);
+
+    setRanges(merged);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      getPageIdsFromRanges(pages, merged).forEach((pid) => next.add(pid));
+      return next;
+    });
+
+    setRangeFromInput('');
+    setRangeToInput('');
+
+    if (merged.length < candidateRanges.length) {
+      const combinedTarget = merged.find((r) => r.from <= from && r.to >= to);
+      setRangeFeedback({
+        type: 'info',
+        message: combinedTarget
+          ? `Combined overlapping/adjacent range into pages ${combinedTarget.from}–${combinedTarget.to}.`
+          : 'Combined overlapping or adjacent ranges.',
+      });
+    }
+  };
+
+  const handleStartEditRange = (range: PageRange) => {
+    setError(null);
+    setRangeFeedback(null);
+    setShowDeleteConfirm(false);
+    setEditingRangeId(range.id);
+    setRangeFromInput(String(range.from));
+    setRangeToInput(String(range.to));
+    setTimeout(() => {
+      fromInputRef.current?.focus();
+    }, 0);
+  };
+
+  const handleCancelEditRange = () => {
+    setEditingRangeId(null);
+    setRangeFromInput('');
+    setRangeToInput('');
+    setRangeFeedback(null);
+  };
+
+  const handleRemoveRange = (rangeId: string) => {
+    setError(null);
+    setRangeFeedback(null);
+    setShowDeleteConfirm(false);
+
+    const target = ranges.find((r) => r.id === rangeId);
+    const remaining = ranges.filter((r) => r.id !== rangeId);
+    setRanges(remaining);
+
+    if (editingRangeId === rangeId) {
+      setEditingRangeId(null);
+      setRangeFromInput('');
+      setRangeToInput('');
+    }
+
+    if (target) {
+      const remainingRangeIds = new Set(getPageIdsFromRanges(pages, remaining));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        for (let i = target.from - 1; i <= target.to - 1; i++) {
+          const pid = pages[i]?.id;
+          if (pid && !remainingRangeIds.has(pid)) {
+            next.delete(pid);
+          }
+        }
+        return next;
+      });
+    }
   };
 
   // Single page mutations
@@ -240,6 +479,9 @@ export function OrganizeTool() {
       copy.delete(targetId);
       return copy;
     });
+    setRanges([]);
+    setLastClickedIndex(null);
+    setShowDeleteConfirm(false);
     updatePages(next);
   };
 
@@ -251,6 +493,8 @@ export function OrganizeTool() {
       id: `p-${item.originalPageNumber}-${Math.random().toString(36).slice(2, 7)}`,
     };
     const next = [...pages.slice(0, index + 1), duplicate, ...pages.slice(index + 1)];
+    setRanges([]);
+    setLastClickedIndex(null);
     updatePages(next);
   };
 
@@ -260,6 +504,8 @@ export function OrganizeTool() {
     const next = [...pages];
     const [moved] = next.splice(fromIndex, 1);
     next.splice(toIndex, 0, moved);
+    setRanges([]);
+    setLastClickedIndex(toIndex);
     updatePages(next);
   };
 
@@ -275,14 +521,26 @@ export function OrganizeTool() {
     updatePages(next);
   };
 
-  const handleBatchDelete = () => {
+  const handleRequestBatchDelete = () => {
+    setError(null);
+    setRangeFeedback(null);
     if (selectedIds.size === 0) return;
     if (selectedIds.size >= pages.length) {
-      setError('Cannot delete all pages. At least one page must remain.');
+      setError('Cannot delete all pages. At least one page must remain in the document.');
+      return;
+    }
+    setShowDeleteConfirm(true);
+  };
+
+  const handleConfirmBatchDelete = () => {
+    if (selectedIds.size === 0) return;
+    if (selectedIds.size >= pages.length) {
+      setError('Cannot delete all pages. At least one page must remain in the document.');
+      setShowDeleteConfirm(false);
       return;
     }
     const next = pages.filter((p) => !selectedIds.has(p.id));
-    setSelectedIds(new Set());
+    resetSelectionState();
     updatePages(next);
   };
 
@@ -338,7 +596,7 @@ export function OrganizeTool() {
     setFile(null);
     setFileBuffer(null);
     setPages([]);
-    setSelectedIds(new Set());
+    resetSelectionState();
     setOutputBuffer(null);
     setError(null);
     workspace?.setUploadedPdf(null, null);
@@ -386,18 +644,23 @@ export function OrganizeTool() {
     );
   }
 
+  const selectedSummaryRanges = summarizeSelectedPageRanges(pages, selectedIds);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Workspace Action & Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white border border-[#dde1f0] shadow-2xs">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <span className="text-sm font-semibold text-[#101936]">
             {pages.length} {pages.length === 1 ? 'Page' : 'Pages'}
           </span>
           <span className="text-xs text-[#56608a] truncate max-w-[200px] sm:max-w-xs">({file.name})</span>
           {selectedIds.size > 0 && (
-            <span className="text-xs font-medium text-[#2f4bff] bg-[#f6f7fb] px-2 py-0.5 rounded-full">
-              {selectedIds.size} selected
+            <span
+              data-testid="selected-count-badge"
+              className="text-xs font-semibold text-[#2f4bff] bg-[#2f4bff]/10 border border-[#2f4bff]/20 px-2.5 py-0.5 rounded-full"
+            >
+              {selectedIds.size} of {pages.length} selected
             </span>
           )}
         </div>
@@ -408,38 +671,45 @@ export function OrganizeTool() {
           {selectedIds.size > 0 ? (
             <div className="flex items-center gap-1.5 bg-[#f6f7fb] p-1 rounded-lg border border-[#dde1f0]">
               <button
+                type="button"
                 onClick={() => handleBatchRotate(90)}
-                className="px-2 py-1 text-xs font-medium text-[#101936] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1 text-xs font-medium text-[#101936] hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
                 title="Rotate selected pages 90 degrees clockwise"
               >
                 <RotateCw className="w-3.5 h-3.5 text-[#2f4bff]" />
                 <span>Rotate ({selectedIds.size})</span>
               </button>
               <button
-                onClick={handleBatchDelete}
-                className="px-2 py-1 text-xs font-medium text-red-600 hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
+                type="button"
+                onClick={handleRequestBatchDelete}
+                data-testid="batch-delete-btn"
+                className="px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-white rounded transition-colors cursor-pointer flex items-center gap-1"
                 title="Delete selected pages"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete ({selectedIds.size})</span>
               </button>
               <button
+                type="button"
                 onClick={deselectAll}
-                className="px-2 py-1 text-xs font-medium text-[#56608a] hover:text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
+                data-testid="clear-selection-btn"
+                className="px-2.5 py-1 text-xs font-medium text-[#56608a] hover:text-[#101936] hover:bg-white rounded transition-colors cursor-pointer"
               >
-                Deselect
+                Clear Selection
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={selectAll}
-              className="px-2.5 py-1.5 text-xs font-medium bg-[#f6f7fb] hover:bg-[#f6f7fb] border border-[#dde1f0] text-[#101936] rounded-lg transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 text-xs font-medium bg-[#f6f7fb] hover:bg-[#ebedf7] border border-[#dde1f0] text-[#101936] rounded-lg transition-colors cursor-pointer"
             >
               Select All
             </button>
           )}
 
           <button
+            type="button"
             onClick={handleUndo}
             disabled={history.length <= 1}
             className="px-3 py-1.5 rounded-lg border border-[#dde1f0] bg-white text-xs font-medium text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-40 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
@@ -450,6 +720,7 @@ export function OrganizeTool() {
           </button>
 
           <button
+            type="button"
             onClick={handleExport}
             disabled={pages.length === 0}
             className="px-5 py-2 rounded-lg bg-[#101936] hover:bg-[#2f4bff] disabled:opacity-50 text-white text-xs sm:text-sm font-medium flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
@@ -460,9 +731,254 @@ export function OrganizeTool() {
         </div>
       </div>
 
+      {/* Page Range Selector & Bulk Deletion Panel */}
+      <div className="p-4 rounded-xl bg-white border border-[#dde1f0] shadow-2xs space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-[#f6f7fb] border border-[#dde1f0] flex items-center justify-center text-[#2f4bff] shrink-0">
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-semibold text-[#101936]">
+                Select or Delete Page Ranges
+              </h3>
+              <p className="text-[11px] text-[#56608a]">
+                Add one or more page ranges (e.g. 5–12, 20–25, 64–129) or hold <span className="font-semibold text-[#101936]">Shift + Click</span> on thumbnails.
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleAddOrUpdateRange}
+            className="flex flex-wrap items-center gap-2"
+          >
+            <div className="flex items-center gap-1.5">
+              <label htmlFor="range-from-input" className="text-xs font-medium text-[#56608a]">
+                From page:
+              </label>
+              <input
+                id="range-from-input"
+                ref={fromInputRef}
+                type="number"
+                min={1}
+                max={pages.length}
+                value={rangeFromInput}
+                onChange={(e) => {
+                  setRangeFromInput(e.target.value);
+                  if (rangeFeedback?.type === 'error') setRangeFeedback(null);
+                }}
+                placeholder="1"
+                className="w-20 px-2.5 py-1.5 text-xs font-medium text-[#101936] bg-[#f6f7fb] border border-[#dde1f0] rounded-lg focus:outline-none focus:border-[#2f4bff] focus:bg-white transition-colors"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <label htmlFor="range-to-input" className="text-xs font-medium text-[#56608a]">
+                To page:
+              </label>
+              <input
+                id="range-to-input"
+                type="number"
+                min={1}
+                max={pages.length}
+                value={rangeToInput}
+                onChange={(e) => {
+                  setRangeToInput(e.target.value);
+                  if (rangeFeedback?.type === 'error') setRangeFeedback(null);
+                }}
+                placeholder={String(pages.length)}
+                className="w-20 px-2.5 py-1.5 text-xs font-medium text-[#101936] bg-[#f6f7fb] border border-[#dde1f0] rounded-lg focus:outline-none focus:border-[#2f4bff] focus:bg-white transition-colors"
+              />
+            </div>
+
+            <button
+              type="submit"
+              data-testid="add-range-btn"
+              className="px-3 py-1.5 rounded-lg bg-[#2f4bff] hover:bg-[#1e38e6] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            >
+              {editingRangeId ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Update Range</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Range</span>
+                </>
+              )}
+            </button>
+
+            {editingRangeId && (
+              <button
+                type="button"
+                onClick={handleCancelEditRange}
+                className="px-2.5 py-1.5 rounded-lg border border-[#dde1f0] bg-white hover:bg-[#f6f7fb] text-xs font-medium text-[#56608a] hover:text-[#101936] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            )}
+          </form>
+        </div>
+
+        {/* Range Validation Error or Merge Info */}
+        {rangeFeedback && (
+          <div
+            data-testid="range-feedback"
+            className={`px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 ${
+              rangeFeedback.type === 'error'
+                ? 'bg-red-50 border border-red-200 text-red-700'
+                : 'bg-[#f6f7fb] border border-[#dde1f0] text-[#101936]'
+            }`}
+          >
+            <span>{rangeFeedback.message}</span>
+            <button
+              type="button"
+              onClick={() => setRangeFeedback(null)}
+              className="text-current opacity-60 hover:opacity-100 cursor-pointer"
+              aria-label="Dismiss message"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Active Added Ranges List */}
+        {ranges.length > 0 && (
+          <div className="pt-2 border-t border-[#dde1f0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#56608a] mr-1">
+                Ranges:
+              </span>
+              {ranges.map((range) => {
+                const count = range.to - range.from + 1;
+                const isEditing = editingRangeId === range.id;
+                return (
+                  <div
+                    key={range.id}
+                    data-testid={`range-chip-${range.from}-${range.to}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                      isEditing
+                        ? 'bg-[#2f4bff]/10 border-[#2f4bff] text-[#2f4bff]'
+                        : 'bg-[#f6f7fb] border-[#dde1f0] text-[#101936]'
+                    }`}
+                  >
+                    <span>
+                      {range.from === range.to
+                        ? `Page ${range.from}`
+                        : `Pages ${range.from}–${range.to}`}
+                    </span>
+                    <span className="text-[10px] text-[#56608a]">
+                      ({count})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleStartEditRange(range)}
+                      className="p-0.5 rounded hover:bg-white text-[#56608a] hover:text-[#2f4bff] transition-colors cursor-pointer"
+                      title={`Edit range ${range.from}–${range.to}`}
+                      aria-label={`Edit range ${range.from} to ${range.to}`}
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveRange(range.id)}
+                      className="p-0.5 rounded hover:bg-white text-[#56608a] hover:text-red-600 transition-colors cursor-pointer"
+                      title={`Remove range ${range.from}–${range.to}`}
+                      aria-label={`Remove range ${range.from} to ${range.to}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={deselectAll}
+                className="px-2.5 py-1 text-xs font-medium text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] rounded-lg transition-colors cursor-pointer"
+              >
+                Clear All
+              </button>
+              <button
+                type="button"
+                onClick={handleRequestBatchDelete}
+                className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Selected ({selectedIds.size})</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Confirmation Banner / Modal Before Deleting Pages */}
+      {showDeleteConfirm && selectedIds.size > 0 && (
+        <div
+          data-testid="delete-confirm-dialog"
+          className="p-4 rounded-xl bg-red-50/90 border border-red-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0 mt-0.5">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div className="space-y-1">
+              <h4 className="text-xs sm:text-sm font-semibold text-[#101936]">
+                Confirm Deletion of {selectedIds.size} {selectedIds.size === 1 ? 'Page' : 'Pages'}
+              </h4>
+              <p className="text-xs text-[#56608a]">
+                Selected pages to remove:{' '}
+                <span className="font-semibold text-[#101936]">
+                  {selectedSummaryRanges
+                    .map((r) => (r.from === r.to ? `${r.from}` : `${r.from}–${r.to}`))
+                    .join(', ')}
+                </span>
+                . After deletion,{' '}
+                <span className="font-semibold text-[#101936]">
+                  {pages.length - selectedIds.size}{' '}
+                  {pages.length - selectedIds.size === 1 ? 'page' : 'pages'}
+                </span>{' '}
+                will remain in your document.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(false)}
+              data-testid="cancel-delete-btn"
+              className="px-3 py-1.5 rounded-lg border border-[#dde1f0] bg-white hover:bg-[#f6f7fb] text-xs font-medium text-[#101936] transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmBatchDelete}
+              data-testid="confirm-delete-btn"
+              className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Confirm Delete ({selectedIds.size})</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {error && (
-        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
-          {error}
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-red-700 opacity-60 hover:opacity-100 cursor-pointer"
+            aria-label="Dismiss error"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
@@ -476,7 +992,7 @@ export function OrganizeTool() {
       ) : (
         <div>
           <p className="text-xs text-[#56608a] mb-3 px-1">
-            Drag cards to reorder. Click a card to select for batch rotation or removal.
+            Drag cards to reorder. Click a card to select, or hold <span className="font-medium text-[#101936]">Shift + Click</span> to select a range of pages.
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
@@ -488,15 +1004,16 @@ export function OrganizeTool() {
               return (
                 <div
                   key={page.id}
+                  data-testid={`page-card-${index + 1}`}
                   draggable
                   onDragStart={(e) => handleDragStart(index, e)}
                   onDragOver={(e) => handleDragOver(index, e)}
                   onDragEnd={handleDragEnd}
                   onDrop={(e) => handleDrop(index, e)}
-                  onClick={() => toggleSelect(page.id)}
+                  onClick={(e) => handlePageSelect(index, page.id, e)}
                   className={`group relative bg-white border rounded-xl p-2.5 shadow-2xs transition-all cursor-move select-none flex flex-col justify-between ${
                     isSelected
-                      ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/25 bg-[#f6f7fb]/30'
+                      ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/25 bg-[#2f4bff]/[0.04]'
                       : 'border-[#dde1f0] hover:border-[#2f4bff]/50 hover:shadow-xs'
                   } ${isDragTarget ? 'border-[#2f4bff] ring-2 ring-[#2f4bff]/40 bg-[#f6f7fb]' : ''} ${
                     isBeingDragged ? 'opacity-30 scale-95 border-dashed border-[#2f4bff]' : ''
@@ -513,10 +1030,10 @@ export function OrganizeTool() {
                       />
                     ) : page.loading ? (
                       <div className="w-full h-full animate-shimmer flex items-center justify-center">
-                        <span className="text-[10px] font-mono text-[#56608a]">Page {page.originalPageNumber}</span>
+                        <span className="text-[10px] font-mono text-[#56608a]">Page {index + 1}</span>
                       </div>
                     ) : (
-                      <span className="text-xs font-mono text-[#56608a]">Page {page.originalPageNumber}</span>
+                      <span className="text-xs font-mono text-[#56608a]">Page {index + 1}</span>
                     )}
 
                     {/* Drag Handle Icon on Hover */}
@@ -526,14 +1043,21 @@ export function OrganizeTool() {
 
                     {/* Page Number Badge & Select Checkbox */}
                     <div className="absolute top-2 left-2 flex items-center gap-1.5">
-                      <div className="px-1.5 py-0.5 rounded bg-[#101936]/80 text-white text-[10px] font-mono font-semibold">
+                      <div
+                        data-testid={`page-number-badge-${index + 1}`}
+                        className={`px-1.5 py-0.5 rounded text-white text-[10px] font-mono font-semibold ${
+                          isSelected ? 'bg-[#2f4bff]' : 'bg-[#101936]/80'
+                        }`}
+                      >
                         {index + 1}
                       </div>
                       <button
-                        onClick={(e) => toggleSelect(page.id, e)}
+                        type="button"
+                        onClick={(e) => handlePageSelect(index, page.id, e)}
                         className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
                           isSelected ? 'bg-[#2f4bff] text-white shadow-2xs' : 'bg-white/90 text-[#56608a] hover:bg-white'
                         }`}
+                        aria-label={`Select page ${index + 1}`}
                       >
                         {isSelected ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
                       </button>
@@ -550,6 +1074,7 @@ export function OrganizeTool() {
                   <div className="flex items-center justify-between pt-1 border-t border-[#dde1f0]">
                     <div className="flex items-center gap-0.5">
                       <button
+                        type="button"
                         onClick={(e) => movePage(index, index - 1, e)}
                         disabled={index === 0}
                         className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 transition-colors cursor-pointer"
@@ -558,6 +1083,7 @@ export function OrganizeTool() {
                         <ArrowLeft className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={(e) => movePage(index, index + 1, e)}
                         disabled={index === pages.length - 1}
                         className="p-1 rounded text-[#56608a] hover:text-[#101936] hover:bg-[#f6f7fb] disabled:opacity-20 transition-colors cursor-pointer"
@@ -569,6 +1095,7 @@ export function OrganizeTool() {
 
                     <div className="flex items-center gap-0.5">
                       <button
+                        type="button"
                         onClick={(e) => handleRotatePage(index, e)}
                         className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Rotate 90°"
@@ -576,6 +1103,7 @@ export function OrganizeTool() {
                         <RotateCw className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={(e) => handleDuplicatePage(index, e)}
                         className="p-1 rounded text-[#56608a] hover:text-[#2f4bff] hover:bg-[#f6f7fb] transition-colors cursor-pointer"
                         title="Duplicate Page"
@@ -583,6 +1111,7 @@ export function OrganizeTool() {
                         <Copy className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={(e) => handleDeletePage(index, e)}
                         className="p-1 rounded text-[#56608a] hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
                         title="Delete Page"
