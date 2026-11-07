@@ -888,38 +888,22 @@ html.sr-ready .reveal-on-scroll:not(.is-revealed) {
     print-color-adjust: exact !important;
   }
 
-  /* Ensure CSS Grid and Flexbox layouts used in HTML preview are inherited in print */
-  .flex,
-  .d-flex,
-  .question-header,
-  .option-item,
-  .option,
-  .choice,
+  /* Ensure inline CSS Grid and Flexbox layouts used in HTML preview are inherited in print */
   [style*="display: flex"],
   [style*="display:flex"] {
     display: flex !important;
   }
 
-  .inline-flex,
-  .d-inline-flex,
   [style*="display: inline-flex"],
   [style*="display:inline-flex"] {
     display: inline-flex !important;
   }
 
-  .grid,
-  .d-grid,
-  .options-list,
-  .option-list,
-  .options-grid,
-  .choices-grid,
-  .card-grid,
   [style*="display: grid"],
   [style*="display:grid"] {
     display: grid !important;
   }
 
-  .inline-grid,
   [style*="display: inline-grid"],
   [style*="display:inline-grid"] {
     display: inline-grid !important;

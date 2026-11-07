@@ -15,6 +15,7 @@
   "dependencies": {
     "@pdfsmaller/pdf-encrypt-lite": "^1.2.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/katex": "^0.16.8",
     "@vercel/analytics": "^2.0.1",
     "@vitejs/plugin-react": "^6.1.1",
     "docx": "^9.15.1",
@@ -23,6 +24,7 @@
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
+    "katex": "^0.19.1",
     "lucide-react": "^0.546.0",
     "mammoth": "^1.13.0",
     "pdf-lib": "^1.17.1",

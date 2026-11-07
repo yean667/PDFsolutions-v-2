@@ -33,38 +33,22 @@
     print-color-adjust: exact !important;
   }
 
-  /* 1. Preserve CSS Grid and Flexbox layouts in print/PDF output */
-  .flex,
-  .d-flex,
-  .question-header,
-  .option-item,
-  .option,
-  .choice,
+  /* 1. Preserve inline CSS Grid and Flexbox layouts in print/PDF output without clobbering class layouts */
   [style*="display: flex"],
   [style*="display:flex"] {
     display: flex !important;
   }
 
-  .inline-flex,
-  .d-inline-flex,
   [style*="display: inline-flex"],
   [style*="display:inline-flex"] {
     display: inline-flex !important;
   }
 
-  .grid,
-  .d-grid,
-  .options-list,
-  .option-list,
-  .options-grid,
-  .choices-grid,
-  .card-grid,
   [style*="display: grid"],
   [style*="display:grid"] {
     display: grid !important;
   }
 
-  .inline-grid,
   [style*="display: inline-grid"],
   [style*="display:inline-grid"] {
     display: inline-grid !important;
