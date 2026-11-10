@@ -1,4 +1,10 @@
+# Canonical 301 Permanent Redirects for legacy and non-canonical URLs
+/index.html        /               301!
+/add-watermark     /watermark-pdf  301!
+/add-page-numbers  /page-numbers   301!
+
 # Single Page Application (SPA) redirect for Netlify and Cloudflare Pages
 /assets/*  /404.html  404
 /fonts/*   /404.html  404
 /*         /index.html   200
+

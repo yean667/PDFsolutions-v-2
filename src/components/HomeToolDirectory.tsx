@@ -39,7 +39,7 @@ export const CATEGORY_FILTERS: CategoryFilterItem[] = [
   {
     id: 'edit',
     label: 'Edit',
-    toolSlugs: ['edit-pdf', 'page-numbers', 'watermark-pdf', 'pdf-forms'],
+    toolSlugs: ['edit-pdf', 'invert-pdf', 'page-numbers', 'watermark-pdf', 'pdf-forms'],
   },
   {
     id: 'security',

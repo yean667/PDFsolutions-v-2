@@ -140,6 +140,17 @@ async function startServer() {
   // Limit body payload
   app.use(express.json({ limit: '25mb' }));
 
+  // --- Canonical 301 Permanent Redirects for legacy/duplicate URLs ---
+  app.get('/index.html', (_req, res) => {
+    res.redirect(301, '/');
+  });
+  app.get('/add-watermark', (_req, res) => {
+    res.redirect(301, '/watermark-pdf');
+  });
+  app.get('/add-page-numbers', (_req, res) => {
+    res.redirect(301, '/page-numbers');
+  });
+
   // --- API & SEO Resource Routes ---
 
   // Health check

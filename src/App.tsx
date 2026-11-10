@@ -177,7 +177,7 @@ function parseCurrentPath(path: string): string {
   if (clean === 'privacy-policy') return 'privacy-policy';
   if (clean === 'terms') return 'terms';
 
-  // Check 29 PDF Tools
+  // Check 30 PDF Tools
   const found = TOOLS.find((t) => t.slug === clean);
   if (found) return `tool-${found.slug}`;
   if (clean === 'add-watermark') return 'tool-watermark-pdf';

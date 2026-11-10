@@ -73,6 +73,23 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/add-watermark",
+      "destination": "/watermark-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/add-page-numbers",
+      "destination": "/page-numbers",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|_vercel/|assets/|fonts/|.*\\.[a-zA-Z0-9]+$).*)",

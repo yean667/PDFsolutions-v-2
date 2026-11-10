@@ -46,7 +46,7 @@ export const Footer = React.memo(function Footer({
             </a>
 
             <p className="text-[13.5px] text-[#56608a] font-normal leading-relaxed max-w-sm">
-              Every PDF job, done in your browser. A complete suite of 29 free client-side PDF tools with zero server uploads.
+              Every PDF job, done in your browser. A complete suite of 30 free client-side PDF tools with zero server uploads.
             </p>
 
             <div className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#101936] bg-[#ffd84d] px-3 py-1 rounded-full">
@@ -123,7 +123,7 @@ export const Footer = React.memo(function Footer({
                   onClick={(e) => { e.preventDefault(); onNavigate('tools'); }}
                   className="font-semibold text-[#2f4bff] hover:text-[#101936] hover:underline block"
                 >
-                  View All 29 Tools →
+                  View All 30 Tools →
                 </a>
               </li>
             </ul>
