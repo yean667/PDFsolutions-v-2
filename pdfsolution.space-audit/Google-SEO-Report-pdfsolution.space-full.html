@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 18mm 25mm 18mm;
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 9pt;
+      color: #6b7280;
+      font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
+    }
+    @bottom-left {
+      content: "Confidential";
+      font-size: 7pt;
+      color: #d6d3cc;
+      font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
+    }
+    @bottom-right {
+      content: "pdfsolution.space Google SEO Report";
+      font-size: 8pt;
+      color: #cbd5e1;
+      font-family: 'DejaVu Serif', 'Times New Roman', Georgia, serif;
+    }
+  }
+
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-center { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  @page toc {
+    @bottom-center {
+      content: counter(page);
+      font-size: 9pt;
+      color: #6b7280;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Times New Roman', 'DejaVu Serif', Georgia, serif;
+    font-size: 10pt;
+    line-height: 1.55;
+    color: #1e293b;
+    background: white;
+  }
+
+  /* ─── Title Page (Clean White) ─── */
+  .title-page {
+    page: first;
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #1a1a2e;
+    position: relative;
+    padding: 50mm 30mm 40mm 30mm;
+    border-top: 6mm solid #1e3a5f;
+  }
+
+  .title-page .badge {
+    background: #f7f6f3;
+    border: 1px solid #d6d3cc;
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 9pt;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 15mm;
+    color: #1e3a5f;
+  }
+
+  .title-page h1 {
+    font-size: 28pt;
+    font-weight: bold;
+    margin-bottom: 5mm;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    color: #1a1a2e;
+  }
+
+  .title-page .subtitle {
+    font-size: 13pt;
+    color: #6b7280;
+    margin-bottom: 12mm;
+    font-weight: 300;
+  }
+
+  .title-page .url {
+    font-size: 12pt;
+    color: #1e3a5f;
+    margin-bottom: 15mm;
+    padding: 4mm 8mm;
+    border: 1px solid #d6d3cc;
+    border-radius: 6px;
+    background: #faf9f7;
+  }
+
+  .title-page .score-box {
+    background: #faf9f7;
+    border: 2px solid #d6d3cc;
+    border-radius: 12px;
+    padding: 6mm 12mm;
+    margin-bottom: 15mm;
+  }
+
+  .title-page .score-number {
+    font-size: 42pt;
+    font-weight: bold;
+    color: #1e3a5f;
+    line-height: 1;
+  }
+
+  .title-page .score-label {
+    font-size: 10pt;
+    color: #6b7280;
+    margin-top: 2mm;
+  }
+
+  .title-page .meta {
+    font-size: 9pt;
+    color: #6b7280;
+    margin-top: 8mm;
+    padding-top: 5mm;
+    border-top: 1px solid #d6d3cc;
+  }
+
+  .title-page .meta span {
+    margin: 0 8px;
+  }
+
+  /* ─── Table of Contents ─── */
+  .toc-page {
+    page: toc;
+    page-break-before: always;
+  }
+
+  .toc-page h2 {
+    font-size: 18pt;
+    color: #1e3a5f;
+    margin-bottom: 8mm;
+    padding-bottom: 3mm;
+    border-bottom: 2px solid #1e3a5f;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .toc-list li {
+    padding: 2mm 0;
+    border-bottom: 1px solid #f1f5f9;
+    overflow: hidden;
+  }
+
+  .toc-list li.toc-section {
+    font-weight: bold;
+    font-size: 11pt;
+    padding-top: 4mm;
+    color: #0f172a;
+  }
+
+  .toc-list li.toc-sub {
+    padding-left: 8mm;
+    font-size: 9.5pt;
+    color: #475569;
+  }
+
+  .toc-score {
+    display: inline-block;
+    float: right;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 9pt;
+    font-weight: bold;
+    color: white;
+  }
+
+  .score-good { background: #2d6a4f; }
+  .score-warn { background: #d4740e; }
+  .score-bad { background: #c53030; }
+
+  /* ─── Section Styles ─── */
+  div.section {
+    page-break-before: always;
+  }
+
+  .section-header {
+    background: #faf9f7;
+    border-left: 4px solid #1e3a5f;
+    padding: 5mm 6mm;
+    margin-bottom: 6mm;
+    page-break-after: avoid;
+  }
+
+  .section-header h2 {
+    font-size: 16pt;
+    color: #0f172a;
+    margin-bottom: 1mm;
+  }
+
+  .section-header .section-score {
+    font-size: 12pt;
+    font-weight: bold;
+    float: right;
+    margin-top: -6mm;
+  }
+
+  h3 {
+    font-size: 12pt;
+    color: #1e3a5f;
+    margin-top: 6mm;
+    margin-bottom: 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 1px solid #d6d3cc;
+    page-break-after: avoid;
+  }
+
+  h4 {
+    font-size: 10.5pt;
+    color: #334155;
+    margin-top: 4mm;
+    margin-bottom: 2mm;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin-bottom: 3mm;
+    color: #334155;
+  }
+
+  .highlight {
+    background: #fef3c7;
+    border-left: 3px solid #d4740e;
+    padding: 3mm 4mm;
+    margin: 4mm 0;
+    font-size: 9.5pt;
+    /* allow page breaks to prevent white gaps */
+  }
+
+  .critical-box {
+    background: #fef2f2;
+    border-left: 3px solid #c53030;
+    padding: 3mm 4mm;
+    margin: 4mm 0;
+    font-size: 9.5pt;
+    /* allow page breaks to prevent white gaps */
+  }
+
+  .success-box {
+    background: #f0fdf4;
+    border-left: 3px solid #2d6a4f;
+    padding: 3mm 4mm;
+    margin: 4mm 0;
+    font-size: 9.5pt;
+    /* allow page breaks to prevent white gaps */
+  }
+
+  /* ─── Tables ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4mm 0 6mm 0;
+    font-size: 9pt;
+  }
+
+  thead th {
+    background: #f7f6f3;
+    color: #0f172a;
+    font-weight: bold;
+    padding: 3mm 4mm;
+    text-align: left;
+    border-bottom: 2px solid #d6d3cc;
+    font-size: 9pt;
+  }
+
+  tbody td {
+    padding: 2.5mm 3mm;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #fdfcfa;
+  }
+
+  .status-pass {
+    color: #2d6a4f;
+    font-weight: bold;
+  }
+
+  .status-fail {
+    color: #c53030;
+    font-weight: bold;
+  }
+
+  .status-warn {
+    color: #d4740e;
+    font-weight: bold;
+  }
+
+  .status-partial {
+    color: #4a5568;
+    font-weight: bold;
+  }
+
+  /* ─── Charts ─── */
+  .chart-container {
+    text-align: center;
+    margin: 4mm 0;
+  }
+
+  .chart-container img {
+    max-width: 100%;
+    max-height: 120mm;
+    height: auto;
+  }
+
+  .chart-caption {
+    font-size: 8.5pt;
+    color: #6b7280;
+    font-style: italic;
+    margin-top: 2mm;
+    text-align: center;
+  }
+
+  .chart-half {
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+    text-align: center;
+    margin: 2mm 0;
+  }
+
+  .chart-half img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* ─── Two column layout ─── */
+  .two-col {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin: 3mm 0;
+  }
+
+  .two-col .col {
+    display: table-cell;
+    vertical-align: top;
+    padding: 0 2mm;
+  }
+
+  .four-col {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin: 3mm 0;
+  }
+
+  .four-col .col {
+    display: table-cell;
+    vertical-align: top;
+    padding: 0 1.5mm;
+  }
+
+  /* ─── Metric Cards ─── */
+  .metric-card {
+    background: #faf9f7;
+    border: 1px solid #d6d3cc;
+    border-radius: 6px;
+    padding: 2.5mm 3mm;
+    text-align: center;
+    margin: 2mm 0;
+  }
+
+  .metric-card .value {
+    font-size: 14pt;
+    font-weight: bold;
+    line-height: 1.2;
+  }
+
+  .metric-card .label {
+    font-size: 7.5pt;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 1mm;
+  }
+
+  /* ─── Action Plan ─── */
+  .action-item {
+    background: #faf9f7;
+    border-radius: 4px;
+    padding: 3mm 4mm;
+    margin: 3mm 0;
+    border-left: 3px solid #cbd5e1;
+    /* allow page breaks to prevent white gaps */
+  }
+
+  .action-item.critical {
+    border-left-color: #c53030;
+    background: #fdf2f2;
+  }
+
+  .action-item.high {
+    border-left-color: #d4740e;
+    background: #fdf8ef;
+  }
+
+  .action-item.medium {
+    border-left-color: #1e3a5f;
+    background: #f0f4f8;
+  }
+
+  .action-item.low {
+    border-left-color: #94a3b8;
+  }
+
+  .action-item h4 {
+    margin-top: 0;
+    margin-bottom: 1.5mm;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .action-item .effort {
+    font-size: 8.5pt;
+    color: #64748b;
+    float: right;
+  }
+
+  .priority-tag {
+    display: inline-block;
+    padding: 0.5mm 3mm;
+    border-radius: 3px;
+    font-size: 8pt;
+    font-weight: bold;
+    color: white;
+    margin-right: 2mm;
+    vertical-align: middle;
+  }
+
+  .priority-critical { background: #c53030; }
+  .priority-high { background: #d4740e; }
+  .priority-medium { background: #1e3a5f; }
+  .priority-low { background: #94a3b8; }
+
+  /* ─── Code blocks ─── */
+  .code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 3mm 4mm;
+    border-radius: 4px;
+    font-family: 'DejaVu Sans Mono', monospace;
+    font-size: 8pt;
+    line-height: 1.6;
+    margin: 3mm 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+    /* allow page breaks to prevent white gaps */
+  }
+
+  /* ─── Divider ─── */
+  .divider {
+    border: none;
+    border-top: 1px solid #d6d3cc;
+    margin: 5mm 0;
+  }
+
+  /* ─── Roadmap ─── */
+  .roadmap-phase {
+    background: #faf9f7;
+    border-radius: 6px;
+    padding: 4mm 5mm;
+    margin: 4mm 0;
+    border: 1px solid #d6d3cc;
+    /* allow page breaks to prevent white gaps */
+  }
+
+  .roadmap-phase h4 {
+    margin-top: 0;
+    border-bottom: none;
+    color: #1e3a5f;
+  }
+
+  .roadmap-phase ul {
+    margin: 2mm 0 0 5mm;
+    padding: 0;
+  }
+
+  .roadmap-phase li {
+    margin-bottom: 1.5mm;
+    font-size: 9.5pt;
+    color: #334155;
+  }
+
+  /* ─── Lists ─── */
+  ul {
+    margin-left: 5mm;
+    margin-bottom: 3mm;
+  }
+
+  li {
+    margin-bottom: 1.5mm;
+  }
+
+  /* ─── Data freshness ─── */
+  .data-freshness {
+    font-size: 8pt;
+    color: #6b7280;
+    font-style: italic;
+    margin-top: 4mm;
+    padding-top: 2mm;
+    border-top: 1px solid #d6d3cc;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ======================================================= TITLE PAGE === -->
+<div class="title-page">
+  <div class="badge">Full SEO Audit Report</div>
+  <h1>pdfsolution.space</h1>
+  <div class="subtitle">Prepared by Claude SEO</div>
+  <div class="score-box">
+    <div class="score-number">66<span style="font-size: 20pt; color: #94a3b8;">/100</span></div>
+    <div class="score-label">SEO Health Score</div>
+  </div>
+  <div class="meta">
+    <span>November 14, 2026</span>
+    <span>Full Audit</span>
+  </div>
+</div>
+
+
+<!-- ======================================================= TABLE OF CONTENTS === -->
+<div class="toc-page">
+  <h2>Table of Contents</h2>
+  <ul class="toc-list">
+    <li class="toc-section"><span>1. Executive Summary</span></li>
+    <li class="toc-sub"><span>Key Metrics, Critical Issues &amp; Quick Wins</span></li>
+    <li class="toc-section"><span>2. Audit Categories</span></li>
+    <li class="toc-sub"><span>What Works</span></li>
+    <li class="toc-sub"><span>Findings by Severity</span></li>
+    <li class="toc-section"><span>3. Action Plan</span></li>
+    <li class="toc-sub"><span>Phased Roadmap</span></li>
+    <li class="toc-section"><span>4. Data Sources &amp; Methodology</span></li>
+  </ul>
+</div>
+
+
+<!-- ======================================================= 1. EXECUTIVE SUMMARY === -->
+<div class="section">
+  <div class="section-header">
+    <h2>1. Executive Summary</h2>
+  </div>
+
+  <p>This report presents a comprehensive SEO audit of <strong>pdfsolution.space</strong> for a <strong>SaaS / Web Utility Application</strong> site, generated on November 14, 2026. Findings combine technical, content, schema, performance, visual, and search-readiness evidence as available.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <div class="metric-card">
+        <div class="value" style="color: #d4740e;">66/100</div>
+        <div class="label">SEO Health Score</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="critical-box">
+    <strong>Critical Issues Found:</strong>
+    <ol>
+      <li>Universal SPA rewrite causes all 47 subpages to return the homepage canonical tag and title in raw HTML</li>
+      <li>Non-existent paths return HTTP 200 OK (soft-404 vulnerability)</li>
+      <li>Zero server-rendered HTML content for subpage tool descriptions and instructions prior to JS execution</li>
+      <li>Missing route-level SoftwareApplication and BlogPosting schema markup</li>
+      <li>Missing llms.txt and AI agent discovery metadata</li>
+    </ol>
+  </div>
+
+  <div class="success-box">
+    <strong>Quick Wins:</strong>
+    <ol>
+      <li>Publish llms.txt at /llms.txt with structured descriptions of all 30 tools</li>
+      <li>Add Content-Signal directive to robots.txt</li>
+      <li>Trim homepage meta description from 175 characters to 154 characters to prevent SERP snippet truncation</li>
+      <li>Add speculationrules script to prefetch top 5 tools on homepage idle</li>
+      <li>Add fetchpriority=&#x27;high&#x27; to navbar brand logo</li>
+    </ol>
+  </div>
+
+</div>
+
+<!-- ======================================================= 2. AUDIT CATEGORIES === -->
+<div class="section">
+  <div class="section-header">
+    <h2>2. Audit Categories</h2>
+  </div>
+
+  <h3>2.1 Technical SEO</h3>
+  <p><strong>Score:</strong> <span class="status-warn">62/100</span></p>
+  <h4>What Works</h4>
+  <ul>
+    <li>A+ TLS 1.3 encryption with Let&#x27;s Encrypt certificate</li>
+    <li>Strict HSTS with max-age=31536000, includeSubDomains, and preload</li>
+    <li>Clean single-hop 308 redirect from HTTP to HTTPS and apex to www</li>
+    <li>Fast server response TTFB (~118ms) on Vercel CDN</li>
+    <li>Complete robots.txt and 48-URL XML sitemap</li>
+  </ul>
+  <h4>Findings</h4>
+  <div class="action-item medium">
+    <h4>Universal SPA Rewrite Causes Homepage Canonical Collision on All Subpages <span class="status-warn">Critical</span></h4>
+    <p>Vercel rewrites all paths to index.html, delivering a static link rel=&#x27;canonical&#x27; href=&#x27;https://www.pdfsolution.space/&#x27; on every tool and blog route. Search crawlers and AI bots reading initial HTML see subpages as duplicate copies of the homepage.</p>
+    <p><strong>Recommendation:</strong> Implement static site generation (SSG) or build-time prerendering so each of the 48 URLs outputs its own discrete HTML file with accurate canonical tag, title, and meta description.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Soft 404 Crisis on Non-Existent Routes <span class="status-warn">High</span></h4>
+    <p>Any arbitrary URL path returns HTTP status 200 with index.html payload. Crawlers encounter soft 404s, wasting crawl budget and risking index bloat.</p>
+    <p><strong>Recommendation:</strong> Configure explicit routes in vercel.json or deploy an Edge Middleware function to return a genuine HTTP 404 status code for unknown paths.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Missing Pre-rendered Content on 47 Subpages <span class="status-warn">High</span></h4>
+    <p>Only the homepage contains an inline #initial-seo-shell. All subpages require full client-side JavaScript execution to display instructions and tools.</p>
+    <p><strong>Recommendation:</strong> Bake tool headings, feature lists, and instructions into static HTML templates at build time.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Hardcoded Sitemap Timestamps <span class="status-warn">Low</span></h4>
+    <p>All 48 URLs in sitemap.xml share a static lastmod of 2026-11-06.</p>
+    <p><strong>Recommendation:</strong> Automate sitemap generation to reflect dynamic git commit or release dates.</p>
+  </div>
+  <hr class="divider">
+  <h3>2.2 Content Quality</h3>
+  <p><strong>Score:</strong> <span class="status-pass">88/100</span></p>
+  <h4>What Works</h4>
+  <ul>
+    <li>Lexical quality score of 96/100 with zero AI cliché flags and 0.973 information density</li>
+    <li>Detailed step-by-step instructions and technical FAQs across all 30 tools</li>
+    <li>7 comprehensive, highly practical blog guides targeting major PDF workflows</li>
+    <li>Strong, defensible privacy USP (client-side WebAssembly execution)</li>
+  </ul>
+  <h4>Findings</h4>
+  <div class="action-item medium">
+    <h4>Thin Category Hub Pages <span class="status-warn">High</span></h4>
+    <p>Category pages (/tools/organize-pdf, /tools/convert-pdf, /tools/compress-pdf, /tools/edit-pdf) act only as card grids without educational or comparative editorial content.</p>
+    <p><strong>Recommendation:</strong> Add 300-500 words of technical guidance per category page explaining workflow selection, format tradeoffs, and security considerations.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Missing Named Author Entities for E-E-A-T <span class="status-warn">Medium</span></h4>
+    <p>Articles cite generic &#x27;PDFSolutions Editorial Team&#x27; without links to individual author profiles, credentials, or verifiable security background.</p>
+    <p><strong>Recommendation:</strong> Create dedicated author bio pages detailing the engineers and document security specialists responsible for the tools.</p>
+  </div>
+  <hr class="divider">
+  <h3>2.3 On-Page SEO</h3>
+  <p><strong>Score:</strong> <span class="status-warn">58/100</span></p>
+  <h4>What Works</h4>
+  <ul>
+    <li>Singular, compelling H1 tag on homepage</li>
+    <li>Clean, lowercase, hyphenated URL slugs without file extensions</li>
+    <li>Robust internal linking structure connecting homepage to all 30 tools and 7 blog posts</li>
+  </ul>
+  <h4>Findings</h4>
+  <div class="action-item medium">
+    <h4>Raw HTML Title and Description Duplication <span class="status-warn">Critical</span></h4>
+    <p>All 47 non-homepage routes deliver the homepage title and description in the initial server response. Client-side updateSeoTags only executes post-hydration.</p>
+    <p><strong>Recommendation:</strong> Generate static HTML entrypoints per route with unique titles and meta descriptions embedded in the head.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Homepage Meta Description Exceeds Recommended Length <span class="status-warn">Low</span></h4>
+    <p>Meta description is 175 characters (recommended 150-160 characters), causing truncation in search results.</p>
+    <p><strong>Recommendation:</strong> Shorten to 154 characters: &#x27;Fast, private PDF tools that run 100% in your browser. Merge, compress, split, convert, edit, and sign documents with zero file uploads. Free and secure.&#x27;</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Missing Breadcrumb Navigation Trails <span class="status-warn">Medium</span></h4>
+    <p>Tool and blog pages lack visual and semantic breadcrumb navigation.</p>
+    <p><strong>Recommendation:</strong> Add accessible breadcrumb navigation (Home &gt; Tools &gt; Merge PDF) to boost internal link equity.</p>
+  </div>
+  <hr class="divider">
+  <h3>2.4 Schema / Structured Data</h3>
+  <p><strong>Score:</strong> <span class="status-fail">45/100</span></p>
+  <h4>What Works</h4>
+  <ul>
+    <li>Valid WebApplication JSON-LD markup on homepage</li>
+    <li>Clean schema syntax with zero schema.org validation errors</li>
+  </ul>
+  <h4>Findings</h4>
+  <div class="action-item medium">
+    <h4>Absence of Per-Tool SoftwareApplication Schema <span class="status-warn">High</span></h4>
+    <p>Individual tool pages inherit the generic homepage WebApplication schema without declaring specific tool features, browserRequirements, or applicationCategory.</p>
+    <p><strong>Recommendation:</strong> Inject unique SoftwareApplication schema on each tool page highlighting WebAssembly execution and zero cloud upload guarantees.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Missing BlogPosting Schema on Articles <span class="status-warn">High</span></h4>
+    <p>All 7 blog guides lack Article or BlogPosting JSON-LD markup.</p>
+    <p><strong>Recommendation:</strong> Inject BlogPosting schema with headline, author, datePublished, dateModified, and publisher logo.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Missing BreadcrumbList Schema <span class="status-warn">Medium</span></h4>
+    <p>No BreadcrumbList structured data exists across the site.</p>
+    <p><strong>Recommendation:</strong> Add BreadcrumbList JSON-LD to all tool and blog subpages.</p>
+  </div>
+  <hr class="divider">
+  <h3>2.5 Performance (CWV)</h3>
+  <p><strong>Score:</strong> <span class="status-pass">82/100</span></p>
+  <h4>What Works</h4>
+  <ul>
+    <li>Blazing fast TTFB (~118ms) on Vercel CDN edge</li>
+    <li>Dynamic code-splitting with lazyWithRetry partitions heavy PDF/WASM engines</li>
+    <li>Immutable 1-year caching for hashed bundle assets and fonts</li>
+  </ul>
+  <h4>Findings</h4>
+  <div class="action-item medium">
+    <h4>Missing Speculation Rules for Pre-rendering <span class="status-warn">Medium</span></h4>
+    <p>Browser does not prefetch or prerender high-intent tool routes when the homepage is idle.</p>
+    <p><strong>Recommendation:</strong> Add script type=&#x27;speculationrules&#x27; prefetching top routes (/merge-pdf, /compress-pdf, /split-pdf, /pdf-to-word).</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Missing fetchpriority=&#x27;high&#x27; on Hero Brand Asset <span class="status-warn">Low</span></h4>
+    <p>Navbar logo lacks priority hint for optimal LCP timing.</p>
+    <p><strong>Recommendation:</strong> Add fetchpriority=&#x27;high&#x27; to logo element in index.html.</p>
+  </div>
+  <hr class="divider">
+  <h3>2.6 AI Search Readiness</h3>
+  <p><strong>Score:</strong> <span class="status-fail">45/100</span></p>
+  <h4>What Works</h4>
+  <ul>
+    <li>Unblocked access for GPTBot, ClaudeBot, PerplexityBot, Google-Extended, and CCBot</li>
+    <li>Semantic HTML shell provides 418 plain words for text scrapers</li>
+    <li>Zero WAF challenge interstitials or Cloudflare bot blocks</li>
+  </ul>
+  <h4>Findings</h4>
+  <div class="action-item medium">
+    <h4>Missing llms.txt and llms-full.txt <span class="status-warn">High</span></h4>
+    <p>Requests to /llms.txt return HTTP 404, preventing LLMs from parsing a token-efficient directory of the site&#x27;s 30 utilities.</p>
+    <p><strong>Recommendation:</strong> Deploy a standard llms.txt file in the public root summarizing tool URLs, parameters, and local privacy architecture.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>No Markdown Content Negotiation <span class="status-warn">Medium</span></h4>
+    <p>Site does not support Accept: text/markdown requests from AI agents.</p>
+    <p><strong>Recommendation:</strong> Provide Markdown mirrors or negotiate text/markdown for blog articles.</p>
+  </div>
+  <div class="action-item medium">
+    <h4>Missing Content-Signal in robots.txt <span class="status-warn">Low</span></h4>
+    <p>robots.txt does not publish an explicit Content-Signal permission.</p>
+    <p><strong>Recommendation:</strong> Add &#x27;Content-Signal: search=yes, ai-input=yes, ai-train=yes&#x27; to robots.txt.</p>
+  </div>
+  <hr class="divider">
+  <h3>2.7 Images</h3>
+  <p><strong>Score:</strong> <span class="status-warn">75/100</span></p>
+  <h4>What Works</h4>
+  <ul>
+    <li>Explicit dimensions on logo (28x28)</li>
+    <li>Descriptive alt=&#x27;PDFSolutions&#x27; attribute</li>
+    <li>Comprehensive favicon and app icon suite configured</li>
+  </ul>
+  <h4>Findings</h4>
+  <div class="action-item medium">
+    <h4>Lack of Dedicated OpenGraph Share Images per Tool/Post <span class="status-warn">Medium</span></h4>
+    <p>All 48 URLs share the generic 53KB logo.png for social previews.</p>
+    <p><strong>Recommendation:</strong> Generate custom 1200x630 OG social cards for each tool and blog guide.</p>
+  </div>
+  <hr class="divider">
+</div>
+
+<!-- ======================================================= 3. ACTION PLAN === -->
+<div class="section">
+  <div class="section-header">
+    <h2>3. Action Plan</h2>
+  </div>
+
+  <div class="roadmap-phase">
+    <h4>Phase 1: Critical Fixes (Week 1) <span class="effort">Days 1-7</span></h4>
+    <ul>
+      <li>{&#x27;task&#x27;: &#x27;Implement SSG Prerendering for All 48 URLs&#x27;, &#x27;priority&#x27;: &#x27;Critical&#x27;, &#x27;effort&#x27;: &#x27;3 days&#x27;, &#x27;description&#x27;: &#x27;Add a build script to generate static HTML entrypoints for each tool, category, and blog post with discrete canonical tags, titles, and meta descriptions.&#x27;}</li>
+      <li>{&#x27;task&#x27;: &#x27;Eliminate Soft-404 Vulnerability&#x27;, &#x27;priority&#x27;: &#x27;High&#x27;, &#x27;effort&#x27;: &#x27;1 day&#x27;, &#x27;description&#x27;: &#x27;Configure Vercel routing / edge middleware to respond with genuine HTTP 404 status for unmapped routes.&#x27;}</li>
+      <li>{&#x27;task&#x27;: &#x27;Publish llms.txt at Public Root&#x27;, &#x27;priority&#x27;: &#x27;High&#x27;, &#x27;effort&#x27;: &#x27;2 hours&#x27;, &#x27;description&#x27;: &#x27;Create public/llms.txt documenting all 30 tools and privacy guarantees for AI search bots.&#x27;}</li>
+    </ul>
+  </div>
+  <div class="roadmap-phase">
+    <h4>Phase 2: High-Impact Improvements (Weeks 2-3) <span class="effort">Days 8-21</span></h4>
+    <ul>
+      <li>{&#x27;task&#x27;: &#x27;Deploy Route-Level Schema Markup&#x27;, &#x27;priority&#x27;: &#x27;High&#x27;, &#x27;effort&#x27;: &#x27;2 days&#x27;, &#x27;description&#x27;: &#x27;Embed SoftwareApplication schema on all 30 tool pages and BlogPosting schema on all 7 blog articles.&#x27;}</li>
+      <li>{&#x27;task&#x27;: &#x27;Expand Category Hub Content&#x27;, &#x27;priority&#x27;: &#x27;High&#x27;, &#x27;effort&#x27;: &#x27;3 days&#x27;, &#x27;description&#x27;: &#x27;Add 300-500 words of technical guidance to /tools/organize-pdf, /tools/convert-pdf, /tools/compress-pdf, and /tools/edit-pdf.&#x27;}</li>
+      <li>{&#x27;task&#x27;: &#x27;Add Speculation Rules for Prefetching&#x27;, &#x27;priority&#x27;: &#x27;Medium&#x27;, &#x27;effort&#x27;: &#x27;2 hours&#x27;, &#x27;description&#x27;: &#x27;Add speculationrules script to index.html prefetching top 5 tool bundles on idle.&#x27;}</li>
+    </ul>
+  </div>
+  <div class="roadmap-phase">
+    <h4>Phase 3: Content &amp; Authority (Month 2) <span class="effort">Days 22-45</span></h4>
+    <ul>
+      <li>{&#x27;task&#x27;: &#x27;Publish Named Author Bio Pages &amp; Editorial Policy&#x27;, &#x27;priority&#x27;: &#x27;Medium&#x27;, &#x27;effort&#x27;: &#x27;2 days&#x27;, &#x27;description&#x27;: &#x27;Establish transparent E-E-A-T signals with engineer credentials and document privacy audit documentation.&#x27;}</li>
+      <li>{&#x27;task&#x27;: &#x27;Build Competitor Comparison &amp; Privacy Benchmark Pages&#x27;, &#x27;priority&#x27;: &#x27;Medium&#x27;, &#x27;effort&#x27;: &#x27;4 days&#x27;, &#x27;description&#x27;: &quot;Create comparison pages (&#x27;PDFSolutions vs Smallpdf&#x27;, &#x27;Client-Side vs Cloud Upload&#x27;) highlighting speed and security.&quot;}</li>
+      <li>{&#x27;task&#x27;: &#x27;Generate Dynamic 1200x630 OG Cards&#x27;, &#x27;priority&#x27;: &#x27;Medium&#x27;, &#x27;effort&#x27;: &#x27;2 days&#x27;, &#x27;description&#x27;: &#x27;Create distinct social preview cards for each tool and blog guide.&#x27;}</li>
+    </ul>
+  </div>
+  <div class="roadmap-phase">
+    <h4>Phase 4: Monitoring &amp; Iteration (Ongoing) <span class="effort">Ongoing</span></h4>
+    <ul>
+      <li>{&#x27;task&#x27;: &#x27;Google Search Console Indexation &amp; CTR Tracking&#x27;, &#x27;priority&#x27;: &#x27;Low&#x27;, &#x27;effort&#x27;: &#x27;Weekly&#x27;, &#x27;description&#x27;: &#x27;Monitor index coverage across all 48 prerendered URLs and track organic query impressions.&#x27;}</li>
+      <li>{&#x27;task&#x27;: &#x27;SEO Drift Baseline Tracking&#x27;, &#x27;priority&#x27;: &#x27;Low&#x27;, &#x27;effort&#x27;: &#x27;Per Release&#x27;, &#x27;description&#x27;: &#x27;Run drift baseline before and after deployments to detect title or canonical regressions.&#x27;}</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ======================================================= DATA SOURCES & METHODOLOGY === -->
+<div class="section" style="text-align: center; padding-top: 15mm;">
+  <hr class="divider">
+  <h3 style="text-align: left;">Data Sources &amp; Methodology</h3>
+  <table>
+    <thead>
+      <tr><th>Source</th><th>Description</th><th>Update Frequency</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>PageSpeed Insights API</td>
+          <td>Lighthouse lab audit (mobile emulation, Moto G Power, slow 4G)</td>
+          <td>Real-time</td></tr>
+      <tr><td>Chrome UX Report (CrUX)</td>
+          <td>28-day rolling field data from real Chrome users</td>
+          <td>Daily ~04:00 UTC</td></tr>
+      <tr><td>CrUX History API</td>
+          <td>25-week p75 trend data per metric</td>
+          <td>Weekly</td></tr>
+      <tr><td>Google Search Console</td>
+          <td>Search Analytics (clicks, impressions, CTR, position)</td>
+          <td>2-3 day lag</td></tr>
+      <tr><td>URL Inspection API</td>
+          <td>Per-URL index status, coverage state, crawl info</td>
+          <td>Real-time (2,000/day)</td></tr>
+    </tbody>
+  </table>
+  <p style="color: #94a3b8; font-size: 9pt; margin-top: 5mm;">
+    Report generated by Claude SEO (Google SEO Intelligence Skill), November 14, 2026<br>
+    Methodology based on Google Web Vitals thresholds, Search Console documentation, and Lighthouse scoring algorithms.
+  </p>
+</div>
+
+</body>
+</html>

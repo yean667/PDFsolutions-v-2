@@ -1,0 +1,307 @@
+{
+  "summary": {
+    "health_score": 66,
+    "business_type": "SaaS / Web Utility Application",
+    "top_findings": [
+      "Universal SPA rewrite causes all 47 subpages to return the homepage canonical tag and title in raw HTML",
+      "Non-existent paths return HTTP 200 OK (soft-404 vulnerability)",
+      "Zero server-rendered HTML content for subpage tool descriptions and instructions prior to JS execution",
+      "Missing route-level SoftwareApplication and BlogPosting schema markup",
+      "Missing llms.txt and AI agent discovery metadata"
+    ],
+    "quick_wins": [
+      "Publish llms.txt at /llms.txt with structured descriptions of all 30 tools",
+      "Add Content-Signal directive to robots.txt",
+      "Trim homepage meta description from 175 characters to 154 characters to prevent SERP snippet truncation",
+      "Add speculationrules script to prefetch top 5 tools on homepage idle",
+      "Add fetchpriority='high' to navbar brand logo"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 62,
+      "what_works": [
+        "A+ TLS 1.3 encryption with Let's Encrypt certificate",
+        "Strict HSTS with max-age=31536000, includeSubDomains, and preload",
+        "Clean single-hop 308 redirect from HTTP to HTTPS and apex to www",
+        "Fast server response TTFB (~118ms) on Vercel CDN",
+        "Complete robots.txt and 48-URL XML sitemap"
+      ],
+      "findings": [
+        {
+          "title": "Universal SPA Rewrite Causes Homepage Canonical Collision on All Subpages",
+          "severity": "Critical",
+          "description": "Vercel rewrites all paths to index.html, delivering a static link rel='canonical' href='https://www.pdfsolution.space/' on every tool and blog route. Search crawlers and AI bots reading initial HTML see subpages as duplicate copies of the homepage.",
+          "recommendation": "Implement static site generation (SSG) or build-time prerendering so each of the 48 URLs outputs its own discrete HTML file with accurate canonical tag, title, and meta description."
+        },
+        {
+          "title": "Soft 404 Crisis on Non-Existent Routes",
+          "severity": "High",
+          "description": "Any arbitrary URL path returns HTTP status 200 with index.html payload. Crawlers encounter soft 404s, wasting crawl budget and risking index bloat.",
+          "recommendation": "Configure explicit routes in vercel.json or deploy an Edge Middleware function to return a genuine HTTP 404 status code for unknown paths."
+        },
+        {
+          "title": "Missing Pre-rendered Content on 47 Subpages",
+          "severity": "High",
+          "description": "Only the homepage contains an inline #initial-seo-shell. All subpages require full client-side JavaScript execution to display instructions and tools.",
+          "recommendation": "Bake tool headings, feature lists, and instructions into static HTML templates at build time."
+        },
+        {
+          "title": "Hardcoded Sitemap Timestamps",
+          "severity": "Low",
+          "description": "All 48 URLs in sitemap.xml share a static lastmod of 2026-11-06.",
+          "recommendation": "Automate sitemap generation to reflect dynamic git commit or release dates."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 88,
+      "what_works": [
+        "Lexical quality score of 96/100 with zero AI cliché flags and 0.973 information density",
+        "Detailed step-by-step instructions and technical FAQs across all 30 tools",
+        "7 comprehensive, highly practical blog guides targeting major PDF workflows",
+        "Strong, defensible privacy USP (client-side WebAssembly execution)"
+      ],
+      "findings": [
+        {
+          "title": "Thin Category Hub Pages",
+          "severity": "High",
+          "description": "Category pages (/tools/organize-pdf, /tools/convert-pdf, /tools/compress-pdf, /tools/edit-pdf) act only as card grids without educational or comparative editorial content.",
+          "recommendation": "Add 300-500 words of technical guidance per category page explaining workflow selection, format tradeoffs, and security considerations."
+        },
+        {
+          "title": "Missing Named Author Entities for E-E-A-T",
+          "severity": "Medium",
+          "description": "Articles cite generic 'PDFSolutions Editorial Team' without links to individual author profiles, credentials, or verifiable security background.",
+          "recommendation": "Create dedicated author bio pages detailing the engineers and document security specialists responsible for the tools."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 58,
+      "what_works": [
+        "Singular, compelling H1 tag on homepage",
+        "Clean, lowercase, hyphenated URL slugs without file extensions",
+        "Robust internal linking structure connecting homepage to all 30 tools and 7 blog posts"
+      ],
+      "findings": [
+        {
+          "title": "Raw HTML Title and Description Duplication",
+          "severity": "Critical",
+          "description": "All 47 non-homepage routes deliver the homepage title and description in the initial server response. Client-side updateSeoTags only executes post-hydration.",
+          "recommendation": "Generate static HTML entrypoints per route with unique titles and meta descriptions embedded in the head."
+        },
+        {
+          "title": "Homepage Meta Description Exceeds Recommended Length",
+          "severity": "Low",
+          "description": "Meta description is 175 characters (recommended 150-160 characters), causing truncation in search results.",
+          "recommendation": "Shorten to 154 characters: 'Fast, private PDF tools that run 100% in your browser. Merge, compress, split, convert, edit, and sign documents with zero file uploads. Free and secure.'"
+        },
+        {
+          "title": "Missing Breadcrumb Navigation Trails",
+          "severity": "Medium",
+          "description": "Tool and blog pages lack visual and semantic breadcrumb navigation.",
+          "recommendation": "Add accessible breadcrumb navigation (Home > Tools > Merge PDF) to boost internal link equity."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 45,
+      "what_works": [
+        "Valid WebApplication JSON-LD markup on homepage",
+        "Clean schema syntax with zero schema.org validation errors"
+      ],
+      "findings": [
+        {
+          "title": "Absence of Per-Tool SoftwareApplication Schema",
+          "severity": "High",
+          "description": "Individual tool pages inherit the generic homepage WebApplication schema without declaring specific tool features, browserRequirements, or applicationCategory.",
+          "recommendation": "Inject unique SoftwareApplication schema on each tool page highlighting WebAssembly execution and zero cloud upload guarantees."
+        },
+        {
+          "title": "Missing BlogPosting Schema on Articles",
+          "severity": "High",
+          "description": "All 7 blog guides lack Article or BlogPosting JSON-LD markup.",
+          "recommendation": "Inject BlogPosting schema with headline, author, datePublished, dateModified, and publisher logo."
+        },
+        {
+          "title": "Missing BreadcrumbList Schema",
+          "severity": "Medium",
+          "description": "No BreadcrumbList structured data exists across the site.",
+          "recommendation": "Add BreadcrumbList JSON-LD to all tool and blog subpages."
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 82,
+      "what_works": [
+        "Blazing fast TTFB (~118ms) on Vercel CDN edge",
+        "Dynamic code-splitting with lazyWithRetry partitions heavy PDF/WASM engines",
+        "Immutable 1-year caching for hashed bundle assets and fonts"
+      ],
+      "findings": [
+        {
+          "title": "Missing Speculation Rules for Pre-rendering",
+          "severity": "Medium",
+          "description": "Browser does not prefetch or prerender high-intent tool routes when the homepage is idle.",
+          "recommendation": "Add script type='speculationrules' prefetching top routes (/merge-pdf, /compress-pdf, /split-pdf, /pdf-to-word)."
+        },
+        {
+          "title": "Missing fetchpriority='high' on Hero Brand Asset",
+          "severity": "Low",
+          "description": "Navbar logo lacks priority hint for optimal LCP timing.",
+          "recommendation": "Add fetchpriority='high' to logo element in index.html."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 45,
+      "what_works": [
+        "Unblocked access for GPTBot, ClaudeBot, PerplexityBot, Google-Extended, and CCBot",
+        "Semantic HTML shell provides 418 plain words for text scrapers",
+        "Zero WAF challenge interstitials or Cloudflare bot blocks"
+      ],
+      "findings": [
+        {
+          "title": "Missing llms.txt and llms-full.txt",
+          "severity": "High",
+          "description": "Requests to /llms.txt return HTTP 404, preventing LLMs from parsing a token-efficient directory of the site's 30 utilities.",
+          "recommendation": "Deploy a standard llms.txt file in the public root summarizing tool URLs, parameters, and local privacy architecture."
+        },
+        {
+          "title": "No Markdown Content Negotiation",
+          "severity": "Medium",
+          "description": "Site does not support Accept: text/markdown requests from AI agents.",
+          "recommendation": "Provide Markdown mirrors or negotiate text/markdown for blog articles."
+        },
+        {
+          "title": "Missing Content-Signal in robots.txt",
+          "severity": "Low",
+          "description": "robots.txt does not publish an explicit Content-Signal permission.",
+          "recommendation": "Add 'Content-Signal: search=yes, ai-input=yes, ai-train=yes' to robots.txt."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 75,
+      "what_works": [
+        "Explicit dimensions on logo (28x28)",
+        "Descriptive alt='PDFSolutions' attribute",
+        "Comprehensive favicon and app icon suite configured"
+      ],
+      "findings": [
+        {
+          "title": "Lack of Dedicated OpenGraph Share Images per Tool/Post",
+          "severity": "Medium",
+          "description": "All 48 URLs share the generic 53KB logo.png for social previews.",
+          "recommendation": "Generate custom 1200x630 OG social cards for each tool and blog guide."
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Critical Fixes (Week 1)",
+        "timeframe": "Days 1-7",
+        "items": [
+          {
+            "task": "Implement SSG Prerendering for All 48 URLs",
+            "priority": "Critical",
+            "effort": "3 days",
+            "description": "Add a build script to generate static HTML entrypoints for each tool, category, and blog post with discrete canonical tags, titles, and meta descriptions."
+          },
+          {
+            "task": "Eliminate Soft-404 Vulnerability",
+            "priority": "High",
+            "effort": "1 day",
+            "description": "Configure Vercel routing / edge middleware to respond with genuine HTTP 404 status for unmapped routes."
+          },
+          {
+            "task": "Publish llms.txt at Public Root",
+            "priority": "High",
+            "effort": "2 hours",
+            "description": "Create public/llms.txt documenting all 30 tools and privacy guarantees for AI search bots."
+          }
+        ]
+      },
+      {
+        "name": "Phase 2: High-Impact Improvements (Weeks 2-3)",
+        "timeframe": "Days 8-21",
+        "items": [
+          {
+            "task": "Deploy Route-Level Schema Markup",
+            "priority": "High",
+            "effort": "2 days",
+            "description": "Embed SoftwareApplication schema on all 30 tool pages and BlogPosting schema on all 7 blog articles."
+          },
+          {
+            "task": "Expand Category Hub Content",
+            "priority": "High",
+            "effort": "3 days",
+            "description": "Add 300-500 words of technical guidance to /tools/organize-pdf, /tools/convert-pdf, /tools/compress-pdf, and /tools/edit-pdf."
+          },
+          {
+            "task": "Add Speculation Rules for Prefetching",
+            "priority": "Medium",
+            "effort": "2 hours",
+            "description": "Add speculationrules script to index.html prefetching top 5 tool bundles on idle."
+          }
+        ]
+      },
+      {
+        "name": "Phase 3: Content & Authority (Month 2)",
+        "timeframe": "Days 22-45",
+        "items": [
+          {
+            "task": "Publish Named Author Bio Pages & Editorial Policy",
+            "priority": "Medium",
+            "effort": "2 days",
+            "description": "Establish transparent E-E-A-T signals with engineer credentials and document privacy audit documentation."
+          },
+          {
+            "task": "Build Competitor Comparison & Privacy Benchmark Pages",
+            "priority": "Medium",
+            "effort": "4 days",
+            "description": "Create comparison pages ('PDFSolutions vs Smallpdf', 'Client-Side vs Cloud Upload') highlighting speed and security."
+          },
+          {
+            "task": "Generate Dynamic 1200x630 OG Cards",
+            "priority": "Medium",
+            "effort": "2 days",
+            "description": "Create distinct social preview cards for each tool and blog guide."
+          }
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring & Iteration (Ongoing)",
+        "timeframe": "Ongoing",
+        "items": [
+          {
+            "task": "Google Search Console Indexation & CTR Tracking",
+            "priority": "Low",
+            "effort": "Weekly",
+            "description": "Monitor index coverage across all 48 prerendered URLs and track organic query impressions."
+          },
+          {
+            "task": "SEO Drift Baseline Tracking",
+            "priority": "Low",
+            "effort": "Per Release",
+            "description": "Run drift baseline before and after deployments to detect title or canonical regressions."
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

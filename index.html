@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PDFSolutions — Fast, private PDF tools in your browser</title>
-    <meta name="description" content="Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents." />
+    <meta name="description" content="Fast, private PDF tools that run 100% in your browser. Merge, compress, split, convert, edit, and sign documents with zero file uploads. Free and secure." />
     <link rel="canonical" href="https://www.pdfsolution.space/" />
     <meta property="og:title" content="PDFSolutions — Fast, private PDF tools in your browser" />
-    <meta property="og:description" content="Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents." />
+    <meta property="og:description" content="Fast, private PDF tools that run 100% in your browser. Merge, compress, split, convert, edit, and sign documents with zero file uploads. Free and secure." />
     <meta property="og:url" content="https://www.pdfsolution.space/" />
     <meta property="og:site_name" content="PDFSolutions" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://www.pdfsolution.space/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PDFSolutions — Fast, private PDF tools in your browser" />
-    <meta name="twitter:description" content="Every PDF job, done in your browser. A complete suite of 30 private, browser-based PDF tools to compress, merge, split, convert, rotate, watermark, and edit your documents." />
+    <meta name="twitter:description" content="Fast, private PDF tools that run 100% in your browser. Merge, compress, split, convert, edit, and sign documents with zero file uploads. Free and secure." />
     <meta name="twitter:image" content="https://www.pdfsolution.space/logo.png" />
     <meta name="theme-color" content="#101936" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -22,6 +22,17 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <script type="speculationrules">
+    {
+      "prefetch": [
+        {
+          "source": "list",
+          "urls": ["/merge-pdf", "/compress-pdf", "/split-pdf", "/pdf-to-word", "/tools"],
+          "eagerness": "moderate"
+        }
+      ]
+    }
+    </script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -80,7 +91,7 @@
         <header class="border-b border-[#dde1f0] bg-[#f6f7fb]/90">
           <div class="max-w-[1180px] mx-auto px-4 sm:px-7 h-16 flex items-center justify-between gap-4">
             <a href="/" class="inline-flex items-center gap-2.5 font-bold text-[19px] text-[#101936] no-underline">
-              <img src="/logo.png" alt="PDFSolutions" width="28" height="28" class="w-7 h-7 object-contain" />
+              <img src="/logo.png" alt="PDFSolutions" width="28" height="28" fetchpriority="high" class="w-7 h-7 object-contain" />
               <span>PDFSolutions</span>
             </a>
             <nav aria-label="Primary Navigation" class="flex flex-wrap items-center gap-4 text-sm font-medium text-[#56608a]">

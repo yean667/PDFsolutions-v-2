@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "cleanUrls": true,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "headers": [
@@ -88,12 +89,6 @@
       "source": "/add-page-numbers",
       "destination": "/page-numbers",
       "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!api/|_vercel/|assets/|fonts/|.*\\.[a-zA-Z0-9]+$).*)",
-      "destination": "/index.html"
     }
   ]
 }

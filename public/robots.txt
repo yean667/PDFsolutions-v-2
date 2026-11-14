@@ -4,5 +4,6 @@ Allow: /assets/
 Allow: /fonts/
 Allow: /logo.png
 Allow: /favicon.ico
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://www.pdfsolution.space/sitemap.xml

@@ -1,0 +1,70 @@
+# PDFSolutions
+
+> A suite of 30 fast, 100% private in-browser PDF utilities running on WebAssembly. Zero cloud file uploads.
+
+PDFSolutions performs all PDF manipulation, compression, conversion, editing, and optical character recognition (OCR) directly inside client browser memory using WebAssembly. Files never leave the user's device and processing works even without an active internet connection after the page loads.
+
+## Core PDF Utilities
+
+### Organize PDF
+- [Merge PDF](https://www.pdfsolution.space/merge-pdf): Combine multiple PDF documents into a single file with custom page ordering.
+- [Split PDF](https://www.pdfsolution.space/split-pdf): Extract specific pages or split a PDF into separate files.
+- [Organize PDF](https://www.pdfsolution.space/organize-pdf): Reorder, rotate, duplicate, or delete individual pages visually.
+- [Rotate PDF](https://www.pdfsolution.space/rotate-pdf): Rotate PDF pages 90, 180, or 270 degrees permanently.
+- [Crop PDF](https://www.pdfsolution.space/crop-pdf): Trim margins and crop page dimensions cleanly.
+
+### Optimize & Repair
+- [Compress PDF](https://www.pdfsolution.space/compress-pdf): Reduce PDF file sizes with extreme, recommended, or light compression presets.
+- [Repair PDF](https://www.pdfsolution.space/repair-pdf): Analyze and recover corrupt, damaged, or unreadable PDF files.
+- [PDF to PDF/A](https://www.pdfsolution.space/pdf-to-pdfa): Convert PDFs to ISO-standardized archival format for long-term preservation.
+
+### Convert from PDF
+- [PDF to Word](https://www.pdfsolution.space/pdf-to-word): Convert PDF documents into editable Microsoft Word (.docx) files.
+- [PDF to PowerPoint](https://www.pdfsolution.space/pdf-to-powerpoint): Transform PDF presentation slides into PowerPoint (.pptx) decks.
+- [PDF to Excel](https://www.pdfsolution.space/pdf-to-excel): Extract data tables from PDFs into Microsoft Excel (.xlsx) spreadsheets.
+- [PDF to JPG](https://www.pdfsolution.space/pdf-to-jpg): Extract pages from PDFs as high-resolution JPG or PNG images.
+- [PDF to Markdown](https://www.pdfsolution.space/pdf-to-markdown): Extract document text and structure formatted as Markdown.
+
+### Convert to PDF
+- [Word to PDF](https://www.pdfsolution.space/word-to-pdf): Convert Word (.docx) documents into clean, standard PDF files.
+- [PowerPoint to PDF](https://www.pdfsolution.space/powerpoint-to-pdf): Convert presentation decks (.pptx) to shareable PDF slides.
+- [Excel to PDF](https://www.pdfsolution.space/excel-to-pdf): Convert spreadsheet workbooks (.xlsx) to formatted PDF sheets.
+- [JPG to PDF](https://www.pdfsolution.space/jpg-to-pdf): Turn JPG, PNG, and WebP images into unified PDF files.
+- [HTML to PDF](https://www.pdfsolution.space/html-to-pdf): Render web pages and raw HTML markup into PDF documents.
+- [Scan to PDF](https://www.pdfsolution.space/scan-to-pdf): Capture paper documents with device camera and save as PDF.
+
+### Edit & Annotate
+- [Edit PDF](https://www.pdfsolution.space/edit-pdf): Add text, shapes, highlights, drawing annotations, and image callouts.
+- [Sign PDF](https://www.pdfsolution.space/sign-pdf): Create, draw, type, or stamp electronic signatures on documents.
+- [Watermark PDF](https://www.pdfsolution.space/watermark-pdf): Stamp custom text or image watermarks across pages.
+- [Add Page Numbers](https://www.pdfsolution.space/page-numbers): Insert customizable pagination (position, style, font, format).
+- [Invert PDF](https://www.pdfsolution.space/invert-pdf): Invert document colors for high-contrast dark-mode reading.
+
+### Security & OCR
+- [Unlock PDF](https://www.pdfsolution.space/unlock-pdf): Remove editing and printing restriction locks from unlocked PDFs.
+- [Protect PDF](https://www.pdfsolution.space/protect-pdf): Password protect and encrypt PDF documents with standard security.
+- [Redact PDF](https://www.pdfsolution.space/redact-pdf): Permanently black out and sanitize confidential text and coordinates.
+- [PDF Forms](https://www.pdfsolution.space/pdf-forms): Fill out interactive PDF form fields or create form inputs.
+- [OCR PDF](https://www.pdfsolution.space/ocr-pdf): Extract selectable text from scanned documents using in-browser Tesseract OCR.
+- [Compare PDF](https://www.pdfsolution.space/compare-pdf): Inspect two PDF documents side-by-side to highlight visual differences.
+
+## Tool Directories
+- [All Tools](https://www.pdfsolution.space/tools): Complete index of all 30 PDF utilities.
+- [Organize Tools](https://www.pdfsolution.space/tools/organize-pdf): Page arrangement, merging, splitting, and rotation.
+- [Convert Tools](https://www.pdfsolution.space/tools/convert-pdf): Document format conversion (Word, Excel, PPT, JPG, Markdown).
+- [Compress Tools](https://www.pdfsolution.space/tools/compress-pdf): Optimization, size reduction, and archival conversion.
+- [Edit Tools](https://www.pdfsolution.space/tools/edit-pdf): Annotations, signatures, redaction, security, and forms.
+
+## Workflow Guides
+- [How to Merge PDF Files](https://www.pdfsolution.space/blog/how-to-merge-pdf-files): Step-by-step guide to combining files.
+- [How to Compress PDF](https://www.pdfsolution.space/blog/how-to-compress-pdf): Guide to reducing document file sizes.
+- [How to Convert JPG to PDF](https://www.pdfsolution.space/blog/how-to-convert-jpg-to-pdf): Converting photo scans into PDFs.
+- [How to Split PDF](https://www.pdfsolution.space/blog/how-to-split-pdf): Extracting pages and page ranges.
+- [How to Organize PDF Pages](https://www.pdfsolution.space/blog/how-to-organize-pdf-pages): Reordering and deleting pages.
+- [How to Convert PDF to Word](https://www.pdfsolution.space/blog/how-to-convert-pdf-to-word): Converting PDFs into editable DOCX.
+- [Why Client-Side PDF Tools Matter](https://www.pdfsolution.space/blog/why-client-side-pdf-tools-matter): Architectural deep-dive on WebAssembly privacy and offline security.
+
+## Privacy & Architectural Standards
+- Execution Runtime: Client-side WebAssembly, JavaScript, Canvas, and Web Workers.
+- Server Logging: Zero document file logging, zero telemetry on document contents.
+- Network Dependency: Once assets are cached, all tools execute offline without network requests.
